@@ -738,7 +738,8 @@ static void costume(Actor actor) {
 
 void draw_npc(Actor actor, Vector3 feet, float yaw, float time, bool walking, bool talking) {
     static const int fabric[] = {0x498b75,scarlet,0x7c36b4,peach,navy,wine,0x23877a};
-    float step = walking?sinf(time*10):0;
+    float cycle=time*(actor==GREG ? 5.1f : 10);
+    float step = walking?sinf(cycle):0;
     float talk = talking?.5f+.5f*sinf(time*21):0;
     float idle = sinf(time*2.4f+actor);
     float bob = .054f*fabsf(step)+.016f*idle;
@@ -746,7 +747,7 @@ void draw_npc(Actor actor, Vector3 feet, float yaw, float time, bool walking, bo
     pose(feet,yaw);
     if (actor==KING) rlScalef(1.14f,1.14f,1.14f);
     for (int s=-1; s<=1; s+=2)
-        shoe(s,s*.216f*step,walking?fmaxf(0,s*cosf(time*10)*.12f):0,actor==TEACHER?peach:boot);
+        shoe(s,s*.216f*step,walking?fmaxf(0,s*cosf(cycle)*.12f):0,actor==TEACHER?peach:boot);
     joint(0,bob,0);
     costume(actor);
     bool prop = actor==GREG || actor==KING;
@@ -771,9 +772,10 @@ void draw_npc(Actor actor, Vector3 feet, float yaw, float time, bool walking, bo
             }
             rlPopMatrix();
         } else if (prop && s<0) {
-            hand = v(-.483f,.791f,.439f);
-            pipe3(v(hand.x,.01f-bob,hand.z),hand,.039f,.044f,leather);
-            if (actor==GREG) oval(-.492f,.887f,.444f,.081f,.058f,.13f,hide);
+            float lift=walking ? .07f*fmaxf(0,cosf(cycle)) : 0;
+            hand = v(-.483f,.791f+lift,.439f+.16f*step);
+            pipe3(v(hand.x,.01f-bob+lift,hand.z),hand,.039f,.044f,leather);
+            if (actor==GREG) oval(-.492f,.887f+lift,hand.z+.005f,.081f,.058f,.13f,hide);
             else {
                 pipe3(hand,v(-.483f,1.309f,.439f),.041f,.033f,brass);
                 oval(-.483f,1.388f,.439f,.121f,.13f,.121f,sun);

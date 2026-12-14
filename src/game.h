@@ -47,7 +47,7 @@ typedef struct {
     b3BodyId bodies[MAX_FRUIT];
     Vector3 eye, step_delta;
     float yaw_step, camera_length;
-    float effort, rest_progress;
+    float effort, rest_progress, greg_warning;
     float yaw, pitch, accumulator, orbit;
     bool jump;
     Cue cue;

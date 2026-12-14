@@ -7,6 +7,13 @@ static inline bool near_point(Vector3 a, Vector3 b, float range) {
     return Vector3DistanceSqr(a,b) <= range*range;
 }
 
+// Greg measures the part of the gap that exceeds his personal allowance.
+static inline int greg_excess_cm(const Game *g) {
+    if (!g->escort) return 0;
+    float excess=Vector3Distance(g->player,g->greg)-1.25f;
+    return excess>0 ? (int)fmaxf(1,roundf(100*excess)) : 0;
+}
+
 float letter_progress(const Game *g);
 Vector3 render_player(const Game *g);
 void focus_on(Game *g, Vector3 subject);

@@ -190,7 +190,7 @@ static const char *capture_view(int index, Game *g, Console *c) {
             return "keeper";
         case 23:
             game_start(g);
-            g->player=Vector3Add(g->greg,(Vector3){0,0,2});
+            g->player=Vector3Add(g->greg,(Vector3){0,0,1.2f});
             g->escort=true;
             g->greg_step=1;
             g->greg_line=3;
@@ -199,7 +199,7 @@ static const char *capture_view(int index, Game *g, Console *c) {
             return "story";
         case 24:
             game_start(g);
-            g->player=Vector3Add(g->greg,(Vector3){-1,0,2.6f});
+            g->player=Vector3Add(g->greg,(Vector3){-1,0,.5f});
             g->escort=true;
             g->greg_step=1;
             g->notice_time=0;
@@ -342,10 +342,18 @@ static const char *capture_view(int index, Game *g, Console *c) {
             for (int i=0;i<11;i++) game_update(g,(Input){0},.1f);
             return "deliver";
         case 49:
+            game_start(g);
+            g->escort=true;
+            g->greg_step=1;
+            g->player=Vector3Add(g->greg,(Vector3){-1.26f,0,0});
+            game_update(g,(Input){0},.1f);
+            game_update(g,(Input){0},.1f);
+            return "too-far";
+        case 50:
             game_title(g);
             g->demo=true;
             return "demo";
-        case 50:
+        case 51:
             game_title(g);
             c->open = g->profiler = false;
             SetWindowSize(800, 600);
@@ -395,7 +403,7 @@ int main(int argc, char **argv) {
             if (frame % 2 == 0) view = capture_view(frame/2, &game, &console);
             if (!view) break;
         } else if (replay) {
-            if (frame==2520) break;
+            if (frame==2820) break;
             Input in = {.forward=frame<240 ? 1 : -1, .right=frame<45 || (frame>135 && frame<185),
                         .tap=frame%12==0, .jump=frame==73 || frame==202};
             if (frame==420) {
@@ -484,6 +492,15 @@ int main(int argc, char **argv) {
                 if (frame>=2250 && frame<2290) in.look.x=32;
                 if (frame>=2455) in.forward=1;
             }
+            if (frame==2520) {
+                game_start(&game);
+                game.escort=true;
+                game.greg_step=1;
+                game.player=Vector3Add(game.greg,(Vector3){-1,0,.45f});
+                game.heading=PI;
+                game.orbit=6;
+            }
+            if (frame>=2520) in=(Input){.forward=frame>=2730 && frame<2748};
             game_update(&game,in,1.f/60);
             if (frame==750 || frame==1640) game.miss_side=0;
             if (frame==1460) game.miss_side=-1;

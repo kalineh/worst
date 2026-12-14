@@ -603,7 +603,7 @@ void quest_input(Game *g, Input input) {
 }
 
 static void escort(Game *g,float dt) {
-    if (!g->escort || !near_point(g->player,g->greg,7)) return;
+    if (!g->escort || greg_excess_cm(g)) return;
     g->rest=fmaxf(0,g->rest-dt);
     g->ramble-=dt;
     if (g->ramble<=0) {
@@ -630,7 +630,7 @@ static void escort(Game *g,float dt) {
     if (g->rest>0) return;
     Vector3 next=greg_point(g->greg_step);
     g->greg_yaw=atan2f(next.x-g->greg.x,g->greg.z-next.z);
-    g->greg=Vector3MoveTowards(g->greg,next,dt*.79f);
+    g->greg=Vector3MoveTowards(g->greg,next,dt*.58f);
     if (near_point(g->greg,next,.05f) && ++g->greg_step==greg_count()) {
         g->cart=true;
         g->escort=false;

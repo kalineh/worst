@@ -24,7 +24,7 @@ Start **build/worst.exe** and select **Play**. Speak to Oswald, the town crier o
 
 Hold E for half a second to continue, or two seconds for the decree and Greg's longer stories. The first offering earns an eight-second tutorial. The others require a random one to eight seconds. Release E between holds. Review questions vary in wording and button order. Choose with the indicated arrows and press E to confirm. Some lessons ask for a repeat count or give you a few seconds to reflect. Menus support mouse, arrows and Enter. The map has west at the top and a gold N on the right.
 
-Greg waits in the grove northeast of the altar. Walk him home to get his cart. Stay near him when he takes a break. You can complete the entire tribute on foot. Park the cart near the altar and offer the apples one at a time. Spilled apples stay in the kingdom. Drowning returns you to safe ground with your inventory intact.
+Greg waits in the grove northeast of the altar. Walk him home to get his cart. Stay within 1.25 metres, even during breaks. Greg stops the moment you stray. You can complete the entire tribute on foot. Park the cart near the altar and offer the apples one at a time. Spilled apples stay in the kingdom. Drowning returns you to safe ground with your inventory intact.
 
 Bert guards the only bridge. Ask him about the closure, then collect his letter at the western windmill post office. Carry it back with both hands. E puts it down, lifts it again or delivers it to Bert. Swimming lessons are across the river, near the far eastern shore. Speak to the king after offering 50 apples for access to the royal orchard.
 

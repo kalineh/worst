@@ -298,9 +298,18 @@ static void test_quests(void) {
     game_update(&g,use,dt);
     assert(g.escort && g.modal==TALK);
     finish_talk(&g);
+    Vector3 start=g.greg;
+    place(&g,Vector3Add(start,(Vector3){-1.26f,0,0}));
+    ticks(&g,60,(Input){0});
+    assert(greg_excess_cm(&g)==1 && g.greg_warning==1 && g.greg_line==0);
+    assert(Vector3Distance(start,g.greg)==0);
+    place(&g,Vector3Add(start,(Vector3){-1.25f,0,0}));
+    assert(!greg_excess_cm(&g));
+    ticks(&g,60,(Input){0});
+    assert(!g.greg_warning && fabsf(Vector3Distance(start,g.greg)-.58f)<.001f);
     int stories=0;
     bool rested=false;
-    for (int i=0;i<4000 && !g.cart;i++) {
+    for (int i=0;i<6000 && !g.cart;i++) {
         place(&g,g.greg);
         game_update(&g,(Input){0},dt);
         if (g.bubble_time>0) assert(g.bubble && strlen(g.bubble)>0);
@@ -309,9 +318,16 @@ static void test_quests(void) {
             finish_talk(&g);
             stories++;
         }
-        if (g.rest>0) rested=true;
+        if (g.rest>0 && !rested) {
+            rested=true;
+            float rest=g.rest;
+            place(&g,Vector3Add(g.greg,(Vector3){0,0,2}));
+            ticks(&g,30,(Input){0});
+            assert(g.rest==rest && g.greg_warning==1);
+        }
     }
     assert(stories>=2 && rested && g.cart && !g.escort && g.modal==REWARD);
+    assert(!g.greg_warning && !greg_excess_cm(&g));
     finish_hold(&g);
     place(&g,landmark(SUMMIT));
     game_update(&g,use,dt);

@@ -381,6 +381,8 @@ void game_update(Game *g, Input input, float dt) {
         apples_step(g,tick);
         coins_step(g,tick);
         if (!g->drowning && !g->reject && !g->rest_progress) quest_step(g,tick);
+        if (greg_excess_cm(g)) g->greg_warning=fminf(1,g->greg_warning+tick/.18f);
+        else g->greg_warning=fmaxf(0,g->greg_warning-tick/.12f);
         if (g->modal!=NONE) break;
     }
     // Retract immediately to keep a clear view, ease back out after an obstruction.

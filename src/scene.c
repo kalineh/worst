@@ -22,7 +22,7 @@ static void villager(const Game *g, Actor actor, Vector3 pos, float yaw) {
     bool speaking=g->focus && near_point(g->subject,pos,.1f);
     bool near=near_point(g->player,pos,4);
     Vector3 hero=speaking ? g->framed : g->player;
-    bool walking=actor==GREG && g->escort && !g->rest && near_point(g->player,pos,7);
+    bool walking=actor==GREG && g->escort && !g->rest && !greg_excess_cm(g);
     if (speaking || (near && !walking)) yaw=atan2f(hero.x-pos.x,pos.z-hero.z);
     draw_npc(actor,pos,yaw,speaking ? g->time+g->dialogue_time : g->time,walking && !speaking,
              speaking || (actor==GREG && g->bubble_time>0));

@@ -1,5 +1,5 @@
 #include "view.h"
-#include "raymath.h"
+#include "adventure.h"
 #include "rlgl.h"
 #include <stdio.h>
 #include <string.h>
@@ -274,6 +274,25 @@ static void pop_at(float x, float y, float open, bool closing, float lift) {
     rlTranslatef(-x,-y,0);
 }
 
+static void greg_warning(const Game *g, float y) {
+    int cm=greg_excess_cm(g);
+    float pulse=.5f+.5f*cosf(2*PI*1.25f*g->time);
+    Color red=ColorLerp(UI_WINE,(Color){213,43,49,255},pulse);
+    pop_at(640,y,g->greg_warning,!cm,-14);
+    DrawRectangleRounded((Rectangle){407,y-45,466,94},.35f,8,UI_INK);
+    DrawRectangleRounded((Rectangle){411,y-41,458,86},.3f,8,UI_GOLD);
+    DrawRectangleRounded((Rectangle){414,y-38,452,80},.27f,8,red);
+    for (int x=454;x<=826;x+=372) {
+        float r=20+3*pulse;
+        DrawTriangle((Vector2){x,y-r-3},(Vector2){x-r-2,y+r-3},(Vector2){x+r+2,y+r-3},UI_GOLD);
+        ui_label(ui_display,"!",x,y+3,29,UI_INK);
+    }
+    ui_label(ui_display,"TOO FAR FROM GREG",640,y-14,32,UI_CREAM);
+    const char *detail=TextFormat("%d cm outside Greg's immediate vicinity",cm);
+    ui_label(ui_body,detail,640,y+19,fit(ui_body,detail,20,314),WHITE);
+    rlPopMatrix();
+}
+
 static void speech(const Game *g, float left, float top) {
     Camera3D camera = game_camera(g);
     Vector3 head = Vector3Add(g->greg,(Vector3){0,1.76f,0});
@@ -294,7 +313,7 @@ static void speech(const Game *g, float left, float top) {
     Vector2 dim = MeasureTextEx(ui_body,lines,size,1);
     float w = dim.x+44, h = dim.y+26;
     float x = Clamp(px-w/2,left+20,1260-left-w);
-    float y = Clamp(py-h-27,top+91,480-top-h);
+    float y = Clamp(py-h-27,top+(g->greg_warning ? 195 : 91),480-top-h);
     float inventory_bottom = top+((g->pulling || g->cargo) ? 197 : 161);
     if (y<inventory_bottom && x<left+355) x = left+355;
     if (y<top+215 && x+w>1060-left) x = 1060-left-w;
@@ -318,6 +337,7 @@ static void explore(const Game *g, float left, float top) {
         caption(g->notice,bottom-130,25,924,NOTICE);
         rlPopMatrix();
     }
+    if (g->greg_warning>0) greg_warning(g,top+134);
     if (g->bubble_time>0 && g->bubble) speech(g,left,top);
     if (g->breath>=0) {
         caption(TextFormat("Air   %.1f s",g->breath),bottom-198,25,216,NOTICE);
