@@ -19,6 +19,28 @@ static void place(Game *g,Vector3 p) {
     g->bend=g->recovery=0;
 }
 
+static void finish_talk(Game *g) {
+    assert(g->modal==TALK);
+    ticks(g,60,(Input){0});
+    if (g->required_hold) {
+        ticks(g,119,(Input){.held=true});
+        assert(g->modal==TALK);
+        game_update(g,(Input){.held=true},dt);
+    } else game_update(g,use,dt);
+    assert(g->modal!=TALK);
+    if (g->return_time>0 && g->modal==NONE) ticks(g,26,(Input){0});
+}
+
+static void deliver_one(Game *g) {
+    int previous=g->tribute;
+    game_update(g,use,dt);
+    assert(g->offer>0);
+    ticks(g,47,use);
+    assert(g->tribute==previous);
+    ticks(g,2,(Input){0});
+    assert(!g->offer && g->tribute==previous+1);
+}
+
 static void test_game(void) {
     Game g={.fov=70};
     game_start(&g);
@@ -56,10 +78,12 @@ static void test_game(void) {
 static void test_tutorial(void) {
     Game g={0};
     game_start(&g);
+    place(&g,(Vector3){-12,0,-6});
     int before=g.count;
     game_update(&g,use,dt);
     assert(g.bag==1 && g.count==before-1 && g.modal==TUTORIAL);
-    ticks(&g,479,(Input){.held=true});
+    assert(g.required_hold>=1 && g.required_hold<=8);
+    ticks(&g,(int)(60*g.required_hold)-1,(Input){.held=true});
     assert(g.modal==TUTORIAL);
     game_update(&g,(Input){0},dt);
     assert(!g.hold);
@@ -71,6 +95,24 @@ static void test_tutorial(void) {
     game_update(&g,(Input){.choice=1},dt);
     game_update(&g,use,dt);
     assert(g.tutorial && g.modal==NONE);
+    assert(!strcmp(g.notice,"Got one apple"));
+    g.lesson_delay=g.bend=g.notice_time=0;
+    game_update(&g,(Input){0},dt);
+    assert(g.modal==TUTORIAL && g.lesson_id==16);
+    ticks(&g,480,(Input){.held=true});
+    game_update(&g,(Input){.choice=1,.use=true},dt);
+    assert(g.modal==NONE);
+    for (int id=2;id<=16;id++) {
+        assert(strlen(lesson_title(id))>5 && strlen(lesson_text(id))>200);
+        g.lesson_mask=g.pending_lesson=0;
+        g.lesson_delay=0;
+        lesson_queue(&g,id);
+        game_update(&g,(Input){0},dt);
+        assert(g.modal==TUTORIAL && g.lesson_id==id && g.required_hold>=1 && g.required_hold<=8);
+        ticks(&g,480,(Input){.held=true});
+        game_update(&g,(Input){.choice=1,.use=true},dt);
+        assert(g.lesson_mask & (1u<<id));
+    }
     game_update(&g,(Input){.eat=true},dt);
     assert(g.eaten==1 && g.bag==0);
     game_update(&g,(Input){.journal=true},dt);
@@ -84,31 +126,45 @@ static void test_tutorial(void) {
 static void test_quests(void) {
     Game g={0};
     game_start(&g);
+    g.lesson_mask=~0u;
     g.bag=12;
     place(&g,(Vector3){0,0,-4});
-    game_update(&g,use,dt);
+    for (int i=0;i<12;i++) deliver_one(&g);
     assert(g.tribute==12 && g.pack && !g.bag && g.modal==REWARD);
     game_update(&g,use,dt);
     place(&g,landmark(FARM));
     game_update(&g,use,dt);
-    assert(g.met_farmer && g.modal==TALK);
+    assert(g.met_farmer && g.modal==TALK && g.focus);
+    Camera3D wide=game_camera(&g);
     game_update(&g,use,dt);
+    assert(g.modal==TALK);
+    ticks(&g,50,(Input){0});
+    assert(game_camera(&g).fovy==44 && Vector3Distance(game_camera(&g).position,wide.position)>1);
+    finish_talk(&g);
     place(&g,g.greg);
     game_update(&g,use,dt);
     assert(g.escort && g.modal==TALK);
-    game_update(&g,use,dt);
+    finish_talk(&g);
+    int stories=0;
     bool rested=false;
     for (int i=0;i<4000 && !g.cart;i++) {
         place(&g,g.greg);
         game_update(&g,(Input){0},dt);
+        if (g.bubble_time>0) assert(g.bubble && strlen(g.bubble)>0);
+        if (g.modal==TALK) {
+            assert(g.required_hold==2 && g.focus);
+            finish_talk(&g);
+            stories++;
+        }
         if (g.rest>0) rested=true;
     }
-    assert(rested && g.cart && !g.escort && g.modal==REWARD);
+    assert(stories>=2 && rested && g.cart && !g.escort && g.modal==REWARD);
     game_update(&g,use,dt);
     place(&g,landmark(SUMMIT));
     game_update(&g,use,dt);
     assert(g.glove && g.modal==REWARD);
     game_update(&g,use,dt);
+    while (g.count) apple_remove(&g,0);
     Vector3 tree=tree_pos(0);
     tree.x+=1;
     tree.y=ground_y(tree.x,tree.z);
@@ -122,21 +178,22 @@ static void test_quests(void) {
     assert(g.gold && g.modal==REWARD);
     game_update(&g,use,dt);
     place(&g,(Vector3){0,0,-4});
-    game_update(&g,use,dt);
+    deliver_one(&g);
     assert(g.tribute==13 && g.relic && !g.gold && g.bag==13);
     place(&g,landmark(CASTLE));
     game_update(&g,use,dt);
     assert(!g.royal && g.modal==TALK);
-    game_update(&g,use,dt);
+    finish_talk(&g);
     g.tribute=50;
     game_update(&g,use,dt);
+    finish_talk(&g);
     assert(g.royal && g.modal==REWARD);
     game_update(&g,use,dt);
-    ticks(&g,2,(Input){0});
+    ticks(&g,30,(Input){0});
     assert(g.count>=before+60);
     g.tribute=1999;
     place(&g,(Vector3){0,0,-4});
-    game_update(&g,use,dt);
+    deliver_one(&g);
     assert(g.modal==ENDING && g.won && g.tribute==2000);
     game_title(&g);
 }
@@ -144,17 +201,24 @@ static void test_quests(void) {
 static void test_water_and_travel(void) {
     Game g={0};
     game_start(&g);
+    g.lesson_mask=~0u;
     g.bag=6;
     place(&g,(Vector3){-10,0,-28});
     ticks(&g,26,(Input){.forward=1});
+    assert(g.drowning>0 && g.player.y<0);
+    ticks(&g,50,(Input){0});
     assert(g.deaths==1 && g.bag==6 && g.player.z > -29);
     place(&g,landmark(SWIM));
     game_update(&g,use,dt);
     assert(g.swim);
+    finish_talk(&g);
     game_update(&g,use,dt);
+    ticks(&g,27,(Input){0});
+    place(&g,(Vector3){-10,0,-28});
     ticks(&g,170,(Input){.forward=1});
     assert(g.breath>0 && g.deaths==1);
-    ticks(&g,60,(Input){.forward=1});
+    ticks(&g,40,(Input){.forward=1});
+    ticks(&g,50,(Input){0});
     assert(g.deaths==2 && g.bag==6);
     place(&g,(Vector3){-6,0,-8});
     game_update(&g,use,dt);
@@ -190,8 +254,8 @@ static void test_cart(void) {
     game_update(&g,(Input){.hitch=true},dt);
     assert(!g.tilt);
     g.cargo=7;
-    game_update(&g,use,dt);
-    assert(g.tribute==7 && !g.cargo);
+    deliver_one(&g);
+    assert(g.tribute==1 && g.cargo==6);
     game_title(&g);
 }
 
@@ -212,7 +276,15 @@ static void test_save(void) {
     assert(save_rule(&g));
     strcat(g.save_name,"1");
     assert(!save_rule(&g));
-    game_escape(&g);
+    manual_confirm(&g);
+    assert(g.page==PLAY && g.has_manual && !strcmp(g.save_name,g.manual_name));
+    g.tribute=400;
+    game_title(&g);
+    game_continue(&g);
+    assert(g.tribute==400);
+    game_title(&g);
+    game_manual_continue(&g);
+    assert(g.tribute==321);
     game_title(&g);
     game_continue(&g);
     assert(g.page==PLAY && g.glove && g.pack && g.royal && g.tribute==321 && g.cart && g.cargo==24);
@@ -243,7 +315,7 @@ static void test_ruins(void) {
         assert(!g.grounded);
         for (int f=0;f<60 && !g.grounded;f++) game_update(&g,(Input){.forward=1},dt);
         assert(g.grounded && fabsf(g.player.y-(i+1))<.01f);
-        ticks(&g,22,(Input){.tap=true});
+        for (int f=0;f<22;f++) game_update(&g,(Input){.tap=f%11==0},dt);
         assert(g.grounded && fabsf(g.player.y-(i+1))<.01f);
     }
     game_update(&g,use,dt);
@@ -260,10 +332,127 @@ static void test_mountain(void) {
         p=(Vector3){x,ground_y(x,z),z};
     }
     assert(p.y==10);
-    assert(!blocked(24,-44,0,.38f,true) && blocked(24,-44,0,.38f,false));
-    assert(!in_water(-24,-32) && in_water(-11,-32));
+    assert(!blocked(24,-44,0,.38f,OPEN_ORCHARD) && blocked(24,-44,0,.38f,false));
+    assert(in_water(-24,-32) && in_water(-11,-32));
+    Game g={0};
+    game_start(&g);
+    place(&g,(Vector3){0,0,-26});
+    ticks(&g,90,(Input){.forward=1});
+    assert(g.player.z > -29);
+    g.lesson_mask=~0u;
+    g.tribute=1000;
+    assert(!(world_access(&g)&OPEN_BRIDGE));
+    place(&g,landmark(KEEPER));
+    game_update(&g,use,dt);
+    finish_talk(&g);
+    assert(g.bridge_stage==1);
+    place(&g,landmark(MILL));
+    game_update(&g,use,dt);
+    finish_talk(&g);
+    assert(g.bridge_stage==2);
+    place(&g,landmark(KEEPER));
+    game_update(&g,use,dt);
+    finish_talk(&g);
+    assert(world_access(&g)&OPEN_BRIDGE);
+    place(&g,(Vector3){0,0,-26});
+    ticks(&g,180,(Input){.forward=1});
+    assert(g.player.z < -35 && !g.deaths);
+    game_title(&g);
 }
 
+
+static void test_milestones(void) {
+    Game g={0};
+    game_start(&g);
+    g.tutorial=g.cart=g.pack=g.shoes=true;
+    g.tribute=249;
+    place(&g,(Vector3){-12,0,-6});
+    g.wagon=(Vector3){-12,0,-4.15f};
+    game_update(&g,(Input){.held=true},dt);
+    assert(!g.bag);
+    g.tribute=250;
+    game_update(&g,(Input){.held=true},dt);
+    assert(g.bag==1);
+    ticks(&g,24,(Input){.loading=true});
+    assert(!g.cargo);
+    g.tribute=500;
+    game_update(&g,(Input){.loading=true},dt);
+    assert(g.cargo==1 && !g.bag);
+    g.tribute=1500;
+    place(&g,Vector3Zero());
+    ticks(&g,60,(Input){.forward=-1});
+    assert(g.stride < -7.5f);
+    game_title(&g);
+}
+
+// Run an entire tribute on foot. Skip the walking between pickup points, but
+// use the regular interaction, inventory, regrowth and delivery functions.
+static void test_tribute(void) {
+    Game g={0};
+    game_start(&g);
+    g.tutorial=true;
+    g.lesson_mask=~0u;
+    int picked=0;
+    for (int crop=0;crop<120 && !g.won;crop++) {
+        int supply=g.count;
+        while (supply-- && !g.won) {
+            int i=g.count-1;
+            assert(i>=0);
+            Vector3 p=g.fruit[i].pos;
+            p.y=ground_y(p.x,p.z);
+            place(&g,p);
+            int bag=g.bag;
+            quest_input(&g,use);
+            if (g.modal!=NONE) modal_input(&g,use,dt);
+            if (g.bag==bag+1) picked++;
+            else {
+                // This spot is occupied by a villager. Reach in from the side.
+                place(&g,(Vector3){p.x-1.45f,p.y,p.z});
+                quest_input(&g,use);
+                if (g.modal!=NONE) modal_input(&g,use,dt);
+                if (g.bag==bag+1) picked++;
+                else break;
+            }
+            if (g.bag==12+g.pack || picked==GOAL) {
+                place(&g,(Vector3){0,0,-4});
+                while (g.bag && !g.won) {
+                    quest_input(&g,use);
+                    assert(g.offer>0);
+                    quest_step(&g,.83f);
+                    if (g.modal==REWARD || g.modal==TALK) modal_input(&g,use,1);
+                }
+                assert(g.tribute==picked);
+            }
+        }
+        g.harvest=0;
+        apples_step(&g,dt);
+    }
+    assert(g.won && g.modal==ENDING && g.tribute==GOAL && picked==GOAL);
+    game_title(&g);
+}
+
+static void test_square(void) {
+    Game g={0};
+    game_start(&g);
+    for (int i=0;i<g.count;i++) assert(Vector3Distance(g.fruit[i].pos,landmark(ALTAR))>8);
+    place(&g,(Vector3){0,0,-4});
+    game_update(&g,use,dt);
+    assert(g.modal==NONE && !g.offer);
+    place(&g,(Vector3){-1.2f,0,-1.5f});
+    game_update(&g,use,dt);
+    assert(g.decree && g.modal==TALK && g.required_hold==2);
+    finish_talk(&g);
+    place(&g,(Vector3){-12,0,-6});
+    g.bag=12;
+    int count=g.count;
+    game_update(&g,use,dt);
+    assert(g.reject && !strcmp(g.notice,"Bag is full"));
+    int index=g.rejected;
+    Vector3 p=g.fruit[index].pos;
+    ticks(&g,100,(Input){0});
+    assert(!g.reject && g.bag==12 && g.count==count && Vector3Distance(p,g.fruit[index].pos)>1);
+    game_title(&g);
+}
 
 static void test_console(void) {
     Game g = {0};
@@ -293,6 +482,7 @@ static void test_console(void) {
 
 int main(void) {
     test_game();
+    test_square();
     test_tutorial();
     test_quests();
     test_water_and_travel();
@@ -300,6 +490,8 @@ int main(void) {
     test_save();
     test_mountain();
     test_ruins();
+    test_tribute();
+    test_milestones();
     test_console();
     puts("Game and console tests passed.");
 }

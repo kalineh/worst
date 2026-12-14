@@ -37,9 +37,10 @@ static Input controls(void) {
         .look = GetMouseDelta(),
         .use = IsKeyPressed(KEY_E),
         .held = IsKeyDown(KEY_E),
-        .tap = IsKeyPressed(KEY_LEFT_SHIFT) || IsKeyPressed(KEY_RIGHT_SHIFT),
+        .tap = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || IsKeyPressed(KEY_LEFT_SHIFT) || IsKeyPressed(KEY_RIGHT_SHIFT),
         .eat = IsKeyPressed(KEY_F),
         .journal = IsKeyPressed(KEY_J),
+        .loading = IsKeyDown(KEY_Q),
         .load = IsKeyPressed(KEY_Q),
         .hitch = IsKeyPressed(KEY_R),
         .travel = IsKeyPressed(KEY_T),
@@ -75,6 +76,7 @@ static const char *capture_view(int index, Game *g, Console *c) {
             return "console";
         case 6:
             c->open = g->profiler = g->debug = false;
+            g->player=(Vector3){-12,0,-6};
             game_update(g,(Input){.use=true},1.f/60);
             return "tutorial";
         case 7:
@@ -95,7 +97,7 @@ static const char *capture_view(int index, Game *g, Console *c) {
             return "cart";
         case 10:
             game_start(g);
-            g->player=(Vector3){8,0,-6};
+            g->player=Vector3Add(g->greg,(Vector3){-1,0,1.8f});
             g->yaw=g->heading=.6f;
             game_update(g,(Input){0},.05f);
             return "greg";
@@ -125,10 +127,109 @@ static const char *capture_view(int index, Game *g, Console *c) {
             quest_prompt(g);
             return "castle";
         case 15:
+            game_start(g);
+            g->player=landmark(SUMMIT);
+            game_update(g,(Input){.use=true},.05f);
+            return "power-glove";
+        case 16:
+            game_start(g);
+            g->player=(Vector3){0,0,-4};
+            g->tribute=11;
+            g->bag=1;
+            game_update(g,(Input){.use=true},.05f);
+            for (int i=0;i<8;i++) game_update(g,(Input){0},.1f);
+            return "backpack";
+        case 17:
+            game_start(g);
+            g->player=(Vector3){0,0,-4};
+            g->bag=1;
+            g->tribute=1999;
+            game_update(g,(Input){.use=true},.05f);
+            for (int i=0;i<8;i++) game_update(g,(Input){0},.1f);
+            return "ending";
+        case 18:
+            game_start(g);
+            g->cart=g->pack=g->met_farmer=true;
+            g->wagon=(Vector3){0,0,-4.25f};
+            g->cargo=80;
+            g->drift=(Vector3){0,0,-8};
+            for (int i=0;i<21;i++) game_update(g,(Input){0},1.f/60);
+            return "spill";
+        case 19:
+            game_start(g);
+            g->player=(Vector3){0,0,-26};
+            g->notice_time=0;
+            quest_prompt(g);
+            return "closed";
+        case 20:
+            g->bridge_stage=3;
+            g->tribute=1000;
+            g->cart=g->relic=g->royal=g->met_farmer=g->pack=g->compass=g->swim=g->glove=true;
+            quest_prompt(g);
+            return "reopened";
+        case 21:
+            g->player=(Vector3){24,0,-45};
+            g->pitch=-.45f;
+            g->harvest=0;
+            game_update(g,(Input){0},.05f);
+            return "royal";
+        case 22:
+            game_start(g);
+            g->player=(Vector3){0,0,-25.5f};
+            game_update(g,(Input){.use=true},.05f);
+            for (int i=0;i<13;i++) game_update(g,(Input){0},.1f);
+            return "keeper";
+        case 23:
+            game_start(g);
+            g->player=Vector3Add(g->greg,(Vector3){0,0,2});
+            g->escort=true;
+            g->greg_step=1;
+            g->greg_line=3;
+            game_update(g,(Input){0},.1f);
+            for (int i=0;i<18;i++) game_update(g,(Input){.held=true},.1f);
+            return "story";
+        case 24:
+            game_start(g);
+            g->player=Vector3Add(g->greg,(Vector3){-1,0,2.6f});
+            g->escort=true;
+            g->greg_step=1;
+            g->notice_time=0;
+            game_update(g,(Input){0},.1f);
+            return "bubble";
+        case 25:
+            game_start(g);
+            g->player=(Vector3){0,0,-4};
+            g->bag=3;
+            g->notice_time=0;
+            game_update(g,(Input){.use=true},.06f);
+            for (int i=0;i<5;i++) game_update(g,(Input){0},.1f);
+            return "offer";
+        case 26:
+            game_start(g);
+            g->player=(Vector3){-1,0,-.4f};
+            game_update(g,(Input){.use=true},.05f);
+            for (int i=0;i<14;i++) game_update(g,(Input){.held=true},.1f);
+            return "decree";
+        case 27:
+            game_start(g);
+            g->player=(Vector3){-12,0,-6};
+            g->yaw=PI;
+            g->bag=12;
+            game_update(g,(Input){.use=true},.06f);
+            for (int i=0;i<5;i++) game_update(g,(Input){0},.1f);
+            return "full";
+        case 28:
+            game_start(g);
+            g->player=(Vector3){-12,0,-29.3f};
+            g->notice_time=0;
+            game_update(g,(Input){0},.1f);
+            game_update(g,(Input){0},.1f);
+            return "drown";
+        case 29:
             game_title(g);
             g->demo=true;
             return "demo";
-        case 16:
+        case 30:
             game_title(g);
             c->open = g->profiler = false;
             SetWindowSize(800, 600);
@@ -178,9 +279,27 @@ int main(int argc, char **argv) {
             if (frame % 2 == 0) view = capture_view(frame/2, &game, &console);
             if (!view) break;
         } else if (replay) {
-            if (frame==420) break;
+            if (frame==720) break;
             Input in = {.forward=frame<240 ? 1 : -1, .right=frame<45 || (frame>135 && frame<185),
                         .tap=frame%12==0, .jump=frame==73 || frame==202};
+            if (frame==420) {
+                game_start(&game);
+                game.player=(Vector3){0,0,-25.5f};
+            }
+            if (frame>=420) in=(Input){.use=frame==423 || frame==510};
+            if (frame==548) {
+                game_start(&game);
+                game.player=(Vector3){-12,0,-6};
+                game.yaw=PI;
+                game.bag=12;
+                in.use=true;
+            }
+            if (frame==630) {
+                game_start(&game);
+                game.player=(Vector3){0,0,-4};
+                game.bag=2;
+                in.use=true;
+            }
             game_update(&game,in,1.f/60);
         } else {
             apply_graphics(&game);

@@ -14,7 +14,7 @@ static void body_create(Game *g, int i) {
 }
 
 void apple_drop(Game *g, Vector3 p, Vector3 velocity) {
-    if (g->count + g->cargo >= MAX_FRUIT) return;
+    if (g->count + g->cargo + g->bag >= MAX_FRUIT) return;
     int i = g->count++;
     g->fruit[i] = (Apple){p,velocity,0};
     body_create(g,i);
@@ -27,9 +27,27 @@ void apple_remove(Game *g, int i) {
     g->bodies[i] = g->bodies[g->count];
 }
 
+void apple_toss(Game *g) {
+    Apple *a=&g->fruit[g->rejected];
+    Vector3 dir=facing(g->heading);
+    Vector3 side=facing(g->heading+PI/2);
+    Vector3 p=Vector3Add(g->player,Vector3Add(Vector3Scale(dir,.4f),Vector3Scale(side,.7f)));
+    if (blocked(p.x,p.z,g->player.y,.2f,world_access(g)) || in_water(p.x,p.z)) p=g->player;
+    p.y+=1.3f;
+    Vector3 v=Vector3Add(Vector3Scale(dir,3.4f),Vector3Scale(side,1.35f));
+    v.y=1.15f;
+    a->pos=p;
+    a->velocity=v;
+    b3BodyId body=g->bodies[g->rejected];
+    b3Body_SetTransform(body,(b3Pos){p.x,p.y,p.z},b3Quat_identity);
+    b3Body_SetLinearVelocity(body,(b3Vec3){v.x,v.y,v.z});
+    g->rejected=-1;
+    g->cue=BUMP;
+}
+
 static void plant(Game *g, float x, float z) {
     float y = ground_y(x,z);
-    if (!blocked(x,z,y,.25f,g->royal))
+    if (!blocked(x,z,y,.25f,world_access(g)))
         apple_drop(g,(Vector3){x,y+.19f,z},Vector3Zero());
 }
 
@@ -63,13 +81,13 @@ void apples_init(Game *g, bool restore) {
         for (int i=0; i<g->count; i++) body_create(g,i);
         return;
     }
-    const Vector2 village[] = {
-        {0,-1.65f},{-1,-2.3f},{1.3f,-3.1f},{2.5f,-4},{3,-6},{2.7f,-7.8f},
-        {.9f,-8.5f},{-.5f,-8},{-2,-7.5f},{-2.6f,-6},{-3,-4.7f},{-2.2f,-3.3f},
-        {-4.6f,-3.6f},{-6.2f,-3.3f},{5,-5},{5.6f,-6},{7,-7.5f},{8,-8},
-        {-10,-6},{-11,-7.6f},{-12,-8.3f},{-14,-9},{-16,-7},{-18,-9}
-    };
-    for (unsigned i=0;i<sizeof village/sizeof *village;i++) plant(g,village[i].x,village[i].y);
+    // Windfalls hint at the orchard. Keep the village square clear.
+    plant(g,-13,-6);
+    plant(g,-17,-9);
+    plant(g,-18,-8);
+    plant(g,-14,9);
+    plant(g,-18,15);
+    plant(g,22,14);
     harvest(g);
 }
 
@@ -93,7 +111,7 @@ void apples_step(Game *g, float dt) {
         b3Vec3 vel = b3Body_GetLinearVelocity(body);
         Apple *a = &g->fruit[i];
         Vector3 pos = {p.x,p.y,p.z}, v = {vel.x,vel.y,vel.z};
-        if (blocked(p.x,p.z,p.y,.18f,g->royal) || in_water(p.x,p.z)) {
+        if (blocked(p.x,p.z,p.y,.18f,world_access(g)) || in_water(p.x,p.z)) {
             pos.x = a->pos.x;
             pos.z = a->pos.z;
             v.x *= -.45f;
@@ -123,7 +141,7 @@ static void spill(Game *g, int count) {
         Vector3 dir = facing(angle);
         Vector3 p = Vector3Add(g->wagon,Vector3Scale(dir,.14f*sqrtf(i)));
         p.y += 1 + .45f*(i/12);
-        if (blocked(p.x,p.z,p.y,.19f,g->royal)) p = Vector3Add(g->wagon,(Vector3){0,1+i*.1f,0});
+        if (blocked(p.x,p.z,p.y,.19f,world_access(g)) || in_water(p.x,p.z)) p = Vector3Add(g->wagon,(Vector3){0,1+i*.1f,0});
         Vector3 v = Vector3Scale(dir,2+i%6);
         v.y = 2 + i%4;
         g->cargo--;
@@ -138,16 +156,24 @@ void cart_input(Game *g, Input input) {
     if (input.hitch) {
         if (g->pulling) {
             g->pulling = false;
-            notify(g,BUMP,"Cart released. Brakes sold separately.");
-        } else if (g->gold) notify(g,BUMP,"Both hands are occupied by one apple.");
-        else if (!close) notify(g,BUMP,"Stand beside Greg's cart to pull it.");
+            g->cue=BUMP;
+        } else if (g->gold) notify(g,BUMP,"Hands full");
+        else if (!close) return;
         else if (fabsf(g->tilt) > 1) {
             g->tilt=0;
-            notify(g,BUMP,"Cart upright. Press R to pull.");
+            g->cue=BUMP;
         } else {
+            // Face away from the cart when taking the handles, even when
+            // the player approached it from behind.
+            Vector3 axis=Vector3Subtract(g->player,g->wagon);
+            if (Vector3LengthSqr(axis)>.01f) {
+                float yaw=atan2f(axis.x,-axis.z);
+                g->yaw+=yaw-g->heading;
+                g->heading=yaw;
+            }
             g->pulling=true;
             g->drift=Vector3Zero();
-            notify(g,COIN,"A / D steer the cart   |   Q load one   |   R let go");
+            g->cue=COIN;
         }
     }
     if (input.load && close && !g->gold && fabsf(g->tilt) < 1) {
@@ -157,7 +183,7 @@ void cart_input(Game *g, Input input) {
             g->bag--;
             g->cargo++;
             g->bend=.32f;
-            notify(g,PICK,"Loaded one apple   |   %d / 80",g->cargo);
+            notify(g,PICK,"Loaded one apple");
         }
     }
 }
@@ -170,19 +196,20 @@ void cart_step(Game *g, float dt, float turn) {
         Vector3 hitch = Vector3Subtract(g->player,Vector3Scale(facing(g->heading),1.85f));
         Vector3 error = Vector3Subtract(hitch,p);
         error.y = 0;
-        g->drift = Vector3Lerp(g->drift, Vector3Scale(error,8),dt*9);
+        Vector3 pull=Vector3Add(Vector3Scale(error,8),(Vector3){g->velocity.x,0,g->velocity.z});
+        g->drift = Vector3Lerp(g->drift,pull,dt*10);
         Vector3 axis = Vector3Subtract(g->player,p);
         g->wagon_yaw = atan2f(axis.x,-axis.z);
         if (Vector3Length(error)>3.2f) {
             g->pulling=false;
-            notify(g,BUMP,"The cart has elected to stay here.");
+            g->cue=BUMP;
         }
     }
     g->drift = Vector3Add(g->drift, Vector3Scale(downhill,dt*12));
     g->drift = Vector3Scale(g->drift,1-dt*.95f);
     float speed = Vector3Length(g->drift);
     Vector3 next = Vector3Add(p,Vector3Scale(g->drift,dt));
-    bool hit = blocked(next.x,next.z,p.y,.68f,g->royal) || in_water(next.x,next.z);
+    bool hit = blocked(next.x,next.z,p.y,.68f,world_access(g)) || in_water(next.x,next.z);
     if (hit) g->drift = Vector3Scale(g->drift,-.26f);
     else {
         next.y = ground_y(next.x,next.z);
@@ -196,6 +223,6 @@ void cart_step(Game *g, float dt, float turn) {
         g->tilt=copysignf(1.42f,g->tilt);
         g->drift=Vector3Zero();
         if (g->cargo) spill(g,g->cargo);
-        else notify(g,SPILL,"The cart is resting. R to right it.");
+        else g->cue=SPILL;
     } else if (hit && speed>2.8f && g->cargo) spill(g,1);
 }

@@ -1,5 +1,6 @@
 #pragma once
 #include "kingdom.h"
+#include "cast.h"
 #include "box3d/id.h"
 
 typedef enum { TITLE, PLAY, PAUSE } Page;
@@ -14,6 +15,7 @@ typedef struct {
 typedef struct {
     float right, forward, rise;
     Vector2 look;
+    bool loading;
     bool jump, fast, tap, use, held, eat, journal, load, hitch, travel;
     int choice;
 } Input;
@@ -45,6 +47,18 @@ typedef struct {
     int shaking_tree;
     float shake;
     int flight;
+    float required_hold, dialogue_time, return_time, bubble_time, drowning;
+    bool focus, grant;
+    float reject, offer, still, lesson_delay;
+    int lesson_id, pending_lesson;
+    char lesson_name[40];
+    int rejected;
+    Vector3 framed;
+    Vector3 subject;
+    Camera3D closeup;
+    const char *bubble;
+    enum Prize prize;
+    float ceremony;
 
     // Pointer-free state below this line is the versioned autosave payload.
     Vector3 player, safe, velocity;
@@ -53,14 +67,23 @@ typedef struct {
     int deaths, eaten, bag, tribute, cargo, shakes;
     bool pack, compass, glove, swim, royal, gold, cart, pulling;
     bool tutorial, met_farmer, escort, relic, shoes, won;
+    unsigned char bridge_stage;
+    bool decree;
     float visit, harvest, ramble, rest;
     int greg_step, greg_line, chatter;
     Vector3 wagon, greg, drift;
     float wheel, wagon_yaw, tilt, greg_yaw;
     int count;
     Apple fruit[MAX_FRUIT];
+    unsigned lesson_mask;
 } Game;
 
+static inline unsigned world_access(const Game *g) {
+    return (g->royal ? OPEN_ORCHARD : 0) | (g->bridge_stage==3 ? OPEN_BRIDGE : 0);
+}
+
+const char *lesson_title(int id);
+const char *lesson_text(int id);
 void game_title(Game *g);
 void game_start(Game *g);
 void game_manual_continue(Game *g);
@@ -72,6 +95,7 @@ Camera3D game_camera(const Game *g);
 const char *objective(const Game *g);
 Vector3 destination(const Game *g);
 void manual_save(Game *g);
+void manual_confirm(Game *g);
 const char *save_rule(const Game *g);
 void save_setup(Game *g, const char *dir);
 void save_update(Game *g, float dt);

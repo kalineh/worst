@@ -1,5 +1,4 @@
 #include "adventure.h"
-#include "box3d/box3d.h"
 #include <ctype.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -9,7 +8,7 @@
 __declspec(dllimport) int __stdcall MoveFileExA(const char *,const char *,unsigned long);
 #endif
 
-enum { SAVE_SIZE=sizeof(Game)-offsetof(Game,player) };
+enum { SAVE_V1=offsetof(Game,lesson_mask)-offsetof(Game,player), SAVE_SIZE=SAVE_V1+sizeof(unsigned) };
 typedef struct {
     unsigned version, checksum;
     char name[64];
@@ -18,14 +17,16 @@ typedef struct {
 
 static unsigned checksum(const Save *s) {
     unsigned hash=2166136261u;
-    for (size_t i=0;i<SAVE_SIZE;i++) hash=(hash^s->bytes[i])*16777619u;
+    for (size_t i=0;i<(s->version==1 ? SAVE_V1 : SAVE_SIZE);i++) hash=(hash^s->bytes[i])*16777619u;
     return hash;
 }
 
 static bool save_file(Game *g,bool manual) {
     if (!g->save_dir || g->page==TITLE) return false;
-    Save s={.version=1};
+    Save s={.version=2};
     memcpy(s.bytes,&g->player,SAVE_SIZE);
+    // A traveller can pass through scenery. Resume at the departure point.
+    if (g->flight || g->drowning) memcpy(s.bytes,&g->safe,sizeof g->safe);
     s.checksum=checksum(&s);
     if (manual) snprintf(s.name,sizeof s.name,"%s",g->save_name);
     char path[1024],tmp[1032];
@@ -62,10 +63,11 @@ static bool read_slot(Game *g,bool manual,bool restore) {
     snprintf(path,sizeof path,"%s/%s.bin",g->save_dir,manual?"manual":"autosave");
     FILE *f=fopen(path,"rb");
     if (!f) return false;
-    Save s;
-    bool valid=fread(&s,1,sizeof s,f)==sizeof s && fgetc(f)==EOF;
+    Save s={0};
+    size_t bytes=fread(&s,1,sizeof s,f);
+    bool valid=bytes==offsetof(Save,bytes)+(s.version==1 ? SAVE_V1 : SAVE_SIZE) && fgetc(f)==EOF;
     fclose(f);
-    if (!valid || s.version!=1 || s.checksum!=checksum(&s)) return false;
+    if (!valid || (s.version!=1 && s.version!=2) || s.checksum!=checksum(&s)) return false;
     Game loaded={0};
     memcpy(&loaded.player,s.bytes,SAVE_SIZE);
     if (loaded.count<0 || loaded.cargo<0 || loaded.cargo>CART_CAP || loaded.count>MAX_FRUIT-loaded.cargo ||
@@ -77,6 +79,22 @@ static bool read_slot(Game *g,bool manual,bool restore) {
     game_title(g);
     memcpy(&g->player,s.bytes,SAVE_SIZE);
     g->page=PLAY;
+    // Earlier saves allowed passage over a second bridge. Keep those players
+    // on the far bank from being stranded by the new closure.
+    if (s.version==1) {
+        g->bridge_stage=(g->player.z<RIVER_SOUTH || g->royal || g->swim) ? 3 : 0;
+        if (!g->tribute && !g->bag && !g->tutorial) {
+            // Migrate the old starting crop away from the altar.
+            g->count=0;
+            g->harvest=0;
+        }
+    }
+    if (in_water(g->safe.x,g->safe.z) || blocked(g->safe.x,g->safe.z,g->safe.y,.35f,world_access(g)))
+        g->safe=Vector3Zero();
+    if (blocked(g->player.x,g->player.z,g->player.y,.35f,world_access(g))) g->player=g->safe;
+    g->lesson_delay=8;
+    if (g->bag || g->tribute) g->decree=true;
+    if (!g->escort && !g->cart) g->greg=greg_point(0);
     g->yaw=g->heading;
     g->pitch=-.31f;
     apples_init(g,true);
@@ -130,13 +148,16 @@ void save_input(Game *g) {
         if (c>=32 && c<=126 && n<sizeof g->save_name-1) g->save_name[n++]=(char)c;
     if (n && (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressedRepeat(KEY_BACKSPACE))) n--;
     g->save_name[n]=0;
-    if (IsKeyPressed(KEY_ENTER) && !save_rule(g)) {
-        g->naming=false;
-        g->page=PLAY;
-        if (save_file(g,true)) {
-            g->has_manual=true;
-            snprintf(g->manual_name,sizeof g->manual_name,"%s",g->save_name);
-            notify(g,COIN,"Game saved. Please remember your save name.");
-        } else notify(g,BUMP,"Manual save failed. Check the save folder.");
-    }
+    if (IsKeyPressed(KEY_ENTER)) manual_confirm(g);
+}
+
+void manual_confirm(Game *g) {
+    if (!g->naming || save_rule(g)) return;
+    g->naming=false;
+    g->page=PLAY;
+    if (save_file(g,true)) {
+        g->has_manual=true;
+        snprintf(g->manual_name,sizeof g->manual_name,"%s",g->save_name);
+        notify(g,COIN,"Game saved. Please remember your save name.");
+    } else notify(g,BUMP,"Manual save failed. Check the save folder.");
 }

@@ -128,11 +128,10 @@ static void minimap(const Game *g, float x, float y) {
     DrawLineEx(ruins,(Vector2){-36,-7},3,road);
     DrawLineEx((Vector2){-36,-7},altar,3,road);
     DrawLineEx(altar,castle,3,road);
-    DrawLineEx(farm,(Vector2){26,CROSSING_X},3,road);
-    DrawLineEx((Vector2){26,CROSSING_X},castle,3,road);
+    DrawLineEx(on_map(landmark(ORCHARD)),on_map(landmark(MILL)),3,road);
     int river = on_map((Vector3){0,0,RIVER_SOUTH}).x;
     DrawRectangle(river,-62,RIVER_SOUTH-RIVER_NORTH,124,(Color){71,165,193,255});
-    DrawRectangle(river-2,CROSSING_X-2,10,4,UI_WINE);
+    if (world_access(g) & OPEN_BRIDGE) DrawRectangle(river-2,-2,10,4,UI_WINE);
     for (int i=0; i<tree_count(); i++) {
         Vector2 p = on_map(tree_pos(i));
         DrawCircleV(p,3.6f,green);
@@ -160,15 +159,11 @@ static void minimap(const Game *g, float x, float y) {
     rlPopMatrix();
 }
 
-typedef enum { QUEST, PROMPT, NOTICE } Caption;
+typedef enum { QUEST, NOTICE } Caption;
 
 static void caption(const char *text, float y, float size, float limit, Caption style) {
     size = fit(ui_body,text,size,limit);
     float w = MeasureTextEx(ui_body,text,size,1).x + (style==QUEST ? 78 : 54);
-    if (style==PROMPT) {
-        DrawRectangleRounded((Rectangle){637-w/2,y-26,w+6,55},.7f,8,UI_INK);
-        DrawRectangleRounded((Rectangle){638-w/2,y-25,w+4,50},.7f,8,UI_GOLD);
-    }
     DrawRectangleRounded((Rectangle){640-w/2,y-23,w,46},.7f,8,shade);
     if (style==QUEST) {
         ui_diamond(668-w/2,y,10,UI_GOLD);
@@ -182,20 +177,113 @@ static void meter(float x, float y, float width, float amount, Color tint) {
     if (amount>0) DrawRectangleRounded((Rectangle){x,y,width*amount,10},1,8,tint);
 }
 
+static void keycap(const char *key, float x, float y, float w) {
+    DrawRectangleRounded((Rectangle){x,y-17,w,36},.37f,6,UI_GOLD);
+    DrawRectangleRounded((Rectangle){x,y-17,w,31},.37f,6,UI_CREAM);
+    if (*key=='<' || *key=='>') {
+        float direction = *key=='<' ? -1 : 1;
+        float cx = x+w/2;
+        DrawRectangle(cx-8,y-4,16,4,UI_INK);
+        DrawTriangle((Vector2){cx+10*direction,y-2},(Vector2){cx,y-2-8*direction},
+                     (Vector2){cx,y-2+8*direction},UI_INK);
+    } else ui_label(ui_display,key,x+w/2,y-1,24,UI_INK);
+}
+
+// Each entry is a key followed by an action, e.g. "E Pick|Q Load|R Pull".
+static void action_bar(const Game *g, float y) {
+    const char *prompt = g->prompt;
+    bool hold = g->modal!=NONE && g->modal!=BOOK && g->modal!=REVIEW && g->required_hold>0;
+    if (g->modal==BOOK) prompt = "<> Browse|J Close";
+    else if (g->modal==REVIEW) prompt = "<> Choose|E Confirm";
+    else if (g->modal!=NONE) prompt = hold ? "E Hold to continue" : "E Continue";
+    if (!*prompt) return;
+
+    char copy[sizeof g->prompt];
+    snprintf(copy,sizeof copy,"%s",prompt);
+    char *keys[3], *verbs[3];
+    float widths[3], caps[3], total = hold ? 170 : 0;
+    int n = 0;
+    for (char *p=copy; p && *p && n<3; n++) {
+        keys[n] = p;
+        char *end = strchr(p,'|');
+        if (end) *end++ = 0;
+        char *space = strchr(p,' ');
+        if (!space) break;
+        *space = 0;
+        verbs[n] = space+1;
+        caps[n] = *p=='<' ? 74 : 35;
+        widths[n] = caps[n]+11+MeasureTextEx(ui_body,verbs[n],27,1).x;
+        total += widths[n] + (n ? 37 : 0);
+        p = end;
+    }
+    if (!n) return;
+    float x = 640-total/2;
+    DrawRectangleRounded((Rectangle){x-24,y-32,total+48,68},.55f,8,UI_INK);
+    DrawRectangleRounded((Rectangle){x-21,y-29,total+42,58},.49f,8,UI_GOLD);
+    DrawRectangleRounded((Rectangle){x-19,y-27,total+38,54},.45f,8,UI_INK);
+    for (int i=0; i<n; i++) {
+        if (i) {
+            ui_diamond(x+18,y,4,UI_GOLD);
+            x += 37;
+        }
+        keycap(keys[i],x,y,35);
+        if (*keys[i]=='<') keycap(">",x+39,y,35);
+        DrawTextEx(ui_body,verbs[i],(Vector2){x+caps[i]+11,y-14},27,1,UI_CREAM);
+        x += widths[i];
+    }
+    if (hold) {
+        float pct = Clamp(g->hold/g->required_hold,0,1);
+        DrawRectangleRounded((Rectangle){x+18,y-6,85,12},1,8,(Color){112,79,109,255});
+        if (pct>0) DrawRectangleRounded((Rectangle){x+18,y-6,85*pct,12},1,8,UI_GOLD);
+        float remaining = ceilf((g->required_hold-g->hold)*10-.001f)/10;
+        ui_label(ui_body,TextFormat("%.1f s",remaining),x+140,y,24,UI_GOLD);
+    }
+}
+
+static void speech(const Game *g, float left, float top) {
+    Camera3D camera = game_camera(g);
+    Vector3 head = Vector3Add(g->greg,(Vector3){0,1.76f,0});
+    Vector3 forward = Vector3Subtract(camera.target,camera.position);
+    if (Vector3DotProduct(forward,Vector3Subtract(head,camera.position))<=0) return;
+    Vector2 screen = GetWorldToScreen(head,camera);
+    float scale = GetScreenWidth()/(1280-2*left);
+    float px = left+screen.x/scale, py = top+screen.y/scale;
+    if (px<left || px>1280-left || py<top || py>720-top) return;
+
+    char lines[128];
+    snprintf(lines,sizeof lines,"%s",g->bubble);
+    if (MeasureTextEx(ui_body,lines,25,1).x>420) {
+        char *mid = lines+strlen(lines)/2, *split = strchr(mid,' ');
+        if (split) *split = '\n';
+    }
+    float size = fit(ui_body,lines,25,456);
+    Vector2 dim = MeasureTextEx(ui_body,lines,size,1);
+    float w = dim.x+44, h = dim.y+26;
+    float x = Clamp(px-w/2,left+20,1260-left-w);
+    float y = Clamp(py-h-27,top+91,480-top-h);
+    float inventory_bottom = top+((g->pulling || g->cargo) ? 160 : 124);
+    if (y<inventory_bottom && x<left+355) x = left+355;
+    if (y<top+215 && x+w>1060-left) x = 1060-left-w;
+    float tx = Clamp(px,x+35,x+w-35);
+    DrawRectangleRounded((Rectangle){x-4,y-4,w+8,h+11},.6f,8,UI_INK);
+    DrawTriangle((Vector2){tx-20,y+h},(Vector2){tx+8,y+h+26},(Vector2){tx+18,y+h},UI_INK);
+    DrawRectangleRounded((Rectangle){x,y,w,h},.56f,8,UI_CREAM);
+    DrawTriangle((Vector2){tx-17,y+h-2},(Vector2){tx+6,y+h+17},(Vector2){tx+13,y+h-2},UI_CREAM);
+    DrawTextEx(ui_body,lines,(Vector2){x+22,y+12},size,1,UI_INK);
+}
+
 static void explore(const Game *g, float left, float top) {
     float bottom = 720-top;
     inventory(g,left+22,top+22);
     minimap(g,1170-left,top+107);
     if (g->demon_time<=0) caption(objective(g),top+51,25,553,QUEST);
     if (g->notice_time>0) caption(g->notice,bottom-130,25,924,NOTICE);
-    if (g->prompt[0]) caption(g->prompt,bottom-69,28,842,PROMPT);
+    if (g->bubble_time>0 && g->bubble) speech(g,left,top);
     if (g->breath>=0) {
         caption(TextFormat("Air   %.1f s",g->breath),bottom-198,25,216,NOTICE);
         meter(562,bottom-178,156,g->breath/3,SKYBLUE);
-    } else if (g->sprint>0) meter(570,bottom-35,140,g->sprint,UI_GOLD);
-    DrawRectangleRounded((Rectangle){left+25,bottom-66,140,39},.6f,8,shade);
-    ui_label(ui_display,"J",left+48,bottom-46,24,UI_GOLD);
-    ui_label(ui_body,"Journal",left+108,bottom-46,23,UI_CREAM);
+    } else if (g->sprint>0) meter(570,bottom-15,140,g->sprint,UI_GOLD);
+
 }
 
 static void sign(const char *text, float x, float y) {
@@ -209,8 +297,9 @@ static void sign(const char *text, float x, float y) {
 }
 
 static void dialogue(const Game *g) {
-    float y = g->modal==ENDING ? 386 : 432;
-    ui_page((Rectangle){124,y,1032,674-y});
+    float y = g->modal==ENDING ? 337 : 409;
+    if (g->modal==TALK && strlen(g->message)>230) y = 321;
+    ui_page((Rectangle){124,y,1032,603-y});
     sign(g->speaker,381,y);
     bool title = g->heading_text && *g->heading_text;
     if (title) {
@@ -218,15 +307,13 @@ static void dialogue(const Game *g) {
         DrawTextEx(ui_display,g->heading_text,(Vector2){171,y+38},size,1,UI_WINE);
     }
     float start = y+(title ? 79 : 39);
-    paragraph(g->message,(Rectangle){171,start,940,626-start},29);
-    ui_label(ui_body,"E    Continue",1016,641,24,UI_WINE);
-    ui_diamond(1106,641,7,UI_WINE);
+    paragraph(g->message,(Rectangle){171,start,940,581-start},29);
 }
 
 static void journal(const Game *g) {
-    DrawRectangleRounded((Rectangle){101,62,1078,599},.06f,6,UI_WINE);
-    ui_page((Rectangle){125,84,339,545});
-    ui_page((Rectangle){481,84,674,545});
+    DrawRectangleRounded((Rectangle){101,62,1078,551},.06f,6,UI_WINE);
+    ui_page((Rectangle){125,84,339,500});
+    ui_page((Rectangle){481,84,674,500});
     DrawRectangle(166,65,32,82,UI_WINE);
     DrawTriangle((Vector2){166,147},(Vector2){198,147},(Vector2){182,128},UI_CREAM);
     ui_label(ui_display,"JOURNAL",295,179,54,UI_WINE);
@@ -240,33 +327,40 @@ static void journal(const Game *g) {
     sign(g->speaker,818,86);
     float size = fit(ui_display,g->heading_text,44,578);
     ui_label(ui_display,g->heading_text,818,164,size,UI_WINE);
-    paragraph(g->message,(Rectangle){528,217,580,323},26);
-    ui_label(ui_body,"Left / Right    Turn page            J    Close",818,580,24,UI_WINE);
+    paragraph(g->message,(Rectangle){528,217,580,344},26);
 }
 
 static void tutorial(const Game *g) {
-    ui_page((Rectangle){121,76,1038,565});
+    ui_page((Rectangle){121,76,1038,524});
     sign(g->speaker,640,77);
     apple(184,141,1,false);
     apple(1096,141,1,false);
     float size = fit(ui_display,g->heading_text,45,827);
     ui_label(ui_display,g->heading_text,640,143,size,UI_WINE);
-    paragraph(g->message,(Rectangle){174,192,932,334},26);
-    ui_label(ui_body,TextFormat("Hold E to continue      %.1f s",8-g->hold),640,563,27,UI_WINE);
-    meter(435,590,410,g->hold/8,UI_GOLD);
+    paragraph(g->message,(Rectangle){174,192,932,370},strlen(g->message)>620 ? 26 : 31);
 }
 
 static void review(const Game *g) {
-    ui_page((Rectangle){205,191,870,338});
+    ui_page((Rectangle){205,191,870,274});
     sign(g->speaker,640,191);
     ui_label(ui_display,g->heading_text,640,259,38,UI_WINE);
     ui_label(ui_body,g->message,640,311,32,UI_INK);
     ui_label(ui_display,g->repeat ? "NO" : "YES",g->repeat ? 756 : 524,390,27,UI_INK);
     sign(g->repeat ? "YES" : "NO",g->repeat ? 524 : 756,390);
-    ui_label(ui_body,"Left / Right    Choose            E    Confirm",640,467,24,UI_WINE);
 }
 
 void hud_draw(const Game *g, float left, float top) {
+    if (g->modal==NONE && g->return_time>0) return;
+    if (g->modal==TALK) {
+        float t = (g->dialogue_time-(g->focus ? .72f : 0))/.24f;
+        if (t<=0) return;
+        float u = fminf(t,1)-1;
+        float scale = 1+u*u*(2.5f*u+1.5f);
+        rlPushMatrix();
+        rlTranslatef(640,510,0);
+        rlScalef(scale,scale,1);
+        rlTranslatef(-640,-510,0);
+    }
     if (g->modal==BOOK || g->modal==TUTORIAL || g->modal==REVIEW)
         DrawRectangleRec((Rectangle){left,top,1280-2*left,720-2*top},Fade(UI_INK,.55f));
     switch (g->modal) {
@@ -276,4 +370,6 @@ void hud_draw(const Game *g, float left, float top) {
         case REVIEW: review(g); break;
         case TALK: case REWARD: case ENDING: dialogue(g); break;
     }
+    if (g->modal==TALK) rlPopMatrix();
+    action_bar(g,665-top);
 }

@@ -7,6 +7,9 @@ static inline bool near_point(Vector3 a, Vector3 b, float range) {
     return Vector3DistanceSqr(a,b) <= range*range;
 }
 
+void focus_on(Game *g, Vector3 subject);
+float focus_amount(const Game *g);
+void apple_toss(Game *g);
 void notify(Game *g, Cue sound, const char *format, ...);
 void apples_init(Game *g, bool restore);
 void apples_step(Game *g, float dt);
@@ -14,6 +17,7 @@ void apple_drop(Game *g, Vector3 p, Vector3 velocity);
 void apple_remove(Game *g, int index);
 void cart_step(Game *g, float dt, float turn);
 void cart_input(Game *g, Input input);
+void lesson_queue(Game *g,int id);
 void quest_input(Game *g, Input input);
 void quest_step(Game *g, float dt);
 void quest_prompt(Game *g);

@@ -18,17 +18,20 @@
 
 static const Vector2 places[LANDMARK_COUNT] = {
     [ALTAR] = {0,-6}, [WELL] = {-6,-6}, [FARM] = {-20,-10}, [COTTAGE] = {24,10},
-    [ORCHARD] = {-29,-2}, [SWIM] = {-11,-27}, [SUMMIT] = {36,-10}, [RUINS] = {17,26},
-    [CASTLE] = {2,-53}, [ROYAL] = {24,-44}
+    [ORCHARD] = {-29,-2}, [SWIM] = {40,-37.5f}, [SUMMIT] = {36,-10}, [RUINS] = {17,26},
+    [CASTLE] = {2,-53}, [ROYAL] = {24,-44}, [KEEPER] = {1.5f,-26.5f}, [MILL] = {-38,18.5f},
+    [DECREE] = {-2.5f,-1.66f}
 };
-static const Vector2 escort[] = {{10,-9},{14,-8},{15,-2},{19,0},{19,7.5f},{22,10},{24,10}};
+static const float decree_size=.76f;
+static const Vector2 escort[] = {{17,-16},{16,-12},{15,-8},{15,-2},{19,0},{19,7.5f},{22,10},{24,10}};
 static const Vector2 trees[] = {
     {-36,-9},{-29,-9},{-23,-8},{-39,-2},{-33,-2},{-25,1},{-36,5},{-29,6},
     {18,-48},{24,-49},{30,-48},{18,-56},{24,-57},{30,-56}
 };
 static const Vector2 shade_trees[] = {
     {-12,-2},{8,2},{13,-19},{-15,-20},{-4,10},{6,15},{-22,29},{-29,17},
-    {32,13},{36,31},{-31,-38},{-35,-51},{-10,-46},{9,-40},{41,-53},{42,-24}
+    {32,13},{36,31},{-31,-38},{-35,-51},{-10,-46},{9,-40},{41,-53},{42,-24},
+    {13.5f,-11.75f},{19,-18},{36,-42},{44,-39}
 };
 typedef struct { float x,z,size; unsigned roof; } House;
 static const House houses[] = {
@@ -38,10 +41,9 @@ static const House houses[] = {
 };
 typedef struct { float x,z, x2,z2; } Line;
 static const Line fences[] = {
-    {-39,-13,-26,-13}, {-42,-10,-42,7}, {-39,9,-23,9}, {-21,8,-21,2},
+    {-39,-13,-26,-13}, {-42,-10,-42,7}, {-39,9,-36,9}, {-32,9,-23,9}, {-21,8,-21,2},
     {-15,-11,-15,-5}, {-8,-11,-4,-11}, {4,-11,8,-11}, {-8,1,-4,1}, {10,5,10,11},
     {20,4,20,7}, {28,4,28,10}, {-30,-21,-27,-21}, {-12,17,-7,17},
-    {-21.9f,-36,-21.9f,-28}, {-26.1f,-36,-26.1f,-28},
     {-2.2f,-35,-2.2f,-29}, {2.2f,-35,2.2f,-29}
 };
 static const Line garden[] = {
@@ -49,11 +51,12 @@ static const Line garden[] = {
 };
 static const Line roads[] = {
     {0,9,0,-29}, {-13,-8,15,-8}, {-13,-8,-13,-12}, {-13,-12,-17,-12}, {-17,-12,-19,-8},
-    {-19,-8,-29,-2}, {-29,-2,-34,5},
-    {-19,-8,-21,-11}, {-21,-11,-25,-12}, {-25,-12,-25,-19}, {-25,-19,-24,-36},
-    {-24,-24,0,-24}, {-11,-24,-11,-28},
-    {-24,-35,-20,-43}, {-20,-43,-3,-43}, {-3,-43,2,-48}, {2,-48,2,-54},
+    {-19,-8,-29,-2}, {-29,-2,-34,5}, {-34,5,-34,13}, {-34,13,-33,17},
+    {-33,17,-35,19}, {-35,19,-38,18.5f}, {-20,13,-34,13},
+    {-19,-8,-21,-11}, {-21,-11,-25,-12}, {-25,-12,-25,-22}, {-25,-22,-21,-24},
+    {-21,-24,0,-24}, {-24,-47,-20,-43}, {-20,-43,-3,-43}, {-3,-43,2,-48}, {2,-48,2,-54},
     {2,-48,9,-42}, {9,-42,24,-41}, {24,-41,24,-45}, {0,-35,2,-48},
+    {24,-41,31,-41}, {31,-41,35,-38}, {35,-38,40,-37.5f}, {17,-16,15,-8},
     {15,-8,26,-10}, {15,-8,15,-2}, {15,-2,19,0}, {19,0,19,7.5f}, {19,7.5f,23,10},
     {23,10,24,9}, {23,10,24,18}, {24,18,18,22}, {18,22,-7,22},
     {-7,22,-7,26}, {-7,22,0,10}, {-13,-7,-14,5}, {-14,5,-20,13}, {-20,13,-7,22},
@@ -61,11 +64,12 @@ static const Line roads[] = {
     {0,3,7,7}, {7,7,9,12}, {9,12,19,11}, {19,11,23,10}
 };
 typedef struct { float x,z; const char *text; int arrow; } Sign;
+enum { KEEPER_SIGN };
 static const Sign signs[] = {
+    [KEEPER_SIGN] = {-3.75f,-26.9f,"KEEPER",1},
     {-4.9f,-10.8f,"ORCHARD",-1}, {5.3f,-10.8f,"SUMMIT",1},
-    {-3,-26.9f,"DETOUR",-1}, {-26.1f,-38.1f,"PALACE",1},
+    {-30.3f,8.9f,"POST OFFICE",-1}, {29,-43,"LESSONS",1},
     {-9.7f,24.6f,"RUINS",1}, {22.4f,-12.1f,"SUMMIT",1},
-    {-15.8f,-26.5f,"LESSONS",1}
 };
 
 static float sq(float a) { return a*a; }
@@ -105,7 +109,7 @@ float ground_y(float x, float z) {
 }
 
 bool in_water(float x, float z) {
-    return z > RIVER_NORTH && z < RIVER_SOUTH && fabsf(x-CROSSING_X) > 2.1f;
+    return z > RIVER_NORTH && z < RIVER_SOUTH && fabsf(x)>2.1f;
 }
 
 static Vector3 v(float x, float y, float z) { return (Vector3){x,y,z}; }
@@ -116,13 +120,15 @@ Vector3 tree_pos(int i) { return at(trees[i]); }
 int greg_count(void) { return COUNT(escort); }
 Vector3 greg_point(int i) { return at(escort[i]); }
 
-static bool obstacle(float x, float z, float y, float r, bool royal, bool camera) {
+static bool obstacle(float x, float z, float y, float r, unsigned access, bool camera) {
     if (x < WEST+r || x > EAST-r || z < NORTH+r || z > SOUTH-r) return true;
     if ((camera || y >= 0) && y+.2f < ground_y(x,z)) return true;
-    if ((!camera || y < 1.8f) && fabsf(x) < 2.3f+r && fabsf(z+32) < 3.2f+r) return true;
-    if ((!royal || (camera && y>2.9f)) && fabsf(x-24) < 2+r && fabsf(z+44) < .21f+r) return true;
+    if (!(access & OPEN_BRIDGE) && (!camera || y < 1.8f) && fabsf(x) < 2.3f+r && fabsf(z+32) < 3.2f+r) return true;
+    if ((!(access & OPEN_ORCHARD) || (camera && y>2.9f)) && fabsf(x-24) < 2+r && fabsf(z+44) < .21f+r) return true;
     if (x > -7-r && x < 11+r && z < -55+r) return true;
     if ((!camera || y < 1.3f) && dist2(x,z,places[ALTAR]) < sq(1.05f+r)) return true;
+    if ((!camera || y < 2.5f*decree_size) && fabsf(x-places[DECREE].x) < .89f*decree_size+r &&
+        fabsf(z-places[DECREE].y) < .15f+r) return true;
     if (dist2(x,z,places[WELL]) < sq(1.1f+r)) return true;
     if (sq(x+38)+sq(z-15) < sq(2.55f+r)) return true;
     if (!camera || y < 2)
@@ -146,17 +152,17 @@ static bool obstacle(float x, float z, float y, float r, bool royal, bool camera
     return false;
 }
 
-bool blocked(float x, float z, float y, float r, bool royal) {
-    return obstacle(x,z,y,r,royal,false);
+bool blocked(float x, float z, float y, float r, unsigned access) {
+    return obstacle(x,z,y,r,access,false);
 }
 
-bool camera_blocked(Vector3 p, bool royal) {
-    return obstacle(p.x,p.z,p.y-.26f,.13f,royal,true);
+bool camera_blocked(Vector3 p, unsigned access) {
+    return obstacle(p.x,p.z,p.y-.26f,.13f,access,true);
 }
 
 // Bake the landscape in one pass. Separate meshes move only when a tree is
 // shaken, the orchard opens, or a breeze catches the sails and clouds.
-static Mesh scenery, gate, sails, clouds, crowns[COUNT(trees)];
+static Mesh scenery, closure, gate, sails, clouds, crowns[COUNT(trees)];
 static Material paint;
 static Mesh batch;
 static int capacity;
@@ -229,7 +235,7 @@ static void box(float x, float y, float z, float w, float h, float d, Color colo
 // Rectangular timber along a segment, width perpendicular to its plan view.
 static void beam(Vector3 a, Vector3 b, float w, float h, Color color) {
     Vector3 d = Vector3Normalize(Vector3Subtract(b,a));
-    Vector3 u = Vector3Normalize(v(-d.z,0,d.x));
+    Vector3 u = fabsf(d.y)>.9999f ? v(0,0,1) : Vector3Normalize(v(-d.z,0,d.x));
     Vector3 n = Vector3Scale(Vector3CrossProduct(u,d),h*.5f);
     u = Vector3Scale(u,w*.5f);
     Vector3 p[] = {Vector3Add(u,n), Vector3Subtract(u,n), Vector3Negate(Vector3Add(u,n)), Vector3Subtract(n,u)};
@@ -278,6 +284,8 @@ static float path(float x, float z) {
     edge = fminf(edge,sqrtf(dist2(x,z,places[CASTLE]))-4);
     edge = fminf(edge,sqrtf(dist2(x,z,places[FARM]))-3);
     edge = fminf(edge,sqrtf(dist2(x,z,places[COTTAGE]))-2.8f);
+    edge = fminf(edge,sqrtf(dist2(x,z,places[MILL]))-2.45f);
+    edge = fminf(edge,sqrtf(dist2(x,z,places[SWIM]))-3.28f);
     return edge+.14f*sinf(1.6f*x+.9f*z)+.12f*cosf(.6f*x-2*z);
 }
 
@@ -303,6 +311,7 @@ static float shade(float x, float z) {
         o = fminf(o,.6f+.5f*Clamp(edge,0,1));
     }
     o = fminf(o,.47f+.18f*dist2(x-.4f,z+.25f,places[ALTAR]));
+    o = fminf(o,.53f+.28f*sq(x-places[DECREE].x-.23f)+.76f*sq(z-places[DECREE].y+.17f));
     o = fminf(o,.43f+.15f*dist2(x-.6f,z+.4f,places[WELL]));
     o = fminf(o,.41f+.037f*(sq(x+37)+sq(z-14)));
     return o;
@@ -379,7 +388,7 @@ static void flower_bed(float x, float z, int count, float radius, Color petals) 
 
 static Vector3 trail(float t, float edge, float y) {
     float r = rim(t)-edge;
-    return polar(36,y,-10,-r,-r,2*PI*t);
+    return polar(36,y,-10,-r,-r,t==1 ? 0 : 2*PI*t);
 }
 
 static Vector3 rock(float t, float edge, int layer, float low, float top) {
@@ -612,10 +621,23 @@ static void rail(Line l, bool stone) {
 static void mill(void) {
     local(-38,0,15,1);
     taper(0,-.1f,0,2.6f,1.74f,7.3f,12,CREAM);
+    taper(0,0,0,2.65f,2.55f,.77f,12,STONE);
     taper(0,6.9f,0,2.22f,2.22f,.52f,12,WOOD);
     taper(0,7.38f,0,2.53f,.09f,2.58f,12,TEAL);
-    box(0,1.19f,2.43f,1.21f,2.38f,.34f,BARK);
-    box(0,6,2,.38f,.38f,2,WOOD);
+    box(0,8.05f,2,.38f,.38f,2,WOOD);
+    box(0,1.19f,2.45f,1.52f,2.38f,.42f,BARK);
+    box(0,1.11f,2.67f,1.24f,2.22f,.08f,TEAL);
+    box(0,1.05f,2.73f,.57f,.17f,.06f,BRASS);
+    box(0,1.06f,2.77f,.46f,.08f,.02f,SLATE);
+    orb(.45f,.98f,2.75f,.09f,.1f,.09f,BRASS);
+    box(0,2.68f,2.44f,3.32f,.81f,.41f,BRASS);
+    box(0,2.68f,2.66f,3.18f,.68f,.07f,BERRY);
+    // Envelope above the door.
+    box(0,4.59f,2.05f,1.69f,1.13f,.21f,BERRY);
+    box(0,4.59f,2.17f,1.51f,.95f,.05f,CREAM);
+    for (int s=-1;s<=1;s+=2)
+        beam(v(.78f*s,5.04f,2.22f),v(0,4.46f,2.22f),.06f,.08f,BERRY);
+    orb(0,4.46f,2.26f,.14f,.14f,.07f,BRASS);
     local(0,0,0,1);
 }
 
@@ -727,6 +749,41 @@ static void palace(void) {
     }
 }
 
+static void decree(void) {
+    Vector2 p=places[DECREE];
+    local(p.x,0,p.y,decree_size);
+    box(0,1.4f,0,1.72f,1.51f,.19f,BARK);
+    for (int s=-1;s<=1;s+=2) {
+        float x=.79f*s;
+        box(x,1.13f,0,.15f,2.26f,.24f,WOOD);
+        box(x,.16f,0,.24f,.32f,.32f,SLATE);
+        box(x,.68f,0,.21f,.13f,.29f,BRASS);
+        box(x,2.16f,0,.23f,.12f,.3f,BRASS);
+        orb(x,2.29f,0,.1f,.12f,.1f,BRASS);
+    }
+    box(0,1.97f,0,1.92f,.53f,.30f,BRASS);
+    box(0,1.97f,0,1.81f,.44f,.32f,BERRY);
+    for (int i=-1;i<=1;i++) {
+        float h=i?2.42f:2.56f;
+        triangle(v(i*.2f-.13f,2.2f,0),v(i*.2f+.13f,2.2f,0),v(i*.31f,h,0),BRASS);
+        orb(i*.31f,h,0,.046f,.05f,.046f,BRASS);
+    }
+    box(0,1.19f,.12f,1.26f,.91f,.065f,CREAM);
+    for (int s=-1;s<=1;s+=2) {
+        float y=1.19f+s*.44f;
+        box(0,y,.16f,1.36f,.11f,.11f,RGB(0xffdb85));
+        for (int i=-1;i<=1;i+=2) orb(i*.67f,y,.16f,.064f,.073f,.075f,CREAM);
+    }
+    const float lines[]={.95f,1,.64f,.74f,.43f};
+    for (int i=0;i<COUNT(lines);i++)
+        box(-.48f+lines[i]*.5f,1.46f-i*.103f,.16f,lines[i],.039f,.015f,WOOD);
+    for (int s=-1;s<=1;s+=2)
+        beam(v(.37f,.91f,.21f),v(.37f+s*.09f,.57f,.24f),.048f,.1f,BERRY);
+    orb(.37f,.97f,.22f,.184f,.18f,.08f,BERRY);
+    orb(.37f,.97f,.29f,.09f,.093f,.028f,BRASS);
+    local(0,0,0,1);
+}
+
 static void altar(void) {
     local(0,0,-6,1);
     taper(0,.006f,0,1.43f,1.24f,.12f,12,SLATE);
@@ -735,6 +792,7 @@ static void altar(void) {
     taper(0,.435f,0,.96f,.83f,.48f,12,SLATE);
     taper(0,.91f,0,1.1f,1.1f,.11f,12,BRASS);
     taper(0,1.018f,0,1.07f,1.07f,.12f,12,SLATE);
+    taper(0,1.138f,0,.95f,.95f,.006f,12,BRASS);
     taper(0,1.14f,0,.86f,.86f,.025f,12,RGB(0xcf2838));
     for (int i=0;i<12;i++) {
         float a=i*PI/6;
@@ -745,6 +803,10 @@ static void altar(void) {
         beam(v(.78f*s,.53f,-.34f),v(1.37f*s,1.27f,-.34f),.32f,.35f,SLATE);
         taper(1.35f*s,1.19f,-.34f,.25f,.02f,.69f,7,BRASS);
     }
+    orb(0,.69f,.98f,.37f,.37f,.14f,BRASS);
+    orb(0,.69f,1.04f,.29f,.29f,.092f,BARK);
+    for (int s=-1;s<=1;s+=2) orb(.055f*s,.64f,1.13f,.126f,.142f,.026f,BRASS);
+    beam(v(0,.78f,1.14f),v(.13f,.89f,1.14f),.03f,.073f,BRASS);
     local(-6,0,-6,1);
     taper(0,0,0,1.13f,1.07f,.88f,12,RGB(0xa19eaa));
     taper(0,.85f,0,1.19f,1.19f,.23f,12,STONE);
@@ -770,7 +832,7 @@ static void river(void) {
         for (int i=-span; i<span; i++) {
             float size=.16f+.49f*random01();
             float x=i+random01();
-            if (fabsf(x-CROSSING_X) > 2.4f && fabsf(x)>2.6f && random01()<.65f)
+            if (fabsf(x)>2.6f && random01()<.65f)
                 orb(x,-.42f,z-s*.17f,size,size*.89f,size*.84f,RGB(0x9d8a84));
         }
     }
@@ -786,14 +848,14 @@ static void river(void) {
         face(v(x-w,-.407f,z),v(x-w,-.407f,z+.04f),v(x+w,-.407f,z+.04f),v(x+w,-.407f,z),
              i%3 ? RGB(0x75dded) : RGB(0xc3f7ef));
     }
-    for (int j=0;j<=1;j++) {
-        float x=j?CROSSING_X:0;
-        box(x,-.24f,-32,3.92f,.43f,6.38f,BARK);
-        for (int i=0;i<18;i++) {
-            box(x,-.05f,-35.4f+i*.4f,4.25f,.15f,.374f,tint(OAK,.81f+.24f*random01()));
-            for (int s=-1;s<=1;s+=2) box(x+s*1.8f,.03f,-35.4f+i*.4f,.07f,.012f,.07f,SLATE);
-        }
+    box(0,-.24f,-32,3.92f,.43f,6.38f,BARK);
+    for (int i=0;i<18;i++) {
+        box(0,-.05f,-35.4f+i*.4f,4.25f,.15f,.374f,tint(OAK,.81f+.24f*random01()));
+        for (int s=-1;s<=1;s+=2) box(s*1.8f,.03f,-35.4f+i*.4f,.07f,.012f,.07f,SLATE);
     }
+}
+
+static void barricades(void) {
     for (int s=-1;s<=1;s+=2) {
         float z=-32+s*3.13f;
         for (int j=-1;j<=1;j+=2) box(j*1.46f,.79f,z,.16f,1.63f,.26f,BARK);
@@ -829,17 +891,22 @@ static void label(const char *text, float x, float y, float z, float width, int 
     rlPopMatrix();
 }
 
-static void labels(Vector3 eye) {
+static void labels(Vector3 eye, unsigned access) {
+    Vector2 p=places[DECREE];
+    int side=eye.z>p.y ? 1 : -1;
+    label("DECREE",p.x,1.97f*decree_size,p.y+.17f*side*decree_size,1.49f*decree_size,side);
     for (int i=0;i<COUNT(signs);i++) {
         Sign sign=signs[i];
-        if (sq(sign.x-eye.x)+sq(sign.z-eye.z)>sq(28)) continue;
+        if (sq(sign.x-eye.x)+sq(sign.z-eye.z)>sq(36)) continue;
         int side=eye.z>sign.z ? 1 : -1;
+        if (i==KEEPER_SIGN && (access & OPEN_BRIDGE)) sign.text="PALACE";
         label(sign.text,sign.x,field(sign.x,sign.z)+1.57f,sign.z+.119f*side,2.18f,side);
     }
-    int side=eye.z>-32 ? 1 : -1;
-    label("CLOSED",0,1.35f,-32+side*3.24f,3.26f,side);
+    side=eye.z>-32 ? 1 : -1;
+    if (!(access & OPEN_BRIDGE)) label("CLOSED",0,1.35f,-32+side*3.24f,3.26f,side);
     side=eye.z>-44 ? 1 : -1;
     label("ROYAL ORCHARD",24,3.51f,-44+side*1.12f,3.34f,side);
+    if (eye.z>17.7f) label("POST OFFICE",-38,2.68f,17.71f,2.98f,1);
 }
 
 static void borders(void) {
@@ -891,16 +958,28 @@ static void meadow_details(void) {
     for (int i=0;i<88;i++) {
         float x=WEST+5+random01()*(EAST-WEST-10);
         float z=NORTH+5+random01()*(SOUTH-NORTH-10);
-        if (fabsf(z+32)<5 || path(x,z)<1.3f || blocked(x,z,field(x,z),1,true)) continue;
+        if (fabsf(z+32)<5 || path(x,z)<1.3f || blocked(x,z,field(x,z),1,OPEN_ORCHARD)) continue;
         Color colors[]={CREAM,PINK,RGB(0xff9046),RGB(0xda82ff)};
         flower_bed(x,z,5,.82f,colors[i%4]);
     }
     for (int s=-1;s<=1;s+=2) {
-        flower_bed(2.68f*s,-1.22f,12,.87f,s>0?PINK:CREAM);
+        flower_bed(s>0?2.68f:-3.64f,-1.22f,12,.87f,s>0?PINK:CREAM);
         flower_bed(4.17f*s,-5.2f,9,.74f,s>0?CREAM:PINK);
         flower_bed(3.67f*s,-10,9,.76f,CREAM);
         flower_bed(2+4.21f*s,-53,11,.91f,BERRY);
-        flower_bed(-24+s*3,-27.6f,9,.91f,PINK);
+        flower_bed(s*4,-27.6f,9,.91f,PINK);
+        flower_bed(-38+s*1.81f,17.32f,9,.72f,s>0?CREAM:BERRY);
+    }
+}
+
+static void swimming_lesson(void) {
+    // A striped towel and a life ring mark the little beach.
+    for (int i=0;i<7;i++) box(41.8f,.015f,-38+i*.31f,1.11f,.025f,.31f,i%2 ? CREAM : TEAL);
+    for (int i=0;i<16;i++) {
+        float a=i*PI/8;
+        Vector3 p=polar(41.81f,.14f,-37.18f,.39f,.39f,a);
+        Vector3 q=polar(41.81f,.14f,-37.18f,.39f,.39f,a+PI/8);
+        beam(p,q,.22f,.19f,i%4 ? BERRY : CREAM);
     }
 }
 
@@ -958,17 +1037,20 @@ void kingdom_init(void) {
     ruins();
     river();
     palace();
+    decree();
     altar();
     for (int i=0;i<COUNT(houses);i++) house(houses[i]);
     for (int i=0;i<COUNT(fences);i++) rail(fences[i],false);
     forest();
     mill();
     meadow_details();
+    swimming_lesson();
     signposts();
     bunting(-4,-11,4);
-    bunting(-26.1f,-36,-21.9f);
     borders();
     finish(&scenery);
+    barricades();
+    finish(&closure);
 
     for (int i=0;i<COUNT(trees);i++) {
         bool royal=i>=ROYAL_TREE;
@@ -989,24 +1071,27 @@ void kingdom_init(void) {
     finish(&clouds);
 }
 
-void draw_kingdom(Camera3D camera, float time, bool royal, int shaking_tree, float shake) {
+void draw_kingdom(Camera3D camera, float time, unsigned access, int shaking_tree, float shake) {
     Vector3 eye=camera.position;
     Matrix turn=MatrixRotateY(time*.008f);
     DrawMesh(clouds,paint,MatrixMultiply(turn,MatrixTranslate(eye.x,0,eye.z)));
     DrawMesh(scenery,paint,MatrixIdentity());
-    if (!royal) DrawMesh(gate,paint,MatrixIdentity());
+    if (!(access & OPEN_BRIDGE)) DrawMesh(closure,paint,MatrixIdentity());
+    if (!(access & OPEN_ORCHARD)) DrawMesh(gate,paint,MatrixIdentity());
     for (int i=0;i<COUNT(trees);i++) {
         Vector3 p=tree_pos(i);
         if (shaking_tree==i) p.x+=.56f*shake*sinf(time*36);
         DrawMesh(crowns[i],paint,MatrixTranslate(p.x,p.y,p.z));
     }
-    DrawMesh(sails,paint,MatrixMultiply(MatrixRotateZ(-time*.41f),MatrixTranslate(-38,6,17.85f)));
-    labels(eye);
+    DrawMesh(sails,paint,MatrixMultiply(MatrixRotateZ(-time*.41f),MatrixTranslate(-38,8.05f,17.85f)));
+    labels(eye,access);
+    rlSetTexture(rlGetTextureIdDefault());
 }
 
 void kingdom_close(void) {
     UnloadMesh(scenery);
     UnloadMesh(gate);
+    UnloadMesh(closure);
     UnloadMesh(sails);
     UnloadMesh(clouds);
     for (int i=0;i<COUNT(crowns);i++) UnloadMesh(crowns[i]);

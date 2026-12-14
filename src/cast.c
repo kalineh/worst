@@ -246,14 +246,56 @@ static void sleeve(Vector3 shoulder, Vector3 elbow, Vector3 hand, int cloth, int
     oval(hand.x,hand.y,hand.z,.105f,.114f,.107f,skin);
 }
 
-static void hero_arm(int s, float swing, float air, float bend, bool gold, bool glove, bool cart) {
+static float ease(float time, float start, float end) {
+    float u=Clamp((time-start)/(end-start),0,1);
+    return u*u*(3-2*u);
+}
+
+static void reject_apple(float t, Vector3 *elbow, Vector3 *hand) {
+    // Inspect, draw the arm back, flick the apple away, then relax.
+    Vector3 grip=Vector3Lerp(v(-.267f,.588f,.379f),v(-.651f,.978f,.25f),ease(t,.18f,.38f));
+    grip=Vector3Lerp(grip,v(-.596f,.662f,-.24f),ease(t,.69f,.785f));
+    grip=Vector3Lerp(grip,v(-.7f,1.1f,.4f),ease(t,.785f,.86f));
+    grip=Vector3Lerp(grip,v(-.651f,1.194f,.526f),ease(t,.86f,.895f));
+    float weight=ease(t,0,.13f)*(1-ease(t,.895f,1));
+    *hand=Vector3Lerp(*hand,grip,weight);
+    *elbow=Vector3Lerp(*elbow,v(-.471f,.281f+.454f*grip.y,grip.z*.41f),weight);
+    if (t>=.13f && t<.86f) {
+        joint(hand->x,hand->y+.2f,hand->z);
+        apple(false,0xff2632,false);
+        rlPopMatrix();
+    }
+}
+
+static void offer_apple(float t, bool gold, int side, Vector3 *elbow, Vector3 *hand) {
+    // Both hands follow the fruit. At .45 the altar takes over its flight.
+    Vector3 start=gold?v(0,1.848f,.298f):v(0,.73f,.423f);
+    Vector3 windup=gold?v(0,1.787f,.159f):v(0,.586f,.489f);
+    Vector3 release=v(0,gold?1.93f:1.25f,.85f);
+    Vector3 p=Vector3Lerp(start,windup,ease(t,.12f,.27f));
+    float push=Clamp((t-.27f)/.18f,0,1);
+    p=Vector3Lerp(p,release,push*push*(2-push));
+    float follow=ease(t,.45f,.56f);
+    float weight=(gold?1:ease(t,0,.13f))*(1-ease(t,.56f,.95f));
+    Vector3 grip=v(side*(.167f+.197f*follow),p.y-.115f+.122f*follow,p.z+.057f*follow);
+    *hand=Vector3Lerp(*hand,grip,weight);
+    *elbow=Vector3Lerp(*elbow,v(side*.481f,p.y*.57f,.152f+p.z*.436f),weight);
+    if (side<0 && t<.45f) {
+        joint(p.x,p.y,p.z);
+        apple(gold,0xff2632,false);
+        rlPopMatrix();
+    }
+}
+
+static void hero_arm(int s, float swing, float air, float bend, bool gold, bool glove,
+                     bool cart, float reject, float offer) {
     Vector3 shoulder = v(s*.248f,.727f,0);
     Vector3 elbow = v(s*.36f,.592f+.103f*fabsf(swing),swing*.206f);
     Vector3 hand = v(s*.385f,.454f+.183f*fabsf(swing),.064f+swing*.374f);
     if (cart) {
         elbow = v(s*.377f,.612f,-.122f);
         hand = v(s*.388f,.502f,-.252f);
-    } else if (gold) {
+    } else if (gold && !offer) {
         elbow = v(s*.495f,1.08f,.291f);
         hand = v(s*.168f,1.733f,.298f);
     } else {
@@ -262,6 +304,8 @@ static void hero_arm(int s, float swing, float air, float bend, bool gold, bool 
         elbow = Vector3Lerp(elbow,v(s*.331f,.52f,.199f),bend);
         hand = Vector3Lerp(hand,v(s*.195f,.474f,.531f),bend);
     }
+    if (s<0 && reject>0) reject_apple(reject,&elbow,&hand);
+    if (offer>0) offer_apple(offer,gold,s,&elbow,&hand);
     bool fancy = glove && s<0;
     sleeve(shoulder,elbow,hand,ocean,fancy?brass:cream,fancy?sun:boot);
     joint(hand.x,hand.y,hand.z);
@@ -277,12 +321,19 @@ static void hero_arm(int s, float swing, float air, float bend, bool gold, bool 
 }
 
 void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne, float bend,
-               bool pack, bool glove, bool gold, bool pulling) {
+               bool pack, bool glove, bool gold, bool pulling, float reject, float offer) {
+    float motion=1-ease(reject,0,.13f)+ease(reject,.895f,1);
+    if (offer>0) {
+        motion=1-ease(offer,0,.13f)+ease(offer,.895f,1);
+        bend=.24f*(ease(offer,0,.25f)-ease(offer,.25f,.45f));
+    }
+    stride*=motion;
+    airborne*=motion;
     float run = Clamp(fabsf(stride)*.24f,0,1);
     float air = airborne!=0;
     float cycle = time*13;
     float swing = sinf(cycle)*run*(stride<0?-1:1);
-    float bounce = .073f*fabsf(swing) + .015f*sinf(4*time)*(1-run);
+    float bounce = .073f*fabsf(swing) + .015f*sinf(4*time)*(1-run)*motion;
     pose(feet,yaw);
     for (int s=-1; s<=1; s+=2) {
         float step = s*Lerp(.248f*swing,.226f,air);
@@ -304,7 +355,7 @@ void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne
     plank(0,.523f,.309f,.071f,.052f,.018f,boot);
     if (pack) backpack();
     for (int s=-1; s<=1; s+=2)
-        hero_arm(s,-s*swing,air,bend,gold,glove,pulling);
+        hero_arm(s,-s*swing,air,bend,gold,glove,pulling,reject,offer);
 
     // The two scarf ends stream behind the player at speed.
     float flap = .045f*sinf(time*7) + .041f*swing;
@@ -313,13 +364,16 @@ void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne
     oval(0,.807f,0,.34f,.111f,.315f,wine);
     oval(0,.84f,.038f,.343f,.108f,.312f,scarlet);
     oval(.203f,.772f,.265f,.098f,.099f,.087f,scarlet);
-    if (gold) {
+    if (gold && !offer) {
         joint(0,1.848f,.298f);
         rlRotatef(time*114,0,1,0);
         apple(true,sun,false);
         rlPopMatrix();
     }
     joint(0,1.122f,.031f);
+    rlRotatef(-24*(ease(offer,.31f,.57f)-ease(offer,.57f,.98f)),1,0,0);
+    float shake=Clamp((reject-.32f)/.51f,0,1);
+    rlRotatef(-47*sinf(4*PI*shake)*sinf(PI*shake),0,1,0);
     rlRotatef(4*swing + 3*sinf(time*2),0,0,1);
     rlRotatef(-12*swing + 9*sinf(time*2.5f)*(1-run),0,1,0);
     rlRotatef(-5*run-12*bend,1,0,0);
@@ -354,6 +408,24 @@ static void glasses(bool swim) {
     plank(0,.016f,.352f,.162f,.036f,.034f,ink);
 }
 
+static void hard_hat(void) {
+    joint(0,.062f,0);
+    oval(0,.186f,0,.412f,.252f,.397f,sun);
+    band(.142f,.21f,.422f,.421f,brass);
+    band(.126f,.176f,.473f,.458f,sun);
+    gem(0,.253f,.399f,.108f,navy);
+    gem(0,.253f,.43f,.065f,cream);
+    for (int s=-1;s<=1;s+=2) {
+        pipe3(v(s*.351f,.023f,0),v(s*.43f,.023f,0),.143f,.127f,ink);
+        pipe3(v(s*.425f,.023f,0),v(s*.481f,.023f,0),.108f,.095f,navy);
+    }
+    // His job requires a traffic cone at all times.
+    plank(0,.435f,0,.316f,.042f,.316f,0xff5b12);
+    band(.455f,.716f,.127f,.03f,0xff5b12);
+    band(.533f,.608f,.105f,.076f,white);
+    rlPopMatrix();
+}
+
 static void villager_face(Actor actor, float time, float talk) {
     bool old = actor==GREG, farmer = actor==FARMER, king = actor==KING;
     int skin = farmer?0xd98253:peach;
@@ -361,7 +433,7 @@ static void villager_face(Actor actor, float time, float talk) {
     oval(0,.008f,-.066f,.37f,.348f,.316f,old?cream:fuzz);
     oval(0,0,.018f,.344f,.346f,.316f,skin);
     if (old || actor==TEACHER) glasses(!old);
-    eyes(time,.143f,.005f,old||actor==TEACHER?.38f:.336f,old?.82f:1,king?17:-9);
+    eyes(time,.143f,.005f,old||actor==TEACHER?.38f:.336f,old?.82f:1,king||actor==WARDEN?17:-9);
     for (int s=-1; s<=1; s+=2) {
         oval(s*.352f,-.061f,.074f,.082f,.099f,.060f,skin);
         oval(s*.242f,-.114f,.268f,.069f,.046f,.036f,blush);
@@ -376,7 +448,10 @@ static void villager_face(Actor actor, float time, float talk) {
     }
     oval(0,-.21f,.351f,.079f,.023f+talk*.054f,.042f,ink);
     if (talk>.35f) oval(0,-.23f,.391f,.042f,.02f*talk,.01f,blush);
-    if (actor!=TEACHER) for (int s=-1; s<=1; s+=2) {
+    if (actor==WARDEN) {
+        plank(0,-.149f+.015f*talk,.359f,.341f,.085f,.086f,ink);
+        hard_hat();
+    } else if (actor!=TEACHER) for (int s=-1; s<=1; s+=2) {
         oval(s*.11f,-.149f+talk*.019f,.352f,.13f,.063f,.079f,fuzz);
         pipe3(v(s*.133f,-.145f,.35f),v(s*.333f,king?-.054f:-.21f,.282f),.071f,0,fuzz);
     }
@@ -394,7 +469,7 @@ static void villager_face(Actor actor, float time, float talk) {
         band(.154f,.202f,.563f,.582f,sun);
         band(.202f,.415f,.334f,.281f,0xffd063);
         band(.203f,.278f,.344f,.331f,wine);
-    } else {
+    } else if (actor==TEACHER) {
         oval(0,.148f,-.046f,.389f,.27f,.361f,scarlet);
         band(.094f,.127f,.391f,.389f,white);
         pipe3(v(-.323f,.027f,.154f),v(-.424f,.53f,.1f),.035f,.037f,sun);
@@ -479,8 +554,57 @@ void draw_prize(enum Prize prize, Vector3 center, float time) {
             life_ring(0);
             break;
         case PERMIT_PRIZE: permit(); break;
+        case GLOVE_PRIZE: draw_glove(Vector3Zero(),0); break;
+        case APPLE_PRIZE:
+            rlScalef(1.72f,1.72f,1.72f);
+            apple(true,sun,false);
+            break;
+        case CART_PRIZE:
+            rlScalef(.28f,.28f,.28f);
+            draw_cart(v(0,-.75f,0),-.7f,0,0,18);
+            break;
     }
     finish();
+}
+
+static void safety_vest(void) {
+    band(.31f,.558f,.395f,.434f,navy);
+    band(.48f,.994f,.448f,.369f,0xff6918);
+    band(.554f,.636f,.446f,.434f,0xeeff78);
+    for (int s=-1;s<=1;s+=2) {
+        pipe3(v(s*.196f,.63f,.398f),v(s*.214f,.985f,.326f),.052f,.046f,0xeeff78);
+        pipe3(v(s*.196f,.63f,-.398f),v(s*.214f,.985f,-.326f),.052f,.046f,0xeeff78);
+    }
+    pipe3(v(0,.723f,.417f),v(0,.987f,.373f),.065f,.035f,navy);
+    gem(0,.958f,.396f,.082f,navy);
+    gem(-.196f,.824f,.434f,.097f,sun);
+}
+
+static Vector3 paperwork(int side, float time, bool talking) {
+    if (side>0) {
+        joint(.362f,.722f,.494f);
+        rlRotatef(-9,0,0,1);
+        plank(0,0,0,.417f,.548f,.052f,leather);
+        plank(0,0,.032f,.359f,.481f,.015f,cream);
+        plank(0,.231f,.048f,.187f,.089f,.048f,steel);
+        for (int i=0;i<3;++i) {
+            float y=.105f-i*.118f;
+            plank(-.109f,y,.044f,.053f,.054f,.015f,scarlet);
+            plank(.044f,y,.044f,.189f,.022f,.015f,ink);
+        }
+        rlPopMatrix();
+        return v(.569f,.657f,.472f);
+    }
+    Vector3 hand=v(-.541f,.783f+(talking?.101f*sinf(7*time):0),.37f);
+    joint(hand.x,hand.y,hand.z);
+    rlRotatef(14+(talking?13:4)*sinf(7*time),0,0,1);
+    band(-.212f,.376f,.055f,.055f,sun);
+    band(-.241f,-.178f,.06f,.06f,silver);
+    band(-.299f,-.237f,.055f,.055f,blush);
+    band(.375f,.491f,.055f,.014f,cream);
+    band(.485f,.537f,.017f,0,ink);
+    rlPopMatrix();
+    return hand;
 }
 
 static void costume(Actor actor) {
@@ -502,6 +626,8 @@ static void costume(Actor actor) {
             pipe3(v(s*.22f,1.02f,.253f),v(0,.805f,.36f),.019f,.019f,ink);
         pipe3(v(0,.826f,.372f),v(0,.754f,.383f),.027f,.045f,silver);
         life_ring(.546f);
+    } else if (actor==WARDEN) {
+        safety_vest();
     } else {
         bool farmer = actor==FARMER;
         band(.345f,.96f,.344f,.286f,farmer?scarlet:0x498b75);
@@ -521,7 +647,7 @@ static void costume(Actor actor) {
 }
 
 void draw_npc(Actor actor, Vector3 feet, float yaw, float time, bool walking, bool talking) {
-    static const int fabric[] = {0x498b75,scarlet,0x7c36b4,peach};
+    static const int fabric[] = {0x498b75,scarlet,0x7c36b4,peach,navy};
     float step = walking?sinf(time*10):0;
     float talk = talking?.5f+.5f*sinf(time*21):0;
     float idle = sinf(time*2.4f+actor);
@@ -536,7 +662,9 @@ void draw_npc(Actor actor, Vector3 feet, float yaw, float time, bool walking, bo
     bool prop = actor==GREG || actor==KING;
     for (int s=-1; s<=1; s+=2) {
         Vector3 hand = v(s*.507f,.606f+.054f*idle,.202f-s*step*.211f);
-        if (prop && s<0) {
+        if (actor==WARDEN) {
+            hand = paperwork(s,time,talking);
+        } else if (prop && s<0) {
             hand = v(-.483f,.791f,.439f);
             pipe3(v(hand.x,.01f-bob,hand.z),hand,.039f,.044f,leather);
             if (actor==GREG) oval(-.492f,.887f,.444f,.081f,.058f,.13f,hide);

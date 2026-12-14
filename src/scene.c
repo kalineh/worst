@@ -18,14 +18,18 @@ static void sparkle(Vector3 p, float time, float radius) {
 }
 
 static void villager(const Game *g, Actor actor, Vector3 pos, float yaw) {
+    bool speaking=g->focus && near_point(g->subject,pos,.1f);
     bool near=near_point(g->player,pos,4);
+    Vector3 hero=speaking ? g->framed : g->player;
     bool walking=actor==GREG && g->escort && !g->rest && near_point(g->player,pos,7);
-    if (near && !walking) yaw=atan2f(g->player.x-pos.x,pos.z-g->player.z);
-    draw_npc(actor,pos,yaw,g->time,walking,near && (g->modal==TALK || (actor==GREG && g->escort)));
+    if (speaking || (near && !walking)) yaw=atan2f(hero.x-pos.x,pos.z-hero.z);
+    draw_npc(actor,pos,yaw,speaking ? g->time+g->dialogue_time : g->time,walking && !speaking,
+             speaking || (actor==GREG && g->bubble_time>0));
 }
 
 static void scene_play(const Game *g, Camera3D cam, float time) {
     for (int i=0; i<g->count;i++) {
+        if (i==g->rejected && g->reject>=.13f) continue;
         Apple a=g->fruit[i];
         if (!near_point(a.pos,cam.position,37)) continue;
         shadow(a.pos,.18f);
@@ -35,6 +39,7 @@ static void scene_play(const Game *g, Camera3D cam, float time) {
     villager(g,FARMER,landmark(FARM),2.5f);
     villager(g,KING,landmark(CASTLE),PI);
     villager(g,TEACHER,landmark(SWIM),PI);
+    villager(g,WARDEN,landmark(KEEPER),PI);
     if (g->cart) draw_cart(g->wagon,g->wagon_yaw,g->wheel,g->tilt,g->cargo);
     if (!g->gold && !g->relic) {
         Vector3 p=landmark(RUINS);
@@ -48,7 +53,17 @@ static void scene_play(const Game *g, Camera3D cam, float time) {
         sparkle(p,time,.65f);
         draw_glove(p,time);
     }
-    if (!in_water(g->player.x,g->player.z)) shadow(g->player,.47f);
+    float zoom=focus_amount(g);
+    Vector3 hero=Vector3Lerp(g->player,g->framed,zoom);
+    if (!in_water(hero.x,hero.z)) shadow(hero,.47f);
+    if (g->drowning) {
+        float t=1-g->drowning/.78f;
+        for (int i=0;i<18;i++) {
+            Vector3 p=Vector3Add(hero,Vector3Scale(facing(i*2.4f),(.55f+.1f*(i%6))*t));
+            p.y=-.4f+t*(5+i%3)-7*t*t;
+            DrawSphereEx(p,.065f,4,5,i%2 ? WHITE : SKYBLUE);
+        }
+    }
     if (g->flight) {
         Vector3 p=g->player;
         p.y+=1.4f;
@@ -56,7 +71,21 @@ static void scene_play(const Game *g, Camera3D cam, float time) {
         DrawSphereEx(p,.2f,8,10,UI_CREAM);
     } else if (g->free_camera || !near_point(cam.position,cam.target,.92f)) {
         float bend=fmaxf(sinf(PI*g->bend/.36f),fminf(1,2*g->recovery));
-        draw_hero(g->player,g->heading,g->time,g->stride,g->velocity.y,bend,g->pack,g->glove,g->gold,g->pulling);
+        Vector3 goal=g->offer ? landmark(ALTAR) : g->subject;
+        float target=atan2f(goal.x-hero.x,hero.z-goal.z);
+        float turn=atan2f(sinf(target-g->heading),cosf(target-g->heading));
+        float heading=g->heading+turn*(g->offer ? fminf(1,g->offer*6) : zoom);
+        draw_hero(hero,heading,g->time+g->dialogue_time*zoom,g->stride,g->velocity.y,
+                  g->offer ? 0 : bend,g->pack,g->glove,g->gold,g->pulling && !zoom && !g->offer,g->reject,g->offer);
+        if (g->offer>=.45f) {
+            Vector3 start=Vector3Add(hero,Vector3Scale(facing(heading),.85f));
+            start.y+=g->gold ? 1.93f : 1.25f;
+            goal.y=1.355f;
+            float t=(g->offer-.45f)/.55f;
+            Vector3 apple=Vector3Lerp(start,goal,t);
+            apple.y+=4*t*(1-t)*1.1f;
+            draw_apple(apple,t*5,g->gold);
+        }
     }
     if (g->grid) DrawGrid(100,1);
 }
@@ -75,13 +104,38 @@ static Camera3D title_camera(float w, float h) {
 static void marker(const Game *g, Camera3D cam) {
     Vector3 goal=destination(g);
     float distance=Vector3Distance(goal,g->player);
-    if (distance<2 || g->won || g->demon_time>0 || g->modal!=NONE || g->free_camera || g->flight) return;
+    if (g->drowning || g->return_time>0 || g->offer || distance<2 || g->won || g->demon_time>0 || g->modal!=NONE || g->free_camera || g->flight) return;
     goal.y+=2.45f+.11f*sinf(4*g->time);
     if (Vector3DotProduct(Vector3Subtract(goal,cam.position),Vector3Subtract(cam.target,cam.position))<=0) return;
     Vector2 p=GetWorldToScreen(goal,cam);
     ui_diamond(p.x,p.y,14,UI_INK);
     ui_diamond(p.x,p.y,11,UI_GOLD);
     ui_diamond(p.x,p.y,5,UI_CREAM);
+}
+
+// Give every upgrade the production values its effect so clearly merits.
+static void ceremony(const Game *g, float w, float h) {
+    float t=g->ceremony, scale=fminf(w/1280,h/720);
+    float x=w*.5f, y=h*.5f-133*scale, radius=164*scale;
+    DrawRectangle(0,0,w,h,Fade(UI_INK,.62f));
+    DrawCircleGradient((Vector2){x,y},2.2f*radius,Fade(UI_GOLD,.91f),BLANK);
+    for (int i=0;i<18;i++) {
+        float a=i*PI/9+t*.22f;
+        float r=radius*(i%2 ? 1.18f : 1.5f);
+        DrawTriangle((Vector2){x,y},(Vector2){x+r*cosf(a+.13f),y+r*sinf(a+.13f)},
+            (Vector2){x+r*cosf(a),y+r*sinf(a)},Fade(UI_CREAM,.19f));
+        float distance=(.85f+.18f*sinf(i*2.4f+t*2))*radius;
+        ui_diamond(x+cosf(a)*distance,y+sinf(a)*distance,(4+3*cosf(i+t*3))*scale,UI_CREAM);
+    }
+    DrawRing((Vector2){x,y},radius-2,radius,0,360,90,Fade(UI_GOLD,.55f));
+    float fov=2*RAD2DEG*atanf(.55f*h/(720*scale));
+    Camera3D cam={{0,0,1.8f},{0,0,0},{0,1,0},fov,CAMERA_PERSPECTIVE};
+    double near=rlGetCullDistanceNear(), far=rlGetCullDistanceFar();
+    rlSetClipPlanes(.5,10);
+    BeginMode3D(cam);
+    draw_prize(g->prize,(Vector3){0,.37f,0},t);
+    EndMode3D();
+    rlSetClipPlanes(near,far);
 }
 
 void scene_draw(const Game *g) {
@@ -92,10 +146,10 @@ void scene_draw(const Game *g) {
     DrawRectangleGradientV(0,0,w,h*.66f,(Color){53,153,242,255},(Color){191,230,238,255});
     DrawRectangle(0,h*.66f-1,w,h*.34f+2,(Color){191,230,238,255});
     BeginMode3D(cam);
-    draw_kingdom(cam,time,g->royal,g->shaking_tree,g->shake);
+    draw_kingdom(cam,time,world_access(g),g->shaking_tree,g->shake);
     if (title) {
         shadow(Vector3Zero(),.5f);
-        draw_hero(Vector3Zero(),-2.87f,time,0,0,0,true,true,true,false);
+        draw_hero(Vector3Zero(),-2.87f,time,0,0,0,true,true,true,false,0,0);
         Vector3 apples[]={{-.58f,.19f,.28f},{-.94f,.19f,.12f},{.68f,.19f,.08f}};
         for (int i=0;i<3;i++) {
             shadow(apples[i],.19f);
@@ -105,12 +159,13 @@ void scene_draw(const Game *g) {
     EndMode3D();
     if (title) return;
     marker(g,cam);
+    if (g->modal==REWARD && !g->free_camera) ceremony(g,w,h);
     if (g->demon_time>0 && !g->free_camera) {
         float scale=Clamp(g->demon_time*2,0,1);
         DrawRectangleGradientV(0,0,w,h*.66f,Fade((Color){57,8,83,255},scale*.81f),BLANK);
         Camera3D apparition={{0,0,0},{0,0,-1},{0,1,0},60,CAMERA_PERSPECTIVE};
         BeginMode3D(apparition);
-        draw_demon((Vector3){0,.48f,-1.45f},PI,(float)GetTime(),.172f*scale);
+        draw_demon((Vector3){0,.46f,-1.45f},PI,(float)GetTime(),.157f*scale);
         EndMode3D();
     }
 }

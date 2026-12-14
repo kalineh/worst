@@ -14,13 +14,13 @@ The hero can die every few seconds. They reappear immediately on safe ground wit
 
 ## A kingdom within sight
 
-Put a tribute altar in the village. Let the player see places long before they work out how to get there. There's an intact bridge closed for maintenance, a long way round, a mountain with a spiral path and waist-high fences with the jurisdiction of national borders. Water is fatal. The platforming ruins are a voluntary ordeal.
+Put a tribute altar in the village. Let the player see places long before they work out how to get there. There's one intact bridge closed for maintenance, a mountain with a spiral path and waist-high fences with the jurisdiction of national borders. Water is fatal. The platforming ruins are a voluntary ordeal.
 
 Use an absurdly remote goal to give the smaller adventures context. The player should always have an immediate aim even when the counter says 17 / 2,000. Leave room to ignore these errands and just bring apples.
 
 | Promise | Payoff |
 | --- | --- |
-| Bring the first dozen home | The Advanced Backpack permanently raises capacity from 12 to 13. This is the final model. |
+| Offer the first dozen | The Advanced Backpack permanently raises capacity from 12 to 13. This is the final model. |
 | Escort Greg | His apple cart. Greg has a cane, takes frequent breaks and needs both hands to explain soil. |
 | Climb the mountain | The Power Glove. A tremendous ceremony. Shake trees. About one shake in ten produces one apple. The boulders stay put. |
 | Learn to swim | Die in three seconds instead of immediately. |
@@ -34,7 +34,7 @@ Use an absurdly remote goal to give the smaller adventures context. The player s
 
 Tank steering. Backpedalling beats walking by about 30%. Pump sprint to build a run-up, commit to the jump, and wait out the landing. Preserve momentum, limited air steering, a collision-aware orbit camera and a readable silhouette. No ledge grab. Tune the delay from normal-speed play. Skip the slope balance button.
 
-Every loose apple is a physical object. Bend to pick up one. Notify for every apple. Put eating close to collecting. Apples roll downhill. Show a pile, a cart and a hill together so the player can predict the accident.
+Every loose apple is a physical object. Bend to pick up one. Say "Got one apple". When full, lift it, shake your head, say "Bag is full" and toss it back into the world. Put eating close to collecting. Apples roll downhill. Show a pile, a cart and a hill together so the player can predict the accident.
 
 Keep two routes viable. A pedestrian carries 12 or 13 at a time. Greg's cart holds 80 and steers differently. Load one at a time, take a corner too fast or hit an obstacle, watch the apples scatter and pick them up again. A player who hates the cart can leave it behind.
 
@@ -50,7 +50,19 @@ People speak plainly. They are preoccupied with mundane things. Save the profani
 
 Escort Greg.
 
-Explain a single number in a full screen of text. Require eight continuous seconds of acknowledgment. Ask whether to read it again, with Yes selected. Spamming confirm should be a terrible strategy. Ordinary dialogue still advances in a tap. Manual save names have password requirements including a minimum of 36 characters. Quiet autosaves continue regardless.
+Explain a single number in a full screen of text. Require a randomly chosen one to eight continuous seconds of acknowledgment. Ask whether to read it again, with Yes selected. Spamming confirm should be a terrible strategy. There are 16 actual lessons. The Department of Education claims 147. Ordinary dialogue advances in a tap after a short camera move. Manual save names have password requirements including a minimum of 36 characters. Quiet autosaves continue regardless.
+
+## Opening and delivery
+
+Start in a clear square. The decree is on a separate notice board, a short walk to the left. The altar only accepts offerings. Windfalls lead west to the orchard. Keep the actual prompts plain. Show the key and a short verb at bottom centre.
+
+One press starts one two-handed toss. Increment the tribute tally when the fruit reaches the altar. Draw from the bag first and then the nearby cart. A full cart takes 80 separate ceremonies of exactly the same importance. The golden apple gets the same credit as every other apple.
+
+Bert needs written proof that the bridge is closed before he can open it. He sent the letter to himself. Bring it back from the post office in the windmill. There is no second crossing. The swimming instructor is on the far side. Before lessons the hero sinks on contact. After lessons there are three extra seconds. Respawn without a casualty report.
+
+Greg waits off the main road. His short observations appear above his head. Occasionally he stops to tell a story that needs two seconds of continuous acknowledgment, just like the decree. On each conversation the camera travels down to frame both participants, then the panel scales into view. Keep control hints out of the conversation.
+
+At 250 offerings the hero learns to keep holding the pickup button. At 500 the Department of Transport permits continuous loading. The second pair of running shoes at 1,500 lets you sprint without tapping, backwards. The king's private orchard and Greg's cart are useful, but neither is required for a full tribute.
 
 ## Further material
 
