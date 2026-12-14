@@ -1,0 +1,17 @@
+{
+  "rust": {
+    "toolchain": "1.95.0-x86_64-pc-windows-msvc",
+    "installer": "https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-pc-windows-msvc/rustup-init.exe",
+    "sha256": "38027d51d69a5d05493627a0634dbea52d6cd793c8f072d2373d3f4163eec7db"
+  },
+  "hullyeah": {
+    "archive": "https://github.com/wrong-nebula/hullyeah/releases/download/v0.4.0/hullyeah-v0.4.0-windows-x86_64.zip",
+    "sha256": "15fad5a05711e391a72288ef482ff3074cdf976eaa6537ee787c7b1cacee4671",
+    "directory": "hullyeah-v0.4.0-windows-x86_64"
+  },
+  "sources": [
+    { "name": "sculta", "revision": "00e82449f6bc806a746f0d839e329c84250fed1c" },
+    { "name": "bonedry", "revision": "336d4b4876caeeb7813a79639697c00359a92f07" },
+    { "name": "jolteon", "revision": "211fdc43be42782a6597f5432a77b14f6e5b5b29" }
+  ]
+}

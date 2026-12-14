@@ -1,0 +1,6 @@
+/artifacts/
+/build/
+/external/toolchain/
+/external/wrong-systems/
+__pycache__/
+*.py[cod]
