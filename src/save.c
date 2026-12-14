@@ -93,7 +93,6 @@ static bool read_slot(Game *g,bool manual,bool restore) {
         g->safe=Vector3Zero();
     if (blocked(g->player.x,g->player.z,g->player.y,.35f,world_access(g))) g->player=g->safe;
     g->lesson_delay=8;
-    if (g->bag || g->tribute) g->decree=true;
     if (!g->escort && !g->cart) g->greg=greg_point(0);
     g->yaw=g->heading;
     g->pitch=-.31f;

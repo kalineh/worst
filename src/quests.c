@@ -31,7 +31,7 @@ static Objective current(const Game *g) {
     if ((g->bag || (at_cart(g) && g->cargo)) && at(g,ALTAR)) return (Objective){"Offer apples at the altar",altar};
     if (g->bag>=12+g->pack || (!g->pack && g->bag+g->tribute>=12) || g->cargo==CART_CAP)
         return (Objective){"Return to the altar",altar};
-    if (!g->decree && !g->bag && !g->tribute) return (Objective){"Read the royal decree",landmark(DECREE)};
+    if (!g->decree && !g->bag && !g->tribute) return (Objective){"Speak to the town crier",landmark(DECREE)};
     if (!g->pack) {
         int i=closest_apple(g,200);
         return (Objective){g->bag ? "Offer 12 apples at the altar" : "Find apples in the west",i>=0 ? g->fruit[i].pos : landmark(ORCHARD)};
@@ -69,14 +69,14 @@ static void reward(Game *g, enum Prize prize, const char *speaker, const char *t
 }
 
 void lesson_queue(Game *g,int id) {
-    if (!g->pending_lesson && !(g->lesson_mask & (1u<<id))) g->pending_lesson=id;
+    if (!(g->lesson_mask & (1u<<id))) g->pending_lessons|=1u<<id;
 }
 
 static void lesson(Game *g,int id) {
     g->lesson_id=id;
     snprintf(g->lesson_name,sizeof g->lesson_name,"Tutorial %d of 147",id);
     panel(g,TUTORIAL,g->lesson_name,lesson_title(id),lesson_text(id));
-    g->required_hold=(float)GetRandomValue(1,8);
+    g->required_hold=id==5 ? 8 : (float)GetRandomValue(1,8);
 }
 
 void tutorial_open(Game *g) {
@@ -90,12 +90,12 @@ static void journal(Game *g) {
     };
     static const char *const entries[]={
         ("Lo, the crown hath entrusted thee alone with the preservation of every living soul. Let two thousand fruits be laid upon the altar ere His Infernal Majesty groweth peckish.\n\n"
-        "Pick up apples with E. Offer them at the village altar. The western orchard grows more every 24 seconds."),
-        "Lo, upon the weathered stones there abideth a venerable soul, whose many winters hath rendered infirm the instruments of his earthly passage. By thy steadfast companionship shall he once more behold the threshold of his ancestral dwelling.\n\nEscort Greg. Find him east of the altar. Stay within earshot.",
-        "Ascend thou the winding road of the eastern mount. There lieth a gauntlet forged of the very mettle with which the first gods did rearrange the continents.\n\nEnter on the west side of the mountain. Follow the path clockwise. Take the Power Glove.",
-        "Attend the mistress of the tide, that she may teach thee the ancient art by which all fish are spared the indignity of perishing in a pond.\n\nSpeak to the instructor on the far bank, east of the royal orchard. Inspect the village well for map improvements.",
-        "Seek ye the sun made flesh, borne aloft where once the southern temple stood. Bear it high above thy mortal brow and approach the altar in reverence.\n\nStart at the lowest column in the south. Run east. Tap Shift repeatedly and jump with Space near each edge.",
-        "Whosoever wouldst partake of His Gracious Majesty's personal windfalls shall first have rendered unto the realm four dozen fruits, and a further two fruits.\n\nAsk the bridge keeper for passage. Take his request to the post office in the western windmill and return with the letter. Offer 50 apples to petition the king."
+        "The levy is payable at the village altar in whole apples. Fractions shall be returned to the bearer."),
+        "Lo, upon the weathered stones there abideth a venerable soul, whose many winters hath rendered infirm the instruments of his earthly passage. By thy steadfast companionship shall he once more behold the threshold of his ancestral dwelling.",
+        "Ascend thou the winding road of the eastern mount. There lieth a gauntlet forged of the very mettle with which the first gods did rearrange the continents.",
+        "Attend the mistress of the tide, that she may teach thee the ancient art by which all fish are spared the indignity of perishing in a pond.",
+        "Seek ye the sun made flesh, borne aloft where once the southern temple stood. Bear it high above thy mortal brow and approach the altar in reverence.",
+        "Whosoever wouldst partake of His Gracious Majesty's personal windfalls shall first have rendered unto the realm four dozen fruits, and a further two fruits."
     };
     static const char *const pages[]={"I / VII","II / VII","III / VII","IV / VII","V / VII","VI / VII","VII / VII"};
     snprintf(g->copy,sizeof g->copy,
@@ -124,7 +124,10 @@ void modal_input(Game *g, Input input, float dt) {
     } else if (g->modal==REVIEW) {
         if (input.choice) g->repeat=!g->repeat;
         if (input.use) {
-            if (g->repeat) lesson(g,g->lesson_id);
+            if (g->repeat) {
+                if (g->lesson_id!=25) lesson_queue(g,25);
+                lesson(g,g->lesson_id);
+            }
             else {
                 if (g->lesson_id==1) g->tutorial=true;
                 g->lesson_mask|=1u<<g->lesson_id;
@@ -141,6 +144,19 @@ void modal_input(Game *g, Input input, float dt) {
             g->hold=input.held ? g->hold+dt : 0;
             if (g->hold+.0001f<g->required_hold) return;
         } else if (!input.use) return;
+        if (g->announcing) {
+            g->announcing=false;
+            panel(g,TALK,"Royal decree","The end is nigh",
+                "The Demon King has demanded two thousand apples or he will kill us all. Please collect them as fast as you can.");
+            g->dialogue_time=.72f;
+            g->required_hold=2;
+            return;
+        }
+        if (g->focus && near_point(g->subject,landmark(DECREE),.1f)) {
+            g->decree=true;
+            g->dirty=true;
+            lesson_queue(g,15);
+        }
         g->modal=NONE;
         if (g->focus) g->return_time=.42f;
         g->focus=false;
@@ -166,7 +182,6 @@ static void deposit(Game *g) {
     else if (g->cargo) g->cargo--;
     else return;
     int previous=g->tribute++;
-    lesson_queue(g,5);
     if (g->tribute>=GOAL) {
         g->tribute=GOAL;
         g->won=true;
@@ -175,6 +190,7 @@ static void deposit(Game *g) {
             "Two thousand. Brilliant. The recipe says to peel them.\n\nOh, look at your face. I'm kidding. Go home. I'll do it.\n\nTHE END");
     } else if (g->tribute>=12 && !g->pack) {
         g->pack=true;
+        lesson_queue(g,19);
         reward(g,PACK_PRIZE,"Maximum upgrade","Advanced Backpack",
             "Hand-stitched from the hides of seven legendary beasts.\n\nApple capacity increased from 12 to 13.");
     } else if (g->tribute>=36 && !g->shoes) {
@@ -188,9 +204,9 @@ static void deposit(Game *g) {
     else if (g->tribute>=1000 && previous<1000)
         panel(g,TALK,"Royal accounting","Halfway there","We have finished counting the first thousand. Please place the next thousand in precisely the same place.");
     else if (g->tribute>=500 && previous<500)
-        reward(g,PERMIT_PRIZE,"Professional qualification","Commercial loading licence","You may now hold Q to load the cart. One apple at a time, of course. We're not animals.");
+        reward(g,PERMIT_PRIZE,"Professional qualification","Commercial loading licence","Certified for continuous loading of Class A fruit.");
     else if (g->tribute>=250 && previous<250)
-        reward(g,GLOVE_PRIZE,"The other hand","Sustained Grip","Your finger has grown stronger. Hold E to pick up nearby apples, one at a time.");
+        reward(g,GLOVE_PRIZE,"The other hand","Sustained Grip","Your finger has grown stronger.");
     else if (g->tribute>=100 && previous<100) {
         g->demon_time=7;
         panel(g,TALK,"The Demon King","A personal message","A hundred already! That's five percent. I did the maths in my head while I was waiting.");
@@ -199,23 +215,23 @@ static void deposit(Game *g) {
         notify(g,COIN,"Offered one apple");
         if (g->modal==REWARD) g->cue=TRIUMPH;
     }
+    if (!previous && !(g->lesson_mask & (1u<<5))) lesson(g,5);
     g->dirty=true;
 }
 
 static void talk(Game *g, Landmark id) {
-    if (id==FARM || id==SWIM || id==CASTLE || id==KEEPER) focus_on(g,landmark(id));
+    if (id==DECREE || id==FARM || id==SWIM || id==CASTLE || id==KEEPER) focus_on(g,landmark(id));
     switch (id) {
     case DECREE:
-        g->decree=true;
-        panel(g,TALK,"Royal decree","The end is nigh",
-            "We need 2,000 apples or the Demon King will kill us all. Look for windfalls in the western orchard. Bring them to the horned altar in the square. Please hurry.");
-        g->required_hold=2;
-        lesson_queue(g,15);
+        g->announcing=true;
+        panel(g,TALK,"Oswald","Town crier",g->decree ?
+            "You'd like me to read it again? Splendid. Nobody stayed for the second reading." :
+            "You there. The King says everybody has to hear this. I did the whole square this morning and then he said individually.");
         break;
     case KEEPER:
         if (g->bridge_stage<2) {
             g->bridge_stage=1;
-            panel(g,TALK,"Bert","Bridge keeper","I can reopen it as soon as I receive written confirmation that it's closed. I mailed it to myself. Could you collect it from the post office? It's inside the windmill, out west.");
+            panel(g,TALK,"Bert","Bridge keeper","I can reopen it as soon as I receive written confirmation that it's closed. I posted it to myself on Monday. Would you mind picking it up for me?");
             lesson_queue(g,8);
         } else if (g->bridge_stage==2) {
             g->bridge_stage=3;
@@ -225,6 +241,7 @@ static void talk(Game *g, Landmark id) {
     case MILL:
         if (g->bridge_stage==1) {
             g->bridge_stage=2;
+            lesson_queue(g,20);
             panel(g,TALK,"Post office","One undelivered letter","To Bert, Bridge Keeper, from Bert, Bridge Keeper.\n\nDelivery unsuccessful. Reason given by carrier: bridge closed.");
         } else panel(g,TALK,"Post office","Collection window","Please present a request for collection. Requests for collection are available on request.");
         break;
@@ -232,7 +249,7 @@ static void talk(Game *g, Landmark id) {
         g->met_farmer=true;
         panel(g,TALK,"Elsie","The orchard keeper",g->cart ?
             "Dad's home, thanks. He says you stole his cart. He says that about everyone. Even the cart." :
-            "Take all the apples you want. Could you walk Dad home? He's by the east road. He'll give you his cart. Don't ask about the soil.");
+            "Take all the apples you want. Would you walk Dad home? He went out to see if the road was still there. That was yesterday.");
         break;
     case SWIM:
         if (!g->swim) {
@@ -245,9 +262,10 @@ static void talk(Game *g, Landmark id) {
     case WELL:
         if (!g->compass) {
             g->compass=true;
+            lesson_queue(g,21);
             reward(g,COMPASS_PRIZE,"Map improved","Compass",
-                "The top of your map has always been west.\n\nFast travel unlocked. Press T beside this well or in the centre of the western orchard.");
-        } else panel(g,TALK,"Well","Municipal transport","Express service to the orchard. All stops. Press T at the well to depart.");
+                "The top of your map has always been west.");
+        } else panel(g,TALK,"Well","Municipal transport","Express service to the orchard. All stops.");
         break;
     case SUMMIT:
         g->glove=true;
@@ -256,9 +274,10 @@ static void talk(Game *g, Landmark id) {
         break;
     case RUINS:
         g->gold=true;
+        lesson_queue(g,22);
         g->pulling=false;
         reward(g,APPLE_PRIZE,"Priceless treasure","The Golden Apple",
-            "The last fruit of the first tree. Bear it above your head until you reach the altar. Leave both hands free for the duration of the miracle.");
+            "The last fruit of the first tree. Every king since the beginning of recorded history has asked to hold it.");
         break;
     case CASTLE:
         if (g->tribute<50)
@@ -272,7 +291,7 @@ static void talk(Game *g, Landmark id) {
         } else panel(g,TALK,"His Majesty","The king","I've done everything in my power. I signed a piece of paper. I had to get up to find a pen.");
         break;
     case ROYAL:
-        panel(g,TALK,"Royal notice","Private orchard","Access requires written permission from His Majesty. Ask him in person at the castle to the west.");
+        panel(g,TALK,"Royal notice","Private orchard","By order of His Majesty, all fallen fruit remains attached to the Crown.");
         break;
     default: break;
     }
@@ -284,7 +303,7 @@ typedef struct { Action action; int id; const char *label; } Target;
 static Target target(const Game *g) {
     if (at(g,ALTAR) && !g->won && (g->bag || g->gold || (at_cart(g) && g->cargo)))
         return (Target){DEPOSIT,0,"Offer"};
-    if (near_point(g->player,landmark(DECREE),2.05f)) return (Target){SPEAK,DECREE,"Read"};
+    if (near_point(g->player,landmark(DECREE),2.05f)) return (Target){SPEAK,DECREE,"Talk"};
     if (near_point(g->player,g->greg,2.3f)) return (Target){WALK,0,"Talk"};
     if (at(g,RUINS) && !g->relic && !g->gold && g->player.y>4.8f) return (Target){SPEAK,RUINS,"Lift"};
     if (at(g,SUMMIT) && !g->glove) return (Target){SPEAK,SUMMIT,"Claim"};
@@ -306,11 +325,17 @@ void quest_prompt(Game *g) {
     g->prompt[0]=0;
     if (g->flight || g->drowning || g->breath>=0 || !g->grounded) return;
     Target t=target(g);
-    if (t.action) snprintf(g->prompt,sizeof g->prompt,"E %s",t.label);
+    if (t.action) {
+        bool continuous=t.action==PICK_UP && g->tribute>=250 && g->bag<12+g->pack;
+        snprintf(g->prompt,sizeof g->prompt,"E %s",continuous ? "Hold to pick" : t.label);
+    }
     const char *other="";
     if (g->cart && !g->gold && (g->pulling || near_point(g->player,g->wagon,3))) {
         if (fabsf(g->tilt)>1) other="R Right";
-        else if (g->bag && g->cargo<CART_CAP) other=g->pulling ? "Q Load|R Release" : "Q Load|R Pull";
+        else if (g->bag && g->cargo<CART_CAP) {
+            if (g->tribute>=500) other=g->pulling ? "Q Hold to load|R Release" : "Q Hold to load|R Pull";
+            else other=g->pulling ? "Q Load|R Release" : "Q Load|R Pull";
+        }
         else other=g->pulling ? "R Release" : "R Pull";
     } else if (g->compass && !g->gold && (at(g,WELL)||at(g,ORCHARD))) other="T Travel";
     if (!t.action && !*other) other=g->bag && !g->gold ? "F Eat|J Journal" : "J Journal";
@@ -358,6 +383,7 @@ void quest_input(Game *g, Input input) {
     cart_input(g,input);
     if (input.travel && g->compass && !g->gold && !g->pulling && (at(g,WELL)||at(g,ORCHARD))) {
         g->safe=g->player;
+        lesson_queue(g,23);
         g->flight=at(g,WELL) ? 1 : -6;
         g->velocity=Vector3Zero();
         notify(g,COIN,"Express service departing immediately.");
@@ -377,11 +403,11 @@ void quest_input(Game *g, Input input) {
             lesson_queue(g,6);
             break;
         }
-        apple_remove(g,t.id);
-        g->bag++;
-        g->bend=.36f;
-        notify(g,PICK,"Got one apple");
-        if (!g->tutorial) tutorial_open(g);
+        g->picked=t.id;
+        g->pickup=.001f;
+        g->velocity=Vector3Zero();
+        g->stride=0;
+        g->jump=false;
         break;
     case DEPOSIT:
         g->offer=.001f;
@@ -394,11 +420,15 @@ void quest_input(Game *g, Input input) {
         if (!g->cart && !g->escort) {
             g->escort=g->met_farmer=true;
             g->greg_step=1;
-            panel(g,TALK,"Greg","Could you walk me home?","I'll give you my cart. Stay close. My legs aren't what they were. Funny thing about legs, actually.");
+            panel(g,TALK,"Greg","Could you walk me home?","You can have my cart. I used to walk home in ten minutes. Nine if I didn't have to explain anything.");
         } else panel(g,TALK,"Greg","One more thing",ramble(g));
         break;
     case SHAKE:
-        if (!g->glove) { notify(g,BUMP,"You need the Power Glove from the mountain."); break; }
+        if (!g->glove) {
+            notify(g,BUMP,"The tree did not move.");
+            lesson_queue(g,27);
+            break;
+        }
         if (g->shake>0 || g->gold) break;
         g->shaking_tree=t.id;
         g->shake=1;
@@ -450,11 +480,24 @@ static void escort(Game *g,float dt) {
         g->escort=false;
         g->dirty=true;
         reward(g,CART_PRIZE,"The Shepherd of Fading Twilight","Greg's apple cart",
-            "Greg has given you his cart. It is parked just west of his house. The steering works the other way around.");
+            "Greg bought this cart in 1962. The man who sold it to him was facing the other way.");
     }
 }
 
 void quest_step(Game *g,float dt) {
+    if (g->pickup>0) {
+        g->pickup+=dt/.72f;
+        if (g->pickup>=1) {
+            g->pickup=0;
+            apple_remove(g,g->picked);
+            g->bag++;
+            g->dirty=true;
+            notify(g,PICK,"Got one apple");
+            if (!g->tutorial) tutorial_open(g);
+            else if (g->bag==2) lesson_queue(g,17);
+        }
+        return;
+    }
     if (g->offer>0) {
         g->offer+=dt/.82f;
         if (g->offer>=1) { g->offer=0; deposit(g); }
@@ -466,10 +509,13 @@ void quest_step(Game *g,float dt) {
     if (g->still>22) lesson_queue(g,14);
     if (g->pulling) lesson_queue(g,7);
     if (g->player.z<RIVER_NORTH) lesson_queue(g,13);
-    if (!g->won && g->pending_lesson && g->lesson_delay<=0 && !g->flight && g->grounded && !g->bend && !g->demon_time && !g->notice_time) {
-        lesson(g,g->pending_lesson);
-        g->pending_lesson=0;
-        return;
+    if (!g->won && g->pending_lessons && g->lesson_delay<=0 && !g->flight && g->grounded && !g->bend && !g->demon_time && !g->notice_time) {
+        for (int id=2;id<=LESSON_COUNT;id++) {
+            if (!(g->pending_lessons & (1u<<id))) continue;
+            g->pending_lessons &= ~(1u<<id);
+            lesson(g,id);
+            return;
+        }
     }
     escort(g,dt);
     g->demon_time=fmaxf(0,g->demon_time-dt);

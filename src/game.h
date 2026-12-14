@@ -6,7 +6,7 @@
 typedef enum { TITLE, PLAY, PAUSE } Page;
 typedef enum { NONE, TALK, TUTORIAL, REVIEW, BOOK, REWARD, ENDING } Modal;
 typedef enum { SILENT, PICK, CRUNCH, COIN, TRIUMPH, SPLASH, BUMP, HOP, GROWL, PAGE, SPILL } Cue;
-enum { GOAL = 2000, MAX_FRUIT = 240, CART_CAP = 80 };
+enum { GOAL = 2000, LESSON_COUNT = 27, MAX_FRUIT = 240, CART_CAP = 80 };
 typedef struct {
     Vector3 pos, velocity;
     float roll;
@@ -50,7 +50,11 @@ typedef struct {
     float required_hold, dialogue_time, return_time, bubble_time, drowning;
     bool focus, grant;
     float reject, offer, still, lesson_delay;
-    int lesson_id, pending_lesson;
+    float pickup;
+    int picked;
+    bool announcing;
+    int lesson_id;
+    unsigned pending_lessons;
     char lesson_name[40];
     int rejected;
     Vector3 framed;

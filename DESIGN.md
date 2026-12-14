@@ -50,13 +50,13 @@ People speak plainly. They are preoccupied with mundane things. Save the profani
 
 Escort Greg.
 
-Explain a single number in a full screen of text. Require a randomly chosen one to eight continuous seconds of acknowledgment. Ask whether to read it again, with Yes selected. Spamming confirm should be a terrible strategy. There are 16 actual lessons. The Department of Education claims 147. Ordinary dialogue advances in a tap after a short camera move. Manual save names have password requirements including a minimum of 36 characters. Quiet autosaves continue regardless.
+Explain a single number in a full screen of text. Require a randomly chosen one to eight continuous seconds of acknowledgment. Ask whether to read it again, with Yes selected. Spamming confirm should be a terrible strategy. There are 27 actual lessons. The first offering always gets eight seconds, even when other lessons are waiting. The Department of Education claims 147. Ordinary dialogue advances in a tap after a short camera move. Manual save names have password requirements including a minimum of 36 characters. Quiet autosaves continue regardless.
 
 ## Opening and delivery
 
-Start in a clear square. The decree is on a separate notice board, a short walk to the left. The altar only accepts offerings. Windfalls lead west to the orchard. Keep the actual prompts plain. Show the key and a short verb at bottom centre.
+Start in a clear square. Oswald, the town crier, stands a short walk to the left. Let him introduce himself before he reads the decree. The decree says what the Demon King demands, what happens if we fail and how urgently the kingdom needs help. Leave directions to the HUD. Save the elaborate explanations of everyday phenomena for tutorials. The altar only accepts offerings. Windfalls lead west to the orchard. Keep the actual prompts plain. Show the key and a short verb at bottom centre.
 
-One press starts one two-handed toss. Increment the tribute tally when the fruit reaches the altar. Draw from the bag first and then the nearby cart. A full cart takes 80 separate ceremonies of exactly the same importance. The golden apple gets the same credit as every other apple.
+Picking up one apple takes 0.72 seconds. Add it to the bag when the motion finishes. At the altar, one press starts one 0.82-second two-handed toss. Increment the tribute tally when the fruit reaches the altar. Draw from the bag first and then the nearby cart. A full cart takes 80 separate ceremonies of exactly the same importance. The golden apple gets the same credit as every other apple.
 
 Bert needs written proof that the bridge is closed before he can open it. He sent the letter to himself. Bring it back from the post office in the windmill. There is no second crossing. The swimming instructor is on the far side. Before lessons the hero sinks on contact. After lessons there are three extra seconds. Respawn without a casualty report.
 

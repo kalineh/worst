@@ -1,7 +1,7 @@
 #pragma once
 #include "raylib.h"
 
-typedef enum { GREG, FARMER, KING, TEACHER, WARDEN } Actor;
+typedef enum { GREG, FARMER, KING, TEACHER, WARDEN, CRIER } Actor;
 enum Prize { PACK_PRIZE, SHOES_PRIZE, COMPASS_PRIZE, SWIM_PRIZE, PERMIT_PRIZE, GLOVE_PRIZE, APPLE_PRIZE, CART_PRIZE };
 
 // Positions at ground contact, yaw in radians from -Z toward +X.

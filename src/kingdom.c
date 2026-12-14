@@ -22,7 +22,6 @@ static const Vector2 places[LANDMARK_COUNT] = {
     [CASTLE] = {2,-53}, [ROYAL] = {24,-44}, [KEEPER] = {1.5f,-26.5f}, [MILL] = {-38,18.5f},
     [DECREE] = {-2.5f,-1.66f}
 };
-static const float decree_size=.76f;
 static const Vector2 escort[] = {{17,-16},{16,-12},{15,-8},{15,-2},{19,0},{19,7.5f},{22,10},{24,10}};
 static const Vector2 trees[] = {
     {-36,-9},{-29,-9},{-23,-8},{-39,-2},{-33,-2},{-25,1},{-36,5},{-29,6},
@@ -127,9 +126,8 @@ static bool obstacle(float x, float z, float y, float r, unsigned access, bool c
     if ((!(access & OPEN_ORCHARD) || (camera && y>2.9f)) && fabsf(x-24) < 2+r && fabsf(z+44) < .21f+r) return true;
     if (x > -7-r && x < 11+r && z < -55+r) return true;
     if ((!camera || y < 1.3f) && dist2(x,z,places[ALTAR]) < sq(1.05f+r)) return true;
-    if ((!camera || y < 2.5f*decree_size) && fabsf(x-places[DECREE].x) < .89f*decree_size+r &&
-        fabsf(z-places[DECREE].y) < .15f+r) return true;
     if (dist2(x,z,places[WELL]) < sq(1.1f+r)) return true;
+    if (!camera && dist2(x,z,places[DECREE])<sq(.37f+r)) return true;
     if (sq(x+38)+sq(z-15) < sq(2.55f+r)) return true;
     if (!camera || y < 2)
         for (int i = 0; i < COUNT(signs); i++)
@@ -749,41 +747,6 @@ static void palace(void) {
     }
 }
 
-static void decree(void) {
-    Vector2 p=places[DECREE];
-    local(p.x,0,p.y,decree_size);
-    box(0,1.4f,0,1.72f,1.51f,.19f,BARK);
-    for (int s=-1;s<=1;s+=2) {
-        float x=.79f*s;
-        box(x,1.13f,0,.15f,2.26f,.24f,WOOD);
-        box(x,.16f,0,.24f,.32f,.32f,SLATE);
-        box(x,.68f,0,.21f,.13f,.29f,BRASS);
-        box(x,2.16f,0,.23f,.12f,.3f,BRASS);
-        orb(x,2.29f,0,.1f,.12f,.1f,BRASS);
-    }
-    box(0,1.97f,0,1.92f,.53f,.30f,BRASS);
-    box(0,1.97f,0,1.81f,.44f,.32f,BERRY);
-    for (int i=-1;i<=1;i++) {
-        float h=i?2.42f:2.56f;
-        triangle(v(i*.2f-.13f,2.2f,0),v(i*.2f+.13f,2.2f,0),v(i*.31f,h,0),BRASS);
-        orb(i*.31f,h,0,.046f,.05f,.046f,BRASS);
-    }
-    box(0,1.19f,.12f,1.26f,.91f,.065f,CREAM);
-    for (int s=-1;s<=1;s+=2) {
-        float y=1.19f+s*.44f;
-        box(0,y,.16f,1.36f,.11f,.11f,RGB(0xffdb85));
-        for (int i=-1;i<=1;i+=2) orb(i*.67f,y,.16f,.064f,.073f,.075f,CREAM);
-    }
-    const float lines[]={.95f,1,.64f,.74f,.43f};
-    for (int i=0;i<COUNT(lines);i++)
-        box(-.48f+lines[i]*.5f,1.46f-i*.103f,.16f,lines[i],.039f,.015f,WOOD);
-    for (int s=-1;s<=1;s+=2)
-        beam(v(.37f,.91f,.21f),v(.37f+s*.09f,.57f,.24f),.048f,.1f,BERRY);
-    orb(.37f,.97f,.22f,.184f,.18f,.08f,BERRY);
-    orb(.37f,.97f,.29f,.09f,.093f,.028f,BRASS);
-    local(0,0,0,1);
-}
-
 static void altar(void) {
     local(0,0,-6,1);
     taper(0,.006f,0,1.43f,1.24f,.12f,12,SLATE);
@@ -892,9 +855,6 @@ static void label(const char *text, float x, float y, float z, float width, int 
 }
 
 static void labels(Vector3 eye, unsigned access) {
-    Vector2 p=places[DECREE];
-    int side=eye.z>p.y ? 1 : -1;
-    label("DECREE",p.x,1.97f*decree_size,p.y+.17f*side*decree_size,1.49f*decree_size,side);
     for (int i=0;i<COUNT(signs);i++) {
         Sign sign=signs[i];
         if (sq(sign.x-eye.x)+sq(sign.z-eye.z)>sq(36)) continue;
@@ -902,7 +862,7 @@ static void labels(Vector3 eye, unsigned access) {
         if (i==KEEPER_SIGN && (access & OPEN_BRIDGE)) sign.text="PALACE";
         label(sign.text,sign.x,field(sign.x,sign.z)+1.57f,sign.z+.119f*side,2.18f,side);
     }
-    side=eye.z>-32 ? 1 : -1;
+    int side=eye.z>-32 ? 1 : -1;
     if (!(access & OPEN_BRIDGE)) label("CLOSED",0,1.35f,-32+side*3.24f,3.26f,side);
     side=eye.z>-44 ? 1 : -1;
     label("ROYAL ORCHARD",24,3.51f,-44+side*1.12f,3.34f,side);
@@ -1037,7 +997,6 @@ void kingdom_init(void) {
     ruins();
     river();
     palace();
-    decree();
     altar();
     for (int i=0;i<COUNT(houses);i++) house(houses[i]);
     for (int i=0;i<COUNT(fences);i++) rail(fences[i],false);

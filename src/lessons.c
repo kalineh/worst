@@ -53,8 +53,8 @@ static const struct {
         "How to Tell When a Bag Is Full",
         "Your bag is full when the number of apples in it is equal to the number of apples that will fit in it. "
         "These two numbers are displayed side by side for your convenience.\n\n"
-        "An alternative test is to try to put another apple in. If the apple stays where it is and you "
-        "find yourself standing over it pressing the same button with increasing firmness, the bag is full.\n\n"
+        "An alternative test is to try to put another apple in. If you find yourself holding the apple, "
+        "shaking your head and returning it to a slightly more distant part of the ground, the bag is full.\n\n"
         "We tried putting a little bell in there. It took up the space of one apple."
     },
     [7] = {
@@ -87,8 +87,8 @@ static const struct {
         "How to Turn a Page",
         "You have closed your journal. While the contents are still fresh in your mind, let us "
         "consider how you might have read some of the other pages.\n\n"
-        "With the journal open, press Right to see the next page. Press Left to return to the page "
-        "you were on. You have now turned two pages and are in an excellent position to read the first one again.\n\n"
+        "Turn the first page over. You will find the second page on the back. For this reason it is important "
+        "to keep hold of the first page, however little you enjoyed it.\n\n"
         "This lesson was originally printed on the second page. Nobody seemed to be getting to it."
     },
     [11] = {
@@ -125,29 +125,107 @@ static const struct {
         "We have paused the game to give you a sporting chance."
     },
     [15] = {
-        "Reading a Royal Decree",
-        "Begin with the word in the top left corner of the notice. Read each successive word until "
-        "you run out of notice on the right. At this point it is customary to go back to the left "
-        "and down a little. Continue until you reach the bottom right corner.\n\n"
-        "Please read all the way to the bottom. Important information is sometimes added after the "
-        "King has signed his name and gone to bed.\n\n"
-        "In the present case it was the last two zeroes."
+        "Being Read To",
+        "While the town crier was reading, you may have noticed him glancing down at a sheet of paper. "
+        "The words he was saying were on there. In fact, they were on there before he said them.\n\n"
+        "The crier has been asked to read them in the order in which they appear on the sheet. "
+        "Last year he tried doing all the short ones first so the children could go home early.\n\n"
+        "It took us until November to establish which of the two dukes had died."
     },
     [16] = {
         "Dismissing a Tutorial",
-        "To dismiss a tutorial, press and hold the indicated key. Continue to hold it while the "
-        "little bar fills up. Releasing the key partway through tells us you would like to have "
-        "another go at filling the little bar.\n\n"
-        "Once the bar is full you will be asked whether you wish to read this information again. "
-        "Please select No. We have taken the liberty of selecting Yes for you.\n\n"
-        "If you have just read this sentence for the second time, welcome back."
+        "At the foot of this tutorial you will find a small bar. Part of the bar represents the time "
+        "you have already spent holding down a button. The rest represents time you are going to spend "
+        "holding down the same button.\n\n"
+        "At the precise instant the two ends of the bar are joined, the bar will disappear. We appreciate "
+        "that this leaves you very little time to admire the completed bar.\n\n"
+        "An oil painting of a full one hangs in the entrance hall of the Department of Education."
+    },
+    [17] = {
+        "Which Apple Is Which",
+        "Consider the first two apples you picked up. One of them went in first. For the purposes of this explanation "
+        "we shall refer to that apple as the first apple. The other apple will be called Martin.\n\n"
+        "Imagine giving the bag a good shake. Which apple went in first?\n\n"
+        "The first apple. We did say. The fact that Martin happens to be on the bottom now is entirely his own affair."
+    },
+    [18] = {
+        "Arriving Sooner",
+        "The principal advantage of running to a place is that you will get there earlier than you would have done "
+        "had you walked to the same place, leaving at the same time, in the same shoes.\n\n"
+        "We arranged for two boys to demonstrate this on the road to the mill. The first boy ran. The second boy walked.\n\n"
+        "Unfortunately the first boy waited for the second boy outside, so as far as the miller is concerned they arrived together."
+    },
+    [19] = {
+        "The Thirteenth Space",
+        "Your new bag contains a space for a thirteenth apple. You may be tempted to peer inside the bag in order to "
+        "locate this space. It is quite difficult to see at present, owing to all the other space.\n\n"
+        "We were able to isolate it at the factory by putting twelve apples in.\n\n"
+        "We then removed the twelve apples. Our foreman kept his finger in the space until the last possible moment."
+    },
+    [20] = {
+        "The Outside of an Envelope",
+        "A letter has two readers. The first reader is the postman. The second reader is the person to whom the letter "
+        "is addressed. To avoid any unpleasantness, the words intended for the postman are printed on the outside.\n\n"
+        "Occasionally the postman himself will receive a letter.\n\n"
+        "He is allowed to take his hat off between the two readings."
+    },
+    [21] = {
+        "Facing West",
+        "The top of your map is west. If you turn around, the top of your map will still be west. "
+        "You may verify this as often as you like.\n\n"
+        "The original map had north at the top. The fellow who drew it was sitting on the other side of the table "
+        "when the King asked him to put the sea on the left.\n\n"
+        "The King has since changed seats. The sea has been asked to remain where it is."
+    },
+    [22] = {
+        "The Upper Surface of One's Head",
+        "An object held above your head is higher up than you are. This is true even if the object is very small "
+        "and you are exceptionally tall.\n\n"
+        "For many years the official height of the tallest man in the kingdom included a basket he was carrying "
+        "at the time of the measurement.\n\n"
+        "We have now traced the basket. It is in considerably better health than the man."
+    },
+    [23] = {
+        "The Bit In Between",
+        "Between the place from which you departed and the place at which you have arrived there is a stretch of road. "
+        "For a considerable portion of your journey you were on it.\n\n"
+        "You may remember passing a particular fence. If so, you were approximately halfway there when you passed it.\n\n"
+        "If you do not remember passing a fence, you were approximately halfway there at much the same time."
+    },
+    [24] = {
+        "Transferring an Apple",
+        "An apple has left your bag and entered the cart. You may have noticed that the number of apples in the bag "
+        "has fallen by one, whereas the number in the cart has risen by one.\n\n"
+        "These two events are connected.\n\n"
+        "At the last agricultural show we demonstrated this with a single apple marked in chalk. A lady in the front "
+        "row asked to see it again. We had to put it back in the bag first."
+    },
+    [25] = {
+        "Reading Something Twice",
+        "Sometimes, on reaching the end of a passage, you may find that you have taken very little of it in.\n\n"
+        "Sometimes, on reaching the end of a passage, you may find that you have taken very little of it in.\n\n"
+        "If you noticed that we said that twice, you took in considerably more of it than you thought."
+    },
+    [26] = {
+        "Turning on the Spot",
+        "When you turn on the spot, the place you were facing goes round behind you. The place you are standing "
+        "on stays underneath you. It can be quite difficult to keep an eye on both places at once.\n\n"
+        "We asked a surveyor to stand behind us and keep a record of what happened.\n\n"
+        "There he is now."
+    },
+    [27] = {
+        "Recognising an Unshaken Tree",
+        "Look at the tree. Now recall, as accurately as you can, what the tree looked like a moment ago.\n\n"
+        "For the benefit of those who were looking elsewhere, we have arranged for the tree to continue doing "
+        "what it was doing a moment ago.\n\n"
+        "You may take as long as you need. The tree lives here."
     }
 };
 
 const char *lesson_title(int id) {
-    return id>=1 && id<=16 ? lessons[id].title : "";
+    return id>=1 && id<=LESSON_COUNT ? lessons[id].title : "";
 }
 
 const char *lesson_text(int id) {
-    return id>=1 && id<=16 ? lessons[id].text : "";
+    return id>=1 && id<=LESSON_COUNT ? lessons[id].text : "";
 }

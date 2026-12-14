@@ -37,8 +37,6 @@ void game_start(Game *g) {
     g->wagon=(Vector3){20,0,11};
     apples_init(g,false);
     quest_prompt(g);
-    notify(g,SILENT,"The Demon King wants 2,000 apples. Read the royal decree.");
-    g->notice_time=5;
 }
 
 void game_escape(Game *g) {
@@ -152,6 +150,7 @@ static void move(Game *g, Input input, float dt) {
     if (!g->grounded) turn*=.46f;
     if (g->recovery>0 || g->bend>0) turn*=.25f;
     if (g->reject>0) turn=0;
+    if (turn && !input.forward && g->grounded && g->still>1) lesson_queue(g,26);
     g->heading+=turn;
     g->yaw+=turn;
     g->orbit-=dt;
@@ -217,6 +216,7 @@ static void move(Game *g, Input input, float dt) {
             g->safe=p;
     }
     g->stride=Vector3DotProduct(v,dir);
+    if (g->sprint>.94f && g->stride>6) lesson_queue(g,18);
     if (g->stride<0 && g->grounded) {
         float previous=g->backwards;
         g->backwards-=dt*g->stride;
@@ -270,7 +270,7 @@ void game_update(Game *g, Input input, float dt) {
         g->eye=Vector3Add(g->eye,Vector3Scale(Vector3Normalize(fly),dt*(input.fast ? 24 : 6)));
         return;
     }
-    if (!g->flight && !g->drowning && !g->reject && !g->offer) {
+    if (!g->flight && !g->drowning && !g->reject && !g->offer && !g->pickup) {
         g->jump|=input.jump;
         if (input.tap) g->sprint=fminf(1,g->sprint+.38f);
         quest_input(g,input);
@@ -300,7 +300,7 @@ void game_update(Game *g, Input input, float dt) {
                 lesson_queue(g,9);
             }
         } else if (g->flight) travel(g,tick);
-        else if (!g->offer) move(g,input,tick);
+        else if (!g->offer && !g->pickup) move(g,input,tick);
         if (!g->offer) cart_step(g,tick,input.right);
         apples_step(g,tick);
         if (!g->drowning && !g->reject) quest_step(g,tick);

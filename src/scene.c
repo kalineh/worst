@@ -32,9 +32,17 @@ static void scene_play(const Game *g, Camera3D cam, float time) {
         if (i==g->rejected && g->reject>=.13f) continue;
         Apple a=g->fruit[i];
         if (!near_point(a.pos,cam.position,37)) continue;
+        if (g->pickup>0 && i==g->picked) {
+            float t=Clamp((g->pickup-.24f)/.6f,0,1);
+            Vector3 hand=Vector3Add(g->player,Vector3Scale(facing(g->heading),.52f));
+            hand.y+=.19f+.55f*t;
+            a.pos=Vector3Lerp(a.pos,hand,Clamp(t*2,0,1));
+            if (t>.75f) a.pos=Vector3Lerp(a.pos,Vector3Add(g->player,(Vector3){0,.6f,0}),4*t-3);
+        }
         shadow(a.pos,.18f);
         draw_apple(a.pos,a.roll,false);
     }
+    villager(g,CRIER,landmark(DECREE),PI);
     villager(g,GREG,g->greg,g->greg_yaw);
     villager(g,FARMER,landmark(FARM),2.5f);
     villager(g,KING,landmark(CASTLE),PI);
@@ -71,12 +79,13 @@ static void scene_play(const Game *g, Camera3D cam, float time) {
         DrawSphereEx(p,.2f,8,10,UI_CREAM);
     } else if (g->free_camera || !near_point(cam.position,cam.target,.92f)) {
         float bend=fmaxf(sinf(PI*g->bend/.36f),fminf(1,2*g->recovery));
+        if (g->pickup>0) bend=.8f*sinf(PI*g->pickup);
         Vector3 goal=g->offer ? landmark(ALTAR) : g->subject;
         float target=atan2f(goal.x-hero.x,hero.z-goal.z);
         float turn=atan2f(sinf(target-g->heading),cosf(target-g->heading));
         float heading=g->heading+turn*(g->offer ? fminf(1,g->offer*6) : zoom);
         draw_hero(hero,heading,g->time+g->dialogue_time*zoom,g->stride,g->velocity.y,
-                  g->offer ? 0 : bend,g->pack,g->glove,g->gold,g->pulling && !zoom && !g->offer,g->reject,g->offer);
+                  g->offer ? 0 : bend,g->pack,g->glove,g->gold,g->pulling && !zoom && !g->offer && !g->pickup,g->reject,g->offer);
         if (g->offer>=.45f) {
             Vector3 start=Vector3Add(hero,Vector3Scale(facing(heading),.85f));
             start.y+=g->gold ? 1.93f : 1.25f;

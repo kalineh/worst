@@ -469,6 +469,13 @@ static void villager_face(Actor actor, float time, float talk) {
         band(.154f,.202f,.563f,.582f,sun);
         band(.202f,.415f,.334f,.281f,0xffd063);
         band(.203f,.278f,.344f,.331f,wine);
+    } else if (actor==CRIER) {
+        band(.145f,.198f,.506f,.5f,brass);
+        band(.19f,.42f,.348f,.305f,navy);
+        band(.205f,.279f,.358f,.352f,scarlet);
+        gem(0,.265f,.353f,.095f,sun);
+        pipe3(v(.253f,.29f,.152f),v(.49f,.65f,.034f),.045f,.064f,cream);
+        pipe3(v(.49f,.65f,.034f),v(.7f,.72f,-.05f),.064f,0,cream);
     } else if (actor==TEACHER) {
         oval(0,.148f,-.046f,.389f,.27f,.361f,scarlet);
         band(.094f,.127f,.391f,.389f,white);
@@ -626,6 +633,12 @@ static void costume(Actor actor) {
             pipe3(v(s*.22f,1.02f,.253f),v(0,.805f,.36f),.019f,.019f,ink);
         pipe3(v(0,.826f,.372f),v(0,.754f,.383f),.027f,.045f,silver);
         life_ring(.546f);
+    } else if (actor==CRIER) {
+        band(.29f,.96f,.4f,.306f,wine);
+        band(.29f,.35f,.415f,.409f,sun);
+        band(.4f,.54f,.39f,.378f,navy);
+        oval(0,.95f,0,.42f,.12f,.365f,cream);
+        for (int i=0;i<3;i++) plank(0,.61f+i*.1f,.357f-i*.013f,.344f,.038f,.046f,sun);
     } else if (actor==WARDEN) {
         safety_vest();
     } else {
@@ -647,7 +660,7 @@ static void costume(Actor actor) {
 }
 
 void draw_npc(Actor actor, Vector3 feet, float yaw, float time, bool walking, bool talking) {
-    static const int fabric[] = {0x498b75,scarlet,0x7c36b4,peach,navy};
+    static const int fabric[] = {0x498b75,scarlet,0x7c36b4,peach,navy,wine};
     float step = walking?sinf(time*10):0;
     float talk = talking?.5f+.5f*sinf(time*21):0;
     float idle = sinf(time*2.4f+actor);
@@ -664,6 +677,22 @@ void draw_npc(Actor actor, Vector3 feet, float yaw, float time, bool walking, bo
         Vector3 hand = v(s*.507f,.606f+.054f*idle,.202f-s*step*.211f);
         if (actor==WARDEN) {
             hand = paperwork(s,time,talking);
+        } else if (actor==CRIER) {
+            hand=v(.52f*s,.81f,.42f);
+            if (s<0) {
+                joint(-.35f,hand.y,.5f);
+                rlRotatef(-9,0,0,1);
+                permit();
+            } else {
+                hand.y+=.16f*sinf(time*(talking?8:2));
+                joint(hand.x,hand.y,hand.z);
+                rlRotatef(15*sinf(time*(talking?8:2)),0,0,1);
+                band(-.11f,.15f,.042f,.042f,boot);
+                band(-.325f,-.095f,.18f,.08f,brass);
+                band(-.36f,-.32f,.208f,.19f,sun);
+                oval(0,-.375f,0,.059f,.069f,.059f,ink);
+            }
+            rlPopMatrix();
         } else if (prop && s<0) {
             hand = v(-.483f,.791f,.439f);
             pipe3(v(hand.x,.01f-bob,hand.z),hand,.039f,.044f,leather);

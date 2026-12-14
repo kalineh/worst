@@ -178,10 +178,11 @@ void cart_input(Game *g, Input input) {
     }
     if (input.load && close && !g->gold && fabsf(g->tilt) < 1) {
         if (g->cargo == CART_CAP) notify(g,BUMP,"The cart is full.");
-        else if (!g->bag) notify(g,BUMP,"Pick up an apple first.");
+        else if (!g->bag) notify(g,BUMP,"Bag is empty");
         else {
             g->bag--;
             g->cargo++;
+            lesson_queue(g,24);
             g->bend=.32f;
             notify(g,PICK,"Loaded one apple");
         }

@@ -78,6 +78,7 @@ static const char *capture_view(int index, Game *g, Console *c) {
             c->open = g->profiler = g->debug = false;
             g->player=(Vector3){-12,0,-6};
             game_update(g,(Input){.use=true},1.f/60);
+            for (int i=0;i<8;i++) game_update(g,(Input){0},.1f);
             return "tutorial";
         case 7:
             game_start(g);
@@ -208,9 +209,13 @@ static const char *capture_view(int index, Game *g, Console *c) {
             game_start(g);
             g->player=(Vector3){-1,0,-.4f};
             game_update(g,(Input){.use=true},.05f);
-            for (int i=0;i<14;i++) game_update(g,(Input){.held=true},.1f);
-            return "decree";
+            for (int i=0;i<12;i++) game_update(g,(Input){0},.1f);
+            return "crier";
         case 27:
+            game_update(g,(Input){.use=true},.05f);
+            for (int i=0;i<12;i++) game_update(g,(Input){.held=true},.1f);
+            return "decree";
+        case 28:
             game_start(g);
             g->player=(Vector3){-12,0,-6};
             g->yaw=PI;
@@ -218,18 +223,18 @@ static const char *capture_view(int index, Game *g, Console *c) {
             game_update(g,(Input){.use=true},.06f);
             for (int i=0;i<5;i++) game_update(g,(Input){0},.1f);
             return "full";
-        case 28:
+        case 29:
             game_start(g);
             g->player=(Vector3){-12,0,-29.3f};
             g->notice_time=0;
             game_update(g,(Input){0},.1f);
             game_update(g,(Input){0},.1f);
             return "drown";
-        case 29:
+        case 30:
             game_title(g);
             g->demo=true;
             return "demo";
-        case 30:
+        case 31:
             game_title(g);
             c->open = g->profiler = false;
             SetWindowSize(800, 600);
@@ -279,7 +284,7 @@ int main(int argc, char **argv) {
             if (frame % 2 == 0) view = capture_view(frame/2, &game, &console);
             if (!view) break;
         } else if (replay) {
-            if (frame==720) break;
+            if (frame==810) break;
             Input in = {.forward=frame<240 ? 1 : -1, .right=frame<45 || (frame>135 && frame<185),
                         .tap=frame%12==0, .jump=frame==73 || frame==202};
             if (frame==420) {
@@ -298,6 +303,13 @@ int main(int argc, char **argv) {
                 game_start(&game);
                 game.player=(Vector3){0,0,-4};
                 game.bag=2;
+                in.use=true;
+            }
+            if (frame==720) {
+                game_start(&game);
+                game.player=(Vector3){-12,0,-6};
+                game.yaw=1.1f;
+                game.tutorial=true;
                 in.use=true;
             }
             game_update(&game,in,1.f/60);
