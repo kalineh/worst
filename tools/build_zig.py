@@ -68,8 +68,8 @@ def build(mode):
     if mode == "test":
         tests = compile_group("test", [Path("tests/test.c")], "-Wall", "-Wextra")
         test = OBJ / "test.exe"
-        subprocess.run([zig, "c++", *TARGET, "-static", "-o", test, *tests, OBJ / "game-game.o",
-                        OBJ / "game-console.o", *deps, *LIBS], check=True)
+        logic = [OBJ / f"game-{name}.o" for name in ("game", "console", "kingdom", "apples", "quests", "save")]
+        subprocess.run([zig, "c++", *TARGET, "-static", "-o", test, *tests, *logic, *deps, *LIBS], check=True)
         subprocess.run([*runner, test], check=True)
     if mode == "render":
         subprocess.run([*runner, "build/worst.exe", "--capture"], check=True, timeout=30)
