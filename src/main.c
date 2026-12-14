@@ -212,8 +212,7 @@ static const char *capture_view(int index, Game *g, Console *c) {
             for (int i=0;i<12;i++) game_update(g,(Input){0},.1f);
             return "crier";
         case 27:
-            game_update(g,(Input){.use=true},.05f);
-            for (int i=0;i<12;i++) game_update(g,(Input){.held=true},.1f);
+            for (int i=0;i<17;i++) game_update(g,(Input){.held=true},.1f);
             return "decree";
         case 28:
             game_start(g);
@@ -231,10 +230,23 @@ static const char *capture_view(int index, Game *g, Console *c) {
             game_update(g,(Input){0},.1f);
             return "drown";
         case 30:
+            game_start(g);
+            g->lesson_delay=0;
+            g->still=2;
+            game_update(g,(Input){.right=1},.05f);
+            return "turning";
+        case 31:
+            for (int i=0;i<80;i++) game_update(g,(Input){.held=true},.1f);
+            g->yes_right=false;
+            return "review-yes";
+        case 32:
+            g->yes_right=true;
+            return "review-no";
+        case 33:
             game_title(g);
             g->demo=true;
             return "demo";
-        case 31:
+        case 34:
             game_title(g);
             c->open = g->profiler = false;
             SetWindowSize(800, 600);
@@ -291,7 +303,7 @@ int main(int argc, char **argv) {
                 game_start(&game);
                 game.player=(Vector3){0,0,-25.5f};
             }
-            if (frame>=420) in=(Input){.use=frame==423 || frame==510};
+            if (frame>=420) in=(Input){.use=frame==423,.held=frame>=489 && frame<520};
             if (frame==548) {
                 game_start(&game);
                 game.player=(Vector3){-12,0,-6};

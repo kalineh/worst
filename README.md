@@ -13,7 +13,7 @@ Start **build/worst.exe** and select **Play**. Speak to Oswald, the town crier o
 | Mouse | Orbit the camera |
 | Tap Shift or left click repeatedly | Build sprint speed |
 | Space | Jump. Get a running start for the southern ruins. |
-| E | Interact, collect one apple, offer one apple, advance dialogue |
+| E | Interact, collect one apple, offer one apple, hold to advance dialogue |
 | F | Eat an apple |
 | J, left / right | Open the journal and turn pages |
 | R | Take the handles, let go, or right a tipped cart |
@@ -21,7 +21,7 @@ Start **build/worst.exe** and select **Play**. Speak to Oswald, the town crier o
 | T | After inspecting the well, travel between it and the centre of the ordinary orchard |
 | Esc | Close an overlay, pause or resume |
 
-Hold E for two seconds to dismiss the decree or one of Greg's longer stories. The first offering earns an eight-second tutorial. The others require a random one to eight seconds. At the review question, use the arrow keys to choose and press E to confirm. Menus support mouse, arrows and Enter. The map has west at the top.
+Hold E for half a second to continue, or two seconds for the decree and Greg's longer stories. The first offering earns an eight-second tutorial. The others require a random one to eight seconds. Yes and No can swap sides each time the review question opens. Choose with the arrow keys and press E to confirm. Menus support mouse, arrows and Enter. The map has west at the top.
 
 Greg waits in the grove northeast of the altar. Walk him home to get his cart. Stay near him when he takes a break. You can complete the entire tribute on foot. Park the cart near the altar and offer the apples one at a time. Spilled apples stay in the kingdom. Drowning returns you to safe ground with your inventory intact.
 

@@ -54,7 +54,8 @@ Vector3 destination(const Game *g) { return current(g).point; }
 
 static void panel(Game *g, Modal modal, const char *speaker, const char *title, const char *message) {
     g->modal=modal;
-    g->hold=g->required_hold=g->dialogue_time=0;
+    g->hold=g->dialogue_time=0;
+    g->required_hold=(modal==TALK || modal==REWARD || modal==ENDING) ? .5f : 0;
     g->speaker=speaker;
     g->heading_text=title;
     g->message=message;
@@ -109,6 +110,15 @@ static void journal(Game *g) {
 
 void modal_input(Game *g, Input input, float dt) {
     if (g->modal==REWARD) g->ceremony+=dt;
+    if (g->modal==TALK) {
+        g->dialogue_time+=dt;
+        if (g->dialogue_time<(g->focus ? .96f : .24f)) return;
+    }
+    if (g->required_hold>0) {
+        g->hold=input.held ? g->hold+dt : 0;
+        if (g->hold+.0001f<g->required_hold) return;
+        g->hold=g->required_hold=0;
+    }
     if (g->modal==BOOK) {
         if (input.journal || input.use) { g->modal=NONE; lesson_queue(g,10); }
         else if (input.choice) {
@@ -116,19 +126,16 @@ void modal_input(Game *g, Input input, float dt) {
             journal(g);
         }
     } else if (g->modal==TUTORIAL) {
-        g->hold=input.held ? g->hold+dt : 0;
-        if (g->hold+.0001f>=g->required_hold) {
-            g->repeat=true;
-            panel(g,REVIEW,"Department of Education","Are you quite sure?","Would you like to review this information again?");
-        }
+        g->yes_right=GetRandomValue(0,1);
+        g->review_right=false;
+        panel(g,REVIEW,"Department of Education","Are you quite sure?","Would you like to review this information again?");
     } else if (g->modal==REVIEW) {
-        if (input.choice) g->repeat=!g->repeat;
+        if (input.choice) g->review_right=input.choice>0;
         if (input.use) {
-            if (g->repeat) {
+            if (g->review_right==g->yes_right) {
                 if (g->lesson_id!=25) lesson_queue(g,25);
                 lesson(g,g->lesson_id);
-            }
-            else {
+            } else {
                 if (g->lesson_id==1) g->tutorial=true;
                 g->lesson_mask|=1u<<g->lesson_id;
                 g->modal=NONE;
@@ -138,12 +145,6 @@ void modal_input(Game *g, Input input, float dt) {
             }
         }
     } else if (g->modal==TALK) {
-        g->dialogue_time+=dt;
-        if (g->dialogue_time<(g->focus ? .96f : .24f)) return;
-        if (g->required_hold>0) {
-            g->hold=input.held ? g->hold+dt : 0;
-            if (g->hold+.0001f<g->required_hold) return;
-        } else if (!input.use) return;
         if (g->announcing) {
             g->announcing=false;
             panel(g,TALK,"Royal decree","The end is nigh",
@@ -160,13 +161,12 @@ void modal_input(Game *g, Input input, float dt) {
         g->modal=NONE;
         if (g->focus) g->return_time=.42f;
         g->focus=false;
-        g->required_hold=g->hold=0;
         if (g->grant) {
             g->grant=false;
             if (g->prize==SWIM_PRIZE) reward(g,SWIM_PRIZE,"Swimming lesson complete","Master of the Deep","You can now survive in water for three seconds.");
             else reward(g,PERMIT_PRIZE,"By royal assent","Orchard permit","The eastern garden gate is open.");
         }
-    } else if (input.use) {
+    } else if (g->modal==REWARD || g->modal==ENDING) {
         g->modal=NONE;
         g->cue=PAGE;
     }

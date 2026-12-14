@@ -43,7 +43,7 @@ typedef struct {
     const char *speaker, *heading_text, *message;
     char prompt[128], notice[160], copy[512];
     float hold, notice_time, demon_time;
-    bool repeat;
+    bool yes_right, review_right;
     int shaking_tree;
     float shake;
     int flight;

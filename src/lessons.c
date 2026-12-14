@@ -17,29 +17,30 @@ static const struct {
     },
     [2] = {
         "Walking Backwards",
-        "In the course of a journey you may wish to leave a place while continuing to look at it. "
-        "This is particularly useful if you have just said goodbye to the King and he appears to be "
-        "drawing breath to say something else.\n\n"
-        "Take a step backwards. Observe that the King is now slightly smaller. Further steps will "
-        "produce further reductions in the apparent size of the King.\n\n"
-        "For the avoidance of doubt, His Majesty remains six feet tall."
+        "In the course of a journey you may wish to leave a place while continuing to look at it. To do this, "
+        "face the place you wish to leave and take a step backwards.\n\n"
+        "After one step you will be a step further away. Provided you have kept facing the place, you should be "
+        "able to see the piece of ground on which you were standing before you took the step.\n\n"
+        "With each subsequent step, a further step's worth of ground will become visible between you and the "
+        "first piece of ground."
     },
     [3] = {
         "Being on the Ground Again",
         "A jump begins when your feet leave the ground. It ends when the ground comes back into "
         "contact with your feet. The part in between is generally regarded as the jump.\n\n"
-        "You may land on a different piece of ground from the one you used to take off. This is "
-        "perfectly acceptable. Both pieces belong to the Crown.\n\n"
-        "If you land on the very same spot, please be assured that you did go somewhere. You went up."
+        "On landing, check whether your feet are still in contact with the ground. It is quite usual for this "
+        "contact to continue for some time after the jump has ended.\n\n"
+        "Only the initial contact forms part of the landing. The remainder of the time spent on the ground is "
+        "time spent on the ground following the landing."
     },
     [4] = {
         "Locating an Apple After Lunch",
         "You have eaten an apple. Please take a moment to look in your bag for the apple you have eaten. "
         "You will find that it has gone.\n\n"
-        "If you do find an apple, it is essential that you understand that this is a different apple. "
-        "You can establish this beyond reasonable doubt by eating it.\n\n"
-        "We have been asked to point out that the second part of this exercise is optional. "
-        "The village school got through most of September's harvest."
+        "If you do find an apple, it is important to establish how many apples were in the bag immediately before "
+        "you ate the apple. For example, if there were two, the presence of one apple is entirely consistent with "
+        "the absence of the other.\n\n"
+        "In this example the apple you can see is the one you have yet to eat."
     },
     [5] = {
         "An Offering of One Apple",
@@ -47,7 +48,8 @@ static const struct {
         "you will be credited with one (1) apple towards the salvation of the kingdom.\n\n"
         "The distance you carried the apple has no bearing on this figure. Neither does the steepness "
         "of the hill, the state of the road or the number of times you had to stop and pick it up again.\n\n"
-        "We did read your letter. It sounds like a very big hill."
+        "In the event that you picked up the same apple on three separate occasions, enter one (1) apple in your "
+        "calculation. The figure three (3) refers to the number of occasions."
     },
     [6] = {
         "How to Tell When a Bag Is Full",
@@ -55,24 +57,25 @@ static const struct {
         "These two numbers are displayed side by side for your convenience.\n\n"
         "An alternative test is to try to put another apple in. If you find yourself holding the apple, "
         "shaking your head and returning it to a slightly more distant part of the ground, the bag is full.\n\n"
-        "We tried putting a little bell in there. It took up the space of one apple."
+        "The apple used to carry out this test should be excluded from the number of apples in the bag, including "
+        "for the brief period during which you were holding it."
     },
     [7] = {
         "Identifying the Cart Handles",
         "At one end of your cart you will find two lengths of wood sticking out. These are the handles. "
         "There is one for each hand, arranged in the same order as your hands.\n\n"
-        "Greg recommends taking a handle in each hand and walking away from the cart. If you have "
-        "performed this operation correctly, you will find it surprisingly difficult to get any further away from it.\n\n"
-        "To leave the cart behind, let go of it."
+        "Take a handle in each hand and begin walking away from the cart. As the handles are attached to the "
+        "cart, moving the handles a short distance will move the cart a corresponding distance.\n\n"
+        "To determine how far you have pulled the cart, measure from the place where the cart was to the place "
+        "where the cart is. The distance from yourself to the cart should have changed very little."
     },
     [8] = {
         "What a Closed Bridge Means",
-        "The word CLOSED on a bridge indicates that persons wishing to cross the river by means of "
-        "that bridge will have to wait until it opens. You may still look across the river free of charge. "
-        "Waving is permitted in both directions.\n\n"
-        "For the benefit of travellers approaching from the other direction, a second CLOSED sign has "
-        "been erected at the far end.\n\n"
-        "The man who put it there is staying with his sister until we can get him back."
+        "The word CLOSED on a bridge indicates that persons wishing to cross the river by means of that bridge "
+        "will have to wait until it opens.\n\n"
+        "A second CLOSED sign has been provided at the other end for the benefit of persons wishing to cross in "
+        "the opposite direction. Both signs refer to the entire length of the bridge.\n\n"
+        "It is sufficient to read the sign at your end. The information on the other sign applies equally to you."
     },
     [9] = {
         "The Wet Part of Water",
@@ -80,145 +83,169 @@ static const struct {
         "the edge on the other side. It also goes down quite a long way.\n\n"
         "You have been returned to a piece of dry land with which you are already familiar. "
         "Please take this opportunity to compare the two surfaces.\n\n"
-        "Ideally we would have given you this information a little earlier. It is very difficult "
-        "to tell who is just going over for a look."
+        "Pay particular attention to the extent to which each surface supports your weight. On dry land the soles "
+        "of your feet will ordinarily be level with the surface. In the case of water it is quite common for the "
+        "surface to be some distance above your feet."
     },
     [10] = {
         "How to Turn a Page",
-        "You have closed your journal. While the contents are still fresh in your mind, let us "
-        "consider how you might have read some of the other pages.\n\n"
-        "Turn the first page over. You will find the second page on the back. For this reason it is important "
-        "to keep hold of the first page, however little you enjoyed it.\n\n"
-        "This lesson was originally printed on the second page. Nobody seemed to be getting to it."
+        "Locate the page you are currently reading. If the page you wish to read is the following page, it will "
+        "be necessary to turn the page you are currently reading.\n\n"
+        "Turn one page. The page previously referred to as the following page is now the page you are currently "
+        "reading.\n\n"
+        "Before turning the page you are currently reading, establish whether it is the page you wished to read "
+        "when you turned the previous page."
     },
     [11] = {
         "Recognising a Recently Shaken Tree",
-        "During a successful shaking, the tree will move a short distance to one side, reconsider, "
-        "and move a short distance to the other side. This may happen several times.\n\n"
-        "Once the tree has come to rest it will look almost exactly as it did before you shook it. "
-        "In many cases even the number of apples on the tree will be the same.\n\n"
-        "Should you require independent confirmation that the tree moved, please arrange for a friend "
-        "to be present beforehand."
+        "During a successful shaking, the tree will move a short distance to one side and then a short distance "
+        "to the other side. This may happen several times.\n\n"
+        "Once the tree has come to rest it will look almost exactly as it did before you shook it. In many cases "
+        "even the number of apples on the tree will be the same.\n\n"
+        "For this reason, the most suitable time to observe the movement of the tree is during the shaking "
+        "itself."
     },
     [12] = {
         "Waiting for Greg",
         "When accompanying Greg, you may occasionally arrive at the next part of the road some time "
         "before Greg does. The interval between these two arrivals is known locally as waiting for Greg.\n\n"
-        "You can pass the time by asking Greg what time it is. We tried this on Tuesday at a quarter past ten. "
-        "It is now Friday.\n\n"
-        "He has just got to the bit where his father took him into town to see a clock for the first time."
+        "For example, suppose you have reached a particular point on the road and Greg is still approaching that "
+        "point. You have been waiting for Greg since you reached the point, including any time you spent looking "
+        "back to see whether you would have to wait for Greg.\n\n"
+        "Once Greg reaches you, any further time you spend there will also be time spent by Greg."
     },
     [13] = {
         "The Far Side of the River",
-        "You have reached the far side of the river. You may be surprised to learn that the far side "
-        "of the river is now the side you have just come from. Please resist the natural urge to go back.\n\n"
-        "If you are meeting somebody who has agreed to wait for you on the far side, it is important "
-        "to establish where they were standing when they said this.\n\n"
-        "The Department of Crossings wishes to apologise to both wedding parties."
+        "You have reached the far side of the river. The far side of the river is now the side you have just come "
+        "from.\n\n"
+        "To establish which side is the far side at any given time, first establish which side you are on. The "
+        "bank immediately beneath your feet is the near bank. The other bank is the far bank.\n\n"
+        "Should you wish to indicate the far bank to a person standing on it, point to the ground at that "
+        "person's feet. From their position this will be the near bank."
     },
     [14] = {
         "Standing Still",
-        "To stand still, bring yourself to a halt and continue to be in the place where you stopped. "
-        "It is quite safe to look around. Your head is allowed to go round a bit. You may also blink.\n\n"
-        "For practice, select a spot on the ground and remain there for the time it takes to read "
-        "this paragraph. You should finish the exercise on or very near the spot you selected.\n\n"
-        "We have paused the game to give you a sporting chance."
+        "To stand still, bring yourself to a halt and continue to be in the place where you stopped. Take note of "
+        "the position of your feet relative to a nearby feature of the ground.\n\n"
+        "For practice, remain there for the time it takes to read this paragraph. On completing the paragraph, "
+        "compare the present position of your feet with the position you took note of earlier.\n\n"
+        "If the positions are identical, it remains to establish whether you went anywhere in the meantime."
     },
     [15] = {
         "Being Read To",
         "While the town crier was reading, you may have noticed him glancing down at a sheet of paper. "
         "The words he was saying were on there. In fact, they were on there before he said them.\n\n"
-        "The crier has been asked to read them in the order in which they appear on the sheet. "
-        "Last year he tried doing all the short ones first so the children could go home early.\n\n"
-        "It took us until November to establish which of the two dukes had died."
+        "As each word is read aloud, it remains on the sheet. A word near the beginning of a sentence may "
+        "therefore still be visible even after the crier has reached the end of that sentence.\n\n"
+        "To follow the reading on the sheet, move your attention from the word the crier has just finished saying "
+        "to the word immediately following it."
     },
     [16] = {
         "Dismissing a Tutorial",
         "At the foot of this tutorial you will find a small bar. Part of the bar represents the time "
         "you have already spent holding down a button. The rest represents time you are going to spend "
         "holding down the same button.\n\n"
-        "At the precise instant the two ends of the bar are joined, the bar will disappear. We appreciate "
-        "that this leaves you very little time to admire the completed bar.\n\n"
-        "An oil painting of a full one hangs in the entrance hall of the Department of Education."
+        "If you release the button before the bar is full, the time you have already spent holding the button "
+        "will cease to count towards the time for which the button must be held.\n\n"
+        "For example, two consecutive holds of four seconds each will occupy eight seconds of your time. The "
+        "longest period for which you held the button on either occasion was four seconds."
     },
     [17] = {
         "Which Apple Is Which",
-        "Consider the first two apples you picked up. One of them went in first. For the purposes of this explanation "
-        "we shall refer to that apple as the first apple. The other apple will be called Martin.\n\n"
-        "Imagine giving the bag a good shake. Which apple went in first?\n\n"
-        "The first apple. We did say. The fact that Martin happens to be on the bottom now is entirely his own affair."
+        "Consider the first two apples you picked up. For the purposes of this explanation, the apple you picked "
+        "up first will be referred to as the first apple. The other apple is the second apple.\n\n"
+        "Suppose you now remove the second apple from the bag, followed by the first apple. The first apple to "
+        "come out of the bag will be the second apple.\n\n"
+        "It is therefore necessary, when referring to the first apple, to specify whether you are putting the "
+        "apples in or taking them out."
     },
     [18] = {
         "Arriving Sooner",
         "The principal advantage of running to a place is that you will get there earlier than you would have done "
         "had you walked to the same place, leaving at the same time, in the same shoes.\n\n"
-        "We arranged for two boys to demonstrate this on the road to the mill. The first boy ran. The second boy walked.\n\n"
-        "Unfortunately the first boy waited for the second boy outside, so as far as the miller is concerned they arrived together."
+        "Suppose the walk takes ten minutes and the run takes six. On arriving after six minutes, you will have "
+        "four minutes left of the time it would have taken you to walk.\n\n"
+        "These four minutes begin when you arrive. They do not begin when you set off, as you will still be on "
+        "your way for the first six minutes."
     },
     [19] = {
         "The Thirteenth Space",
         "Your new bag contains a space for a thirteenth apple. You may be tempted to peer inside the bag in order to "
         "locate this space. It is quite difficult to see at present, owing to all the other space.\n\n"
-        "We were able to isolate it at the factory by putting twelve apples in.\n\n"
-        "We then removed the twelve apples. Our foreman kept his finger in the space until the last possible moment."
+        "To locate the additional space, place twelve apples in the bag. The space now available for an apple is "
+        "the additional space.\n\n"
+        "If you have already put a thirteenth apple in the bag, the space in question is the space currently "
+        "occupied by that apple. Remove one apple in order to examine the space."
     },
     [20] = {
         "The Outside of an Envelope",
-        "A letter has two readers. The first reader is the postman. The second reader is the person to whom the letter "
-        "is addressed. To avoid any unpleasantness, the words intended for the postman are printed on the outside.\n\n"
-        "Occasionally the postman himself will receive a letter.\n\n"
-        "He is allowed to take his hat off between the two readings."
+        "The name on the outside of an envelope indicates the person to whom the letter inside the envelope is "
+        "addressed. This allows the person delivering the letter to determine who is to receive it while the "
+        "envelope is still closed.\n\n"
+        "Where a letter is addressed to the person who wrote it, the same name may appear twice on the outside of "
+        "the envelope.\n\n"
+        "Only one delivery is required. The two names relate to the same letter."
     },
     [21] = {
         "Facing West",
         "The top of your map is west. If you turn around, the top of your map will still be west. "
         "You may verify this as often as you like.\n\n"
-        "The original map had north at the top. The fellow who drew it was sitting on the other side of the table "
-        "when the King asked him to put the sea on the left.\n\n"
-        "The King has since changed seats. The sea has been asked to remain where it is."
+        "To face in the direction indicated by the top of your map, turn until you are facing west. If you are "
+        "facing east, the direction indicated by the top of the map is directly behind you.\n\n"
+        "During the turn you may find it helpful to keep track of which edge of the map is the top edge. This is "
+        "the edge which was at the top when you began to turn."
     },
     [22] = {
         "The Upper Surface of One's Head",
         "An object held above your head is higher up than you are. This is true even if the object is very small "
         "and you are exceptionally tall.\n\n"
-        "For many years the official height of the tallest man in the kingdom included a basket he was carrying "
-        "at the time of the measurement.\n\n"
-        "We have now traced the basket. It is in considerably better health than the man."
+        "To determine the distance between the apple and the top of your head, measure from the ground to the "
+        "underside of the apple. From this measurement deduct the distance from the ground to the top of your "
+        "head.\n\n"
+        "Both measurements should be taken while you are standing on the same piece of ground. Leave the apple "
+        "where it is for the duration of the second measurement."
     },
     [23] = {
         "The Bit In Between",
         "Between the place from which you departed and the place at which you have arrived there is a stretch of road. "
         "For a considerable portion of your journey you were on it.\n\n"
-        "You may remember passing a particular fence. If so, you were approximately halfway there when you passed it.\n\n"
-        "If you do not remember passing a fence, you were approximately halfway there at much the same time."
+        "At the halfway point you had travelled half the distance you have now travelled. At the time, the "
+        "remaining half of the journey was still ahead of you.\n\n"
+        "That half of the journey is now behind you. It is the more recent of the two halves and the one you "
+        "would travel along first if you were to return by the same route."
     },
     [24] = {
         "Transferring an Apple",
         "An apple has left your bag and entered the cart. You may have noticed that the number of apples in the bag "
         "has fallen by one, whereas the number in the cart has risen by one.\n\n"
-        "These two events are connected.\n\n"
-        "At the last agricultural show we demonstrated this with a single apple marked in chalk. A lady in the front "
-        "row asked to see it again. We had to put it back in the bag first."
+        "To determine the number of apples transferred, you may count either the apples that left the bag or the "
+        "apples that entered the cart.\n\n"
+        "Counting both will give a total of two (2). In this instance you will have counted the apple once on the "
+        "way out of the bag and again on the way into the cart."
     },
     [25] = {
         "Reading Something Twice",
         "Sometimes, on reaching the end of a passage, you may find that you have taken very little of it in.\n\n"
         "Sometimes, on reaching the end of a passage, you may find that you have taken very little of it in.\n\n"
-        "If you noticed that we said that twice, you took in considerably more of it than you thought."
+        "The second occurrence of the preceding sentence has been provided to allow you to read the sentence a "
+        "second time without having to return to the beginning of the first occurrence."
     },
     [26] = {
         "Turning on the Spot",
         "When you turn on the spot, the place you were facing goes round behind you. The place you are standing "
         "on stays underneath you. It can be quite difficult to keep an eye on both places at once.\n\n"
-        "We asked a surveyor to stand behind us and keep a record of what happened.\n\n"
-        "There he is now."
+        "To turn all the way round, continue turning until you are facing the way you were facing before you "
+        "began to turn. At this point you may stop turning.\n\n"
+        "If you were already facing this way when you began, you will still need to turn all the way round in "
+        "order to have turned all the way round."
     },
     [27] = {
         "Recognising an Unshaken Tree",
         "Look at the tree. Now recall, as accurately as you can, what the tree looked like a moment ago.\n\n"
-        "For the benefit of those who were looking elsewhere, we have arranged for the tree to continue doing "
-        "what it was doing a moment ago.\n\n"
-        "You may take as long as you need. The tree lives here."
+        "If you were looking elsewhere at the time, continue looking at the tree for a moment. You may now use "
+        "the beginning of this moment as the earlier point in time for the purposes of the comparison.\n\n"
+        "Pay particular attention to the position of the trunk. In the absence of shaking, the trunk will have "
+        "occupied its present position throughout the period of observation."
     }
 };
 

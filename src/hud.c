@@ -192,10 +192,10 @@ static void keycap(const char *key, float x, float y, float w) {
 // Each entry is a key followed by an action, e.g. "E Pick|Q Load|R Pull".
 static void action_bar(const Game *g, float y) {
     const char *prompt = g->prompt;
-    bool hold = g->modal!=NONE && g->modal!=BOOK && g->modal!=REVIEW && g->required_hold>0;
+    bool hold = g->required_hold>0;
     if (g->modal==BOOK) prompt = "<> Browse|J Close";
     else if (g->modal==REVIEW) prompt = "<> Choose|E Confirm";
-    else if (g->modal!=NONE) prompt = hold ? "E Hold to continue" : "E Continue";
+    else if (hold) prompt = "E Hold to continue";
     if (!*prompt) return;
 
     char copy[sizeof g->prompt];
@@ -232,7 +232,9 @@ static void action_bar(const Game *g, float y) {
         x += widths[i];
     }
     if (hold) {
-        float pct = Clamp(g->hold/g->required_hold,0,1);
+        float elapsed = Clamp(g->hold/g->required_hold,0,1);
+        // Only the fill slows down. The timer still counts real seconds.
+        float pct = elapsed + .7f*elapsed*(1-elapsed);
         DrawRectangleRounded((Rectangle){x+18,y-6,85,12},1,8,(Color){112,79,109,255});
         if (pct>0) DrawRectangleRounded((Rectangle){x+18,y-6,85*pct,12},1,8,UI_GOLD);
         float remaining = ceilf((g->required_hold-g->hold)*10-.001f)/10;
@@ -345,8 +347,12 @@ static void review(const Game *g) {
     sign(g->speaker,640,191);
     ui_label(ui_display,g->heading_text,640,259,38,UI_WINE);
     ui_label(ui_body,g->message,640,311,32,UI_INK);
-    ui_label(ui_display,g->repeat ? "NO" : "YES",g->repeat ? 756 : 524,390,27,UI_INK);
-    sign(g->repeat ? "YES" : "NO",g->repeat ? 524 : 756,390);
+    for (int side=0;side<2;side++) {
+        const char *answer=side==g->yes_right ? "YES" : "NO";
+        int x=side ? 756 : 524;
+        if (side==g->review_right) sign(answer,x,390);
+        else ui_label(ui_display,answer,x,390,27,UI_INK);
+    }
 }
 
 void hud_draw(const Game *g, float left, float top) {
