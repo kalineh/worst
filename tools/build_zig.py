@@ -15,7 +15,7 @@ RAY = Path("third_party/raylib/src")
 BOX = Path("third_party/box3d")
 IMGUI = Path("third_party/imgui/1.92.7")
 BRIDGE = Path("third_party/rlimgui/raylib-5.5")
-INCLUDES = [f"-I{p}" for p in ("src", RAY, RAY / "external/glfw/include", BOX / "include", IMGUI, BRIDGE)]
+INCLUDES = ["-DBOX3D_DISABLE_SIMD"] + [f"-I{p}" for p in ("src", RAY, RAY / "external/glfw/include", BOX / "include", IMGUI, BRIDGE)]
 LIBS = "-lopengl32 -lgdi32 -lwinmm -lshell32 -luser32 -limm32 -ldwmapi".split()
 
 
@@ -35,8 +35,9 @@ def compile_group(name, sources, *flags):
 def dependencies():
     ray = compile_group("ray", [RAY / f"{name}.c" for name in
                         "rcore rshapes rtextures rtext rmodels raudio rglfw".split()],
-                        "-w", "-DPLATFORM_DESKTOP_GLFW", "-DGRAPHICS_API_OPENGL_33", "-DSUPPORT_GPU_SKINNING=1")
-    box = compile_group("box", sorted((BOX / "src").glob("*.c")), "-w", "-DBOX3D_DISABLE_SIMD", "-DNDEBUG")
+                        "-w", "-DPLATFORM_DESKTOP_GLFW", "-DGRAPHICS_API_OPENGL_33",
+                        "-DSUPPORT_GPU_SKINNING=1", "-DSUPPORT_SCREEN_CAPTURE=0")
+    box = compile_group("box", sorted((BOX / "src").glob("*.c")), "-w", "-DNDEBUG")
     imgui = compile_group("imgui", sorted(IMGUI.glob("*.cpp")), "-w")
     bridge = compile_group("bridge", [BRIDGE / "rlImGui.cpp"], "-DNO_FONT_AWESOME")
     return ray + box + imgui + bridge

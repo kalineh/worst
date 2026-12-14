@@ -27,9 +27,8 @@ Copied from Solcraft's vendored integration, retaining its buffered-renderer fix
   per-triangle rlVertex2f expansion, plus optional gamepad-feed control.
   Despite the pinned directory name, this project builds it against vendored raylib 6.0.
 
-Only core ImGui sources are included. `NO_FONT_AWESOME` omits optional icons;
-`IMGUI_DISABLE_SSE` avoids the SSE4.2 hash path. GUI code is C++ behind a small C
-interface.
+Only core ImGui sources are included. `NO_FONT_AWESOME` omits optional icons.
+GUI code is C++ behind a small C interface.
 
 
 ## Box3D
