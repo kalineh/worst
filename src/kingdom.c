@@ -20,7 +20,7 @@ static const Vector2 places[LANDMARK_COUNT] = {
     [ALTAR] = {0,-6}, [WELL] = {-6,-6}, [FARM] = {-20,-10}, [COTTAGE] = {24,10},
     [ORCHARD] = {-29,-2}, [SWIM] = {40,-37.5f}, [SUMMIT] = {36,-10}, [RUINS] = {17,26},
     [CASTLE] = {2,-53}, [ROYAL] = {24,-44}, [KEEPER] = {1.5f,-26.5f}, [MILL] = {-38,18.5f},
-    [DECREE] = {-2.5f,-1.66f}
+    [DECREE] = {-2.5f,-1.66f}, [STALL] = {5.65f,-5.4f}
 };
 static const Vector2 escort[] = {{17,-16},{16,-12},{15,-8},{15,-2},{19,0},{19,7.5f},{22,10},{24,10}};
 static const Vector2 trees[] = {
@@ -126,6 +126,7 @@ static bool obstacle(float x, float z, float y, float r, unsigned access, bool c
     if ((!(access & OPEN_ORCHARD) || (camera && y>2.9f)) && fabsf(x-24) < 2+r && fabsf(z+44) < .21f+r) return true;
     if (x > -7-r && x < 11+r && z < -55+r) return true;
     if (sq(x+38)+sq(z-15) < sq(2.55f+r)) return true;
+    if ((!camera || y<3.1f) && fabsf(x-places[STALL].x)<1.65f+r && fabsf(z-places[STALL].y)<1+r) return true;
     // Low props stop the player and cart without pushing the camera in.
     if (!camera) {
         if (dist2(x,z,places[ALTAR]) < sq(1.05f+r)) return true;
@@ -759,6 +760,51 @@ static void palace(void) {
     }
 }
 
+static void shop_stall(void) {
+    Vector2 p=places[STALL];
+    local(p.x,0,p.y,1);
+    // Raised wooden counter with a green cloth runner.
+    box(0,.07f,0,3.34f,.14f,2.07f,BARK);
+    for (int i=-5;i<=5;i++) box(.282f*i,.49f,.75f,.274f,.82f,.45f,WOOD);
+    box(0,.27f,.99f,3.2f,.1f,.09f,BARK);
+    box(0,.9f,.74f,3.48f,.15f,.72f,BARK);
+    box(0,.986f,.74f,3.42f,.045f,.71f,OAK);
+    box(0,1.02f,.76f,.94f,.033f,.77f,TEAL);
+    box(0,.72f,1.13f,.94f,.62f,.04f,TEAL);
+    box(0,.43f,1.16f,.94f,.07f,.035f,BRASS);
+    orb(0,.75f,1.16f,.203f,.203f,.052f,BRASS);
+    orb(0,.75f,1.21f,.14f,.14f,.022f,RGB(0xffe278));
+    for (int s=-1;s<=1;s+=2) {
+        for (int j=-1;j<=1;j+=2) {
+            box(s*1.53f,1.28f,j*.84f,.144f,2.56f,.144f,BARK);
+            box(s*1.53f,1.21f,j*.84f,.19f,.13f,.19f,BRASS);
+        }
+        box(s*1.53f,2.45f,0,.16f,.17f,2.44f,WOOD);
+        beam(v(s*1.53f,1.94f,.84f),v(s*1.04f,2.43f,.84f),.117f,.12f,WOOD);
+        orb(s*1.53f,2.65f,0,.14f,.22f,.14f,BRASS);
+    }
+    // Striped canvas, scalloped edge and brass-framed hanging sign.
+    for (int i=-4;i<=4;i++) {
+        Color c=i%2 ? CREAM : TEAL;
+        float x=i*.406f;
+        for (int s=-1;s<=1;s+=2)
+            beam(v(x,2.99f,0),v(x,2.48f,1.27f*s),.409f,.099f,c);
+        box(x,2.39f,1.26f,.407f,.22f,.09f,c);
+        orb(x,2.29f,1.26f,.206f,.133f,.055f,c);
+    }
+    box(0,2.72f,1.29f,1.99f,.64f,.14f,BARK);
+    box(0,2.72f,1.369f,1.91f,.56f,.04f,BRASS);
+    box(0,2.72f,1.4f,1.82f,.48f,.04f,BERRY);
+    for (int s=-1;s<=1;s+=2) orb(s*.79f,2.72f,1.436f,.055f,.055f,.027f,CREAM);
+    for (int i=0;i<3;i++) for (int j=0;j<3+i*2;j++)
+        taper(.84f+.176f*i,1.01f+j*.05f,.69f+.13f*(i%2),.107f,.107f,.047f,10,j%2?BRASS:RGB(0xffda56));
+    box(-.95f,1.135f,.73f,.57f,.26f,.41f,BARK);
+    box(-.95f,1.32f,.73f,.58f,.13f,.43f,WOOD);
+    for (int s=-1;s<=1;s+=2) box(-.95f+s*.18f,1.2f,.73f,.066f,.397f,.45f,BRASS);
+    box(-.95f,1.24f,.962f,.103f,.143f,.05f,BRASS);
+    local(0,0,0,1);
+}
+
 static void altar(void) {
     local(0,0,-6,1);
     taper(0,.006f,0,1.43f,1.24f,.12f,12,SLATE);
@@ -867,6 +913,9 @@ static void label(const char *text, float x, float y, float z, float width, int 
 }
 
 static void labels(Vector3 eye, unsigned access) {
+    Vector2 shop=places[STALL];
+    if (eye.z>shop.y+1.43f && dist2(eye.x,eye.z,shop)<sq(36))
+        label("SHOP",shop.x,2.72f,shop.y+1.43f,1.32f,1);
     for (int i=0;i<COUNT(signs);i++) {
         Sign sign=signs[i];
         if (sq(sign.x-eye.x)+sq(sign.z-eye.z)>sq(36)) continue;
@@ -1010,6 +1059,7 @@ void kingdom_init(void) {
     river();
     palace();
     altar();
+    shop_stall();
     for (int i=0;i<COUNT(houses);i++) house(houses[i]);
     for (int i=0;i<COUNT(fences);i++) rail(fences[i],false);
     forest();

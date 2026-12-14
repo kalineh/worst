@@ -2,7 +2,7 @@
 
 The Demon King wants 2,000 apples. The kingdom has put you in charge.
 
-Start **build/worst.exe** and select **Play**. Speak to Oswald, the town crier on your left, to hear the decree. Head west to find fallen apples. Bring them to the horned altar in the village square. Press **E** once per apple and watch it land. If it misses, walk up to the apple and press **E** to recover it. The first dozen earn the Advanced Backpack. Follow the gold diamond for an errand or keep harvesting on your own. Open **J** for directions. The western orchard grows more fruit every 24 seconds.
+Start **build/worst.exe** and select **Play**. Speak to Oswald, the town crier on your left, to hear the decree. Head west to find fallen apples. Bring them to the horned altar in the village square. Press **E** once per apple and watch it land. If it misses, walk up to the apple and press **E** to recover it. Each successful offering pays one coin. Walk over the coins to collect them. Morris sells the Advanced Backpack for 12 coins at the striped stall to the right of the altar. Follow the gold diamond for an errand or keep harvesting on your own. Open **J** for directions. The western orchard grows more fruit every 24 seconds.
 
 ## Controls
 
@@ -14,6 +14,7 @@ Start **build/worst.exe** and select **Play**. Speak to Oswald, the town crier o
 | Tap Shift or left click repeatedly | Build sprint speed. Empty the bar and he stops to catch his breath. |
 | Space | Jump. Get a running start for the southern ruins. |
 | E | Interact, collect one apple, offer one apple, hold to advance dialogue |
+| Up / Down, E, Esc | Browse, buy and leave the shop |
 | F | Eat an apple |
 | J, left / right | Open the journal and turn pages |
 | R | Take the handles, let go, or right a tipped cart |
@@ -61,7 +62,7 @@ F3 toggles frame timings. F4 switches to a free camera with WASD, mouse, Q/E and
 
 - `src/main.c` runs the game, input and captures. `src/game.c` handles the fixed step, controller, travel and cameras.
 - `src/kingdom.c` builds the landscape and its collision queries. `src/cast.c` animates characters and props. `src/scene.c` stages them.
-- `src/apples.c` handles Box3D fruit, harvests and the cart. `src/quests.c` handles progression, dialogue and the journal. `src/lessons.c` holds the tutorial essays.
+- `src/apples.c` handles Box3D fruit, harvests and the cart. `src/shop.c` handles the coin payouts, wallet and purchases. `src/quests.c` handles progression, dialogue and the journal. `src/lessons.c` holds the tutorial essays.
 - `src/menu.c`, `src/hud.c`, `src/save.c` and `src/sound.c` handle presentation and persistence.
 - `src/console.c` and `src/gui.cpp` provide developer tools.
 

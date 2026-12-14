@@ -139,13 +139,12 @@ static const char *capture_view(int index, Game *g, Console *c) {
             return "power-glove";
         case 16:
             game_start(g);
-            g->player=(Vector3){0,0,-4};
-            g->tribute=11;
-            g->bag=1;
+            g->player=Vector3Add(landmark(STALL),(Vector3){0,0,2});
+            g->coins=g->tribute=12;
             game_update(g,(Input){.use=true},.05f);
-            g->miss_side=0;
-            for (int i=0;i<8;i++) game_update(g,(Input){0},.1f);
-            for (int i=0;i<3;i++) game_update(g,(Input){0},.1f);
+            for (int i=0;i<11;i++) game_update(g,(Input){0},.1f);
+            game_update(g,(Input){.use=true},.05f);
+            for (int i=0;i<5;i++) game_update(g,(Input){0},.1f);
             return "backpack";
         case 17:
             game_start(g);
@@ -288,10 +287,36 @@ static const char *capture_view(int index, Game *g, Console *c) {
             for (int i=0;i<15;i++) game_update(g,(Input){0},.1f);
             return "miss-landed";
         case 39:
+            game_start(g);
+            g->player=(Vector3){0,0,-4};
+            g->bag=3;
+            g->tribute=5;
+            game_update(g,(Input){.use=true},.05f);
+            g->miss_side=0;
+            for (int i=0;i<11;i++) game_update(g,(Input){0},.1f);
+            return "payout";
+        case 40:
+            for (int i=0;i<8;i++) game_update(g,(Input){0},.1f);
+            return "coin";
+        case 41:
+            game_start(g);
+            g->player=Vector3Add(landmark(STALL),(Vector3){0,0,2.2f});
+            g->coins=g->tribute=36;
+            quest_prompt(g);
+            return "stall";
+        case 42:
+            game_update(g,(Input){.use=true},.05f);
+            for (int i=0;i<11;i++) game_update(g,(Input){0},.1f);
+            return "shop";
+        case 43:
+            game_update(g,(Input){.vertical=1},.05f);
+            game_update(g,(Input){.vertical=1},.05f);
+            return "shop-short";
+        case 44:
             game_title(g);
             g->demo=true;
             return "demo";
-        case 40:
+        case 45:
             game_title(g);
             c->open = g->profiler = false;
             SetWindowSize(800, 600);
@@ -341,7 +366,7 @@ int main(int argc, char **argv) {
             if (frame % 2 == 0) view = capture_view(frame/2, &game, &console);
             if (!view) break;
         } else if (replay) {
-            if (frame==1640) break;
+            if (frame==2040) break;
             Input in = {.forward=frame<240 ? 1 : -1, .right=frame<45 || (frame>135 && frame<185),
                         .tap=frame%12==0, .jump=frame==73 || frame==202};
             if (frame==420) {
@@ -395,8 +420,29 @@ int main(int argc, char **argv) {
                 game.bag=2;
             }
             if (frame>=1460) in=(Input){.use=frame==1460};
+            if (frame==1640) {
+                game_start(&game);
+                game.player=(Vector3){0,0,-4};
+                game.tribute=game.coins=11;
+                game.bag=1;
+                in.use=true;
+            }
+            if (frame==1730) {
+                Vector3 d=Vector3Subtract(coin_spot(game.coin_slot),game.player);
+                game.heading=atan2f(d.x,-d.z);
+                game.orbit=2;
+            }
+            if (frame>=1730 && frame<1765) in.forward=1;
+            if (frame==1810) {
+                game.player=Vector3Add(landmark(STALL),(Vector3){0,0,2.2f});
+                game.heading=game.yaw=0;
+                game.velocity=Vector3Zero();
+                in.use=true;
+            }
+            if (frame==1890) in.use=true;
+            if (frame>=1950 && frame<1990) in.held=true;
             game_update(&game,in,1.f/60);
-            if (frame==750) game.miss_side=0;
+            if (frame==750 || frame==1640) game.miss_side=0;
             if (frame==1460) game.miss_side=-1;
             if (frame>=1290 && game.modal==REVIEW) game.review_mode=REVIEW_COUNT;
         } else {
@@ -425,7 +471,7 @@ int main(int argc, char **argv) {
         profile.ui_ms = (GetTime()-ui)*1000;
         profile.frame[profile.next] = GetFrameTime()*1000;
         profile.next = (profile.next+1)%180;
-        if ((capture && frame % 2) || (replay && frame%(frame>=1290 ? 5 : 30)==0) || (!capture && !replay && IsKeyPressed(KEY_F12))) {
+        if ((capture && frame % 2) || (replay && frame%(frame>=1290 && frame<1740 ? 5 : 30)==0) || (!capture && !replay && IsKeyPressed(KEY_F12))) {
             if (!DirectoryExists("../artifacts")) MakeDirectory("../artifacts");
             Image image = LoadImageFromScreen();
             const char *path = TextFormat("../artifacts/%s.png", capture ? view : replay ? TextFormat("motion-%03d",frame) : "screenshot");

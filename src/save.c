@@ -9,10 +9,11 @@ __declspec(dllimport) int __stdcall MoveFileExA(const char *,const char *,unsign
 #endif
 
 enum { SAVE_V1=offsetof(Game,lesson_mask)-offsetof(Game,player),
-       SAVE_V2=offsetof(Game,fallen_gold)-offsetof(Game,player), SAVE_SIZE=SAVE_V2+sizeof(int) };
+       SAVE_V2=offsetof(Game,fallen_gold)-offsetof(Game,player), SAVE_V3=SAVE_V2+sizeof(int),
+       SAVE_SIZE=offsetof(Game,coin_piles)-offsetof(Game,player)+sizeof(int)*COIN_SPOTS };
 
 static size_t payload_size(unsigned version) {
-    return version==1 ? SAVE_V1 : version==2 ? SAVE_V2 : SAVE_SIZE;
+    return version==1 ? SAVE_V1 : version==2 ? SAVE_V2 : version==3 ? SAVE_V3 : SAVE_SIZE;
 }
 typedef struct {
     unsigned version, checksum;
@@ -28,7 +29,7 @@ static unsigned checksum(const Save *s) {
 
 static bool save_file(Game *g,bool manual) {
     if (!g->save_dir || g->page==TITLE) return false;
-    Save s={.version=3};
+    Save s={.version=4};
     memcpy(s.bytes,&g->player,SAVE_SIZE);
     // A traveller can pass through scenery. Resume at the departure point.
     if (g->flight || g->drowning) memcpy(s.bytes,&g->safe,sizeof g->safe);
@@ -72,7 +73,7 @@ static bool read_slot(Game *g,bool manual,bool restore) {
     size_t bytes=fread(&s,1,sizeof s,f);
     bool valid=bytes==offsetof(Save,bytes)+payload_size(s.version) && fgetc(f)==EOF;
     fclose(f);
-    if (!valid || (s.version<1 || s.version>3) || s.checksum!=checksum(&s)) return false;
+    if (!valid || (s.version<1 || s.version>4) || s.checksum!=checksum(&s)) return false;
     Game loaded={0};
     memcpy(&loaded.player,s.bytes,SAVE_SIZE);
     if (loaded.count<0 || loaded.cargo<0 || loaded.cargo>CART_CAP || loaded.count>MAX_FRUIT-loaded.cargo ||
@@ -80,11 +81,27 @@ static bool read_slot(Game *g,bool manual,bool restore) {
         loaded.bag<0 || loaded.bag>13 || loaded.tribute<0 || loaded.tribute>GOAL ||
         loaded.greg_step<0 || (loaded.escort && loaded.greg_step>=greg_count()) ||
         !isfinite(loaded.player.x) || !isfinite(loaded.player.y) || !isfinite(loaded.player.z)) return false;
+    int unspent=loaded.coins;
+    if (unspent<0 || unspent>GOAL) return false;
+    for (int i=0;i<COIN_SPOTS;i++) {
+        if (loaded.coin_piles[i]<0 || loaded.coin_piles[i]>GOAL-unspent) return false;
+        unspent+=loaded.coin_piles[i];
+    }
     if (manual) snprintf(g->manual_name,sizeof g->manual_name,"%.63s",s.name);
     if (!restore) return true;
     game_title(g);
     memcpy(&g->player,s.bytes,SAVE_SIZE);
     g->page=PLAY;
+    if (s.version<4) {
+        // Credit earlier deliveries, treating old automatic upgrades as paid for.
+        g->grip=g->tribute>=250;
+        g->licence=g->tribute>=500;
+        g->reverse_shoes=g->tribute>=1500;
+        g->coins=g->tribute;
+        for (int i=0;i<STOCK_COUNT;i++)
+            if (owns_upgrade(g,i)) g->coins-=stock[i].price;
+        if (g->coins<0) g->coins=0;
+    }
     // Earlier saves allowed passage over a second bridge. Keep those players
     // on the far bank from being stranded by the new closure.
     if (s.version==1) {

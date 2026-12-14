@@ -20,7 +20,7 @@ Use an absurdly remote goal to give the smaller adventures context. The player s
 
 | Promise | Payoff |
 | --- | --- |
-| Offer the first dozen | The Advanced Backpack permanently raises capacity from 12 to 13. This is the final model. |
+| Spend the first dozen coins | The Advanced Backpack permanently raises capacity from 12 to 13. This is the final model. |
 | Escort Greg | His apple cart. Greg has a cane, takes frequent breaks and needs both hands to explain soil. |
 | Climb the mountain | The Power Glove. A tremendous ceremony. Shake trees. About one shake in ten produces one apple. The boulders stay put. |
 | Learn to swim | Die in three seconds instead of immediately. |
@@ -74,7 +74,7 @@ Bert needs written proof that the bridge is closed before he can open it. He sen
 
 Greg waits off the main road. His short observations appear above his head. Occasionally he stops to tell a story that needs two seconds of continuous acknowledgment, just like the decree. On each conversation the camera travels down to frame both participants, then the panel scales into view. Keep control hints out of the conversation.
 
-At 250 offerings the hero learns to keep holding the pickup button. At 500 the Department of Transport permits continuous loading. The second pair of running shoes at 1,500 lets you sprint without tapping, backwards. The king's private orchard and Greg's cart are useful, but neither is required for a full tribute.
+Each successful offering pops a coin out of the altar. Walk through a coin or a stack to collect it. Save loose coins around the altar until collected. Morris sells upgrades at the striped stall on the right of the square. Spend 12 coins on the backpack, 24 on running shoes, 200 on Sustained Grip for continuous picking, 250 on a licence for continuous loading or 1,000 on a second pair of running shoes for sprinting backwards. The player can buy them in any order. The king's private orchard and Greg's cart are useful, but neither is required for a full tribute.
 
 ## Further material
 

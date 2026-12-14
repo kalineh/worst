@@ -4,10 +4,19 @@
 #include "box3d/id.h"
 
 typedef enum { TITLE, PLAY, PAUSE } Page;
-typedef enum { NONE, TALK, TUTORIAL, REVIEW, BOOK, REWARD, ENDING } Modal;
+typedef enum { NONE, TALK, TUTORIAL, REVIEW, BOOK, SHOP, REWARD, ENDING } Modal;
 typedef enum { REVIEW_ROW, REVIEW_COLUMN, REVIEW_WAIT, REVIEW_COUNT } ReviewMode;
 typedef enum { SILENT, PICK, CRUNCH, COIN, TRIUMPH, SPLASH, BUMP, HOP, GROWL, PAGE, PANT, SPILL } Cue;
-enum { GOAL = 2000, LESSON_COUNT = 27, MAX_FRUIT = 240, CART_CAP = 80 };
+typedef enum { BACKPACK, SHOES, GRIP, LICENCE, REVERSE_SHOES, STOCK_COUNT } Upgrade;
+typedef struct {
+    const char *name;
+    int price;
+    enum Prize prize;
+    const char *effect;
+} Product;
+extern const Product stock[STOCK_COUNT];
+
+enum { COIN_SPOTS = 12, GOAL = 2000, LESSON_COUNT = 27, MAX_FRUIT = 240, CART_CAP = 80 };
 typedef struct {
     Vector3 pos, velocity;
     float roll;
@@ -43,6 +52,9 @@ typedef struct {
 
     Modal modal;
     int book_page;
+    int shop_item, coin_slot;
+    float coin_flight, coin_flash;
+    bool buying, first_offering;
     const char *speaker, *heading_text, *message;
     char prompt[128], notice[160], copy[512];
     float hold, notice_time, notice_age, demon_time;
@@ -90,12 +102,16 @@ typedef struct {
     Apple fruit[MAX_FRUIT];
     unsigned lesson_mask;
     int fallen_gold; // One-based index in fruit, zero when the relic is elsewhere.
+    bool grip, licence, reverse_shoes;
+    int coins, coin_piles[COIN_SPOTS];
 } Game;
 
 static inline unsigned world_access(const Game *g) {
     return (g->royal ? OPEN_ORCHARD : 0) | (g->bridge_stage==3 ? OPEN_BRIDGE : 0);
 }
 
+bool owns_upgrade(const Game *g, Upgrade item);
+Vector3 coin_spot(int slot);
 const char *lesson_title(int id);
 const char *lesson_text(int id);
 void game_title(Game *g);

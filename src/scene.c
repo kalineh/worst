@@ -27,6 +27,39 @@ static void villager(const Game *g, Actor actor, Vector3 pos, float yaw) {
              speaking || (actor==GREG && g->bubble_time>0));
 }
 
+static void tribute_coins(const Game *g,Camera3D cam) {
+    float view=atan2f(cam.position.x-cam.target.x,cam.target.z-cam.position.z);
+    for (int i=0;i<COIN_SPOTS;i++) {
+        if (!g->coin_piles[i]) continue;
+        Vector3 spot=coin_spot(i);
+        float angle=view+.87f*sinf(4*g->time+i);
+        int count=g->coin_piles[i];
+        if (i==g->coin_slot && g->coin_flight>0) {
+            float t=g->coin_flight;
+            Vector3 p=Vector3Lerp(landmark(ALTAR),spot,t);
+            p.y=Lerp(1.35f,.36f,t)+6*t*(1-t);
+            shadow(p,.16f);
+            draw_coin(p,view+2*PI*t);
+            for (int j=1;j<=4;j++) {
+                float u=t-.043f*j;
+                if (u<=0) break;
+                Vector3 tail=Vector3Lerp(landmark(ALTAR),spot,u);
+                tail.y=Lerp(1.35f,.36f,u)+6*u*(1-u);
+                DrawSphereEx(tail,.019f*(5-j),4,6,j%2 ? UI_CREAM : UI_GOLD);
+            }
+            count--;
+        }
+        if (count<=0) continue;
+        shadow(spot,.217f);
+        spot.y=.37f+.054f*sinf(3*g->time+i);
+        draw_coin(spot,angle);
+        for (int n=1;n<count && n<3;n++) {
+            spot.y+=.21f;
+            draw_coin(spot,angle+.6f*n);
+        }
+    }
+}
+
 static void scene_play(const Game *g, Camera3D cam, float time) {
     for (int i=0; i<g->count;i++) {
         if (i==g->rejected && g->reject>=.13f) continue;
@@ -42,6 +75,10 @@ static void scene_play(const Game *g, Camera3D cam, float time) {
         shadow(a.pos,.18f);
         draw_apple(a.pos,a.roll,i+1==g->fallen_gold);
     }
+    if (near_point(cam.position,landmark(ALTAR),36)) tribute_coins(g,cam);
+    Vector3 morris=landmark(STALL);
+    morris.y=.14f;
+    draw_npc(MERCHANT,morris,PI,g->time+g->dialogue_time,false,g->modal==SHOP);
     villager(g,CRIER,landmark(DECREE),PI);
     villager(g,GREG,g->greg,g->greg_yaw);
     villager(g,FARMER,landmark(FARM),2.5f);

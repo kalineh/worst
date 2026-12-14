@@ -45,7 +45,7 @@ void game_escape(Game *g) {
     else if (g->confirm_restart || g->confirm_load) g->confirm_restart=g->confirm_load=false;
     else if (g->naming) g->naming=false;
     else if (g->graphics) g->graphics=false;
-    else if (g->page==PLAY && g->modal==BOOK) g->closing=true;
+    else if (g->page==PLAY && (g->modal==BOOK || g->modal==SHOP)) g->closing=true;
     else if (g->page==PLAY) {
         g->page=PAUSE;
         game_save(g);
@@ -191,7 +191,7 @@ static void move(Game *g, Input input, float dt) {
         g->yaw+=atan2f(sinf(g->heading-g->yaw),cosf(g->heading-g->yaw))*dt*4;
     g->sprint=fmaxf(0,g->sprint-dt*.61f);
     float speed=g->shoes ? 5.1f : 4;
-    if (input.forward<0) speed=g->tribute>=1500 ? 7.8f : 5.2f;
+    if (input.forward<0) speed=g->reverse_shoes ? 7.8f : 5.2f;
     if (input.forward>0) speed=Lerp(speed,7.6f,g->sprint);
     if (g->gold) speed*=.64f;
     if (g->pulling) speed*=.92f;
@@ -363,6 +363,7 @@ void game_update(Game *g, Input input, float dt) {
         if (Vector3LengthSqr(g->step_delta)>1) g->step_delta=Vector3Zero();
         if (!g->offer) cart_step(g,tick,g->rest_progress ? 0 : input.right);
         apples_step(g,tick);
+        coins_step(g,tick);
         if (!g->drowning && !g->reject && !g->rest_progress) quest_step(g,tick);
         if (g->modal!=NONE) break;
     }

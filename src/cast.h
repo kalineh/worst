@@ -1,7 +1,7 @@
 #pragma once
 #include "raylib.h"
 
-typedef enum { GREG, FARMER, KING, TEACHER, WARDEN, CRIER } Actor;
+typedef enum { GREG, FARMER, KING, TEACHER, WARDEN, CRIER, MERCHANT } Actor;
 enum Prize { PACK_PRIZE, SHOES_PRIZE, COMPASS_PRIZE, SWIM_PRIZE, PERMIT_PRIZE, GLOVE_PRIZE, APPLE_PRIZE, CART_PRIZE };
 
 // Positions at ground contact, yaw in radians from -Z toward +X.
@@ -13,6 +13,7 @@ void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne
                bool pack, bool glove, bool gold, bool pulling, float reject, float offer, float rest);
 void draw_npc(Actor actor, Vector3 feet, float yaw, float time, bool walking, bool talking);
 void draw_demon(Vector3 center, float yaw, float time, float scale);
+void draw_coin(Vector3 center, float angle);
 void draw_apple(Vector3 center, float roll, bool gold);
 void draw_glove(Vector3 center, float time);
 void draw_prize(enum Prize prize, Vector3 center, float time);

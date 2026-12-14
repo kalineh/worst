@@ -63,6 +63,15 @@ static void apple(float x, float y, float scale, bool gold) {
     rlPopMatrix();
 }
 
+static void coin_icon(float x, float y, float r) {
+    DrawCircleV((Vector2){x,y+2},r+1,UI_INK);
+    DrawCircleV((Vector2){x,y},r,(Color){211,120,36,255});
+    DrawCircleV((Vector2){x,y-1},r*.92f,UI_GOLD);
+    DrawCircleV((Vector2){x,y-1},r*.727f,(Color){228,136,31,255});
+    ui_diamond(x,y-1,r*.59f,(Color){255,241,125,255});
+    DrawCircleV((Vector2){x-r*.43f,y-r*.63f},r*.15f,UI_CREAM);
+}
+
 static void inventory(const Game *g, float x, float y) {
     rlPushMatrix();
     rlTranslatef(x,y,0);
@@ -76,10 +85,14 @@ static void inventory(const Game *g, float x, float y) {
     ui_label(ui_display,total,161+digits/2,32,23,UI_CREAM);
     ui_label(ui_body,"Bag",92,72,23,UI_GOLD);
     ui_label(ui_body,TextFormat("%d / %d",g->bag,g->pack ? 13 : 12),164,72,24,WHITE);
+    DrawRectangleRounded((Rectangle){34,92,208,34},.8f,8,shade);
+    coin_icon(57,109,13+6*sinf(PI*g->coin_flash/.38f));
+    ui_label(ui_body,"Coins",99,109,23,UI_GOLD);
+    ui_label(ui_body,TextFormat("%d",g->coins),164,109,24,g->coin_flash ? UI_GOLD : WHITE);
     if (g->pulling || g->cargo) {
-        DrawRectangleRounded((Rectangle){34,92,208,34},.8f,8,shade);
-        ui_label(ui_body,"Cart",92,109,23,UI_GOLD);
-        ui_label(ui_body,TextFormat("%d / %d",g->cargo,CART_CAP),164,109,24,WHITE);
+        DrawRectangleRounded((Rectangle){34,129,208,34},.8f,8,shade);
+        ui_label(ui_body,"Cart",92,146,23,UI_GOLD);
+        ui_label(ui_body,TextFormat("%d / %d",g->cargo,CART_CAP),164,146,23,WHITE);
     }
     apple(33,41,1.08f,g->gold);
     rlPopMatrix();
@@ -194,6 +207,11 @@ static void action_bar(const Game *g, float y) {
     const char *prompt = g->prompt;
     bool hold = g->required_hold>0;
     if (g->modal==BOOK) prompt = "<> Browse|J Close";
+    else if (g->modal==SHOP) {
+        const Product *item=&stock[g->shop_item];
+        prompt=owns_upgrade(g,g->shop_item) || g->coins<item->price ?
+            "^v Browse|Esc Leave" : "^v Browse|E Buy|Esc Leave";
+    }
     else if (g->modal==REVIEW) {
         if (g->review_mode==REVIEW_WAIT) return;
         prompt = g->review_mode==REVIEW_COLUMN ? "^v Choose|E Confirm" : "<> Choose|E Confirm";
@@ -214,7 +232,7 @@ static void action_bar(const Game *g, float y) {
         if (!space) break;
         *space = 0;
         verbs[n] = space+1;
-        caps[n] = p[1] ? 74 : 35;
+        caps[n] = (*p=='<' || *p=='^') ? 74 : *p=='E' && p[1] ? 56 : 35;
         widths[n] = caps[n]+11+MeasureTextEx(ui_body,verbs[n],27,1).x;
         total += widths[n] + (n ? 37 : 0);
         p = end;
@@ -229,8 +247,8 @@ static void action_bar(const Game *g, float y) {
             ui_diamond(x+18,y,4,UI_GOLD);
             x += 37;
         }
-        keycap(keys[i],x,y,35);
-        if (keys[i][1]) keycap(keys[i]+1,x+39,y,35);
+        keycap(keys[i],x,y,caps[i]==74 ? 35 : caps[i]);
+        if (caps[i]==74) keycap(keys[i]+1,x+39,y,35);
         DrawTextEx(ui_body,verbs[i],(Vector2){x+caps[i]+11,y-14},27,1,UI_CREAM);
         x += widths[i];
     }
@@ -277,7 +295,7 @@ static void speech(const Game *g, float left, float top) {
     float w = dim.x+44, h = dim.y+26;
     float x = Clamp(px-w/2,left+20,1260-left-w);
     float y = Clamp(py-h-27,top+91,480-top-h);
-    float inventory_bottom = top+((g->pulling || g->cargo) ? 160 : 124);
+    float inventory_bottom = top+((g->pulling || g->cargo) ? 197 : 161);
     if (y<inventory_bottom && x<left+355) x = left+355;
     if (y<top+215 && x+w>1060-left) x = 1060-left-w;
     float tx = Clamp(px,x+35,x+w-35);
@@ -362,6 +380,40 @@ static void tutorial(const Game *g) {
     paragraph(g->message,(Rectangle){174,192,932,370},strlen(g->message)>620 ? 26 : 31);
 }
 
+static void shop(const Game *g) {
+    ui_page((Rectangle){212,98,856,503});
+    sign("Upgrades",376,98);
+    ui_label(ui_display,"Morris's Shop",447,168,50,UI_WINE);
+    DrawRectangleRounded((Rectangle){809,138,188,53},.85f,8,UI_INK);
+    coin_icon(844,164,18);
+    ui_label(ui_display,TextFormat("%d",g->coins),916,166,30,UI_CREAM);
+    for (int i=0;i<STOCK_COUNT;i++) {
+        const Product *item=&stock[i];
+        bool selected=i==g->shop_item;
+        bool owned=owns_upgrade(g,i);
+        float y=240+63*i;
+        if (selected) {
+            DrawRectangleRounded((Rectangle){254,y-29,772,58},.34f,6,UI_INK);
+            DrawRectangleRounded((Rectangle){257,y-26,766,52},.32f,6,UI_WINE);
+            ui_diamond(287,y,10,UI_GOLD);
+            ui_diamond(287,y,4,UI_CREAM);
+        } else DrawRectangleRounded((Rectangle){254,y-28,772,56},.34f,6,Fade(UI_WINE,.064f));
+        DrawTextEx(ui_body,item->name,(Vector2){314,y-16},31,1,selected ? UI_CREAM : UI_INK);
+        if (owned) ui_label(ui_display,"Owned",923,y,24,selected ? UI_GOLD : UI_WINE);
+        else {
+            coin_icon(880,y,15);
+            ui_label(ui_body,TextFormat("%d",item->price),951,y,30,selected ? UI_CREAM : UI_INK);
+        }
+    }
+    int shortfall=stock[g->shop_item].price-g->coins;
+    if (shortfall>0 && !owns_upgrade(g,g->shop_item))
+        ui_label(ui_body,TextFormat("%d coin%s short",shortfall,shortfall==1?"":"s"),640,557,25,UI_WINE);
+    else {
+        ui_diamond(640,557,8,UI_WINE);
+        for (int s=-1;s<=1;s+=2) ui_diamond(640+21*s,557,4,UI_WINE);
+    }
+}
+
 static void review(const Game *g) {
     bool vertical=g->review_mode==REVIEW_COLUMN;
     bool wait=g->review_mode==REVIEW_WAIT;
@@ -404,13 +456,14 @@ void hud_draw(const Game *g, float left, float top) {
         action_bar(g,665-top);
         return;
     }
-    bool sheet=g->modal==BOOK || g->modal==TUTORIAL || g->modal==REVIEW;
+    bool sheet=g->modal==BOOK || g->modal==SHOP || g->modal==TUTORIAL || g->modal==REVIEW;
     if (sheet)
         DrawRectangleRec((Rectangle){left,top,1280-2*left,720-2*top},Fade(UI_INK,.55f*g->backdrop));
     if (g->panel_open<=0) return;
     pop_at(640,sheet ? 336 : 510,g->panel_open,g->closing,54);
     switch (g->modal) {
         case BOOK: journal(g); break;
+        case SHOP: shop(g); break;
         case TUTORIAL: tutorial(g); break;
         case REVIEW: review(g); break;
         case TALK: case REWARD: case ENDING: dialogue(g); break;

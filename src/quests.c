@@ -30,10 +30,16 @@ static Objective current(const Game *g) {
     if (g->bridge_stage==1) return (Objective){"Visit the windmill post office",landmark(MILL)};
     if (g->bridge_stage==2) return (Objective){"Return the letter to the keeper",landmark(KEEPER)};
     if ((g->bag || (at_cart(g) && g->cargo)) && at(g,ALTAR)) return (Objective){"Offer apples at the altar",altar};
-    if (g->bag>=12+g->pack || (!g->pack && g->bag+g->tribute>=12) || g->cargo==CART_CAP)
-        return (Objective){"Return to the altar",altar};
+    if (g->bag>=12+g->pack || g->cargo==CART_CAP) return (Objective){"Return to the altar",altar};
     if (!g->decree && !g->bag && !g->tribute) return (Objective){"Speak to the town crier",landmark(DECREE)};
     if (!g->pack) {
+        if (g->coins>=stock[BACKPACK].price) return (Objective){"Visit the village shop",landmark(STALL)};
+        if (!g->bag && !g->cargo)
+            for (int i=0;i<COIN_SPOTS;i++)
+                if (g->coin_piles[i]) return (Objective){"Collect the coins",coin_spot(i)};
+    }
+    if (g->tribute<12) {
+        if (g->bag+g->tribute>=12) return (Objective){"Return to the altar",altar};
         int i=closest_apple(g,200);
         return (Objective){g->bag ? "Offer 12 apples at the altar" : "Find apples in the west",i>=0 ? g->fruit[i].pos : landmark(ORCHARD)};
     }
@@ -112,6 +118,11 @@ static void journal(Game *g) {
     panel(g,BOOK,pages[i],titles[i],i==6 ? g->copy : entries[i]);
 }
 
+static void open_shop(Game *g) {
+    g->buying=false;
+    panel(g,SHOP,"Morris","Village shop",NULL);
+}
+
 static void ask_review(Game *g) {
     // Column zero repeats on No, column one repeats on Yes.
     static const char *const questions[][2]={
@@ -183,6 +194,19 @@ static void finish_panel(Game *g) {
             if (g->prize==SWIM_PRIZE) reward(g,SWIM_PRIZE,"Swimming lesson complete","Master of the Deep","You can now survive in water for three seconds.");
             else reward(g,PERMIT_PRIZE,"By royal assent","Orchard permit","The eastern garden gate is open.");
         }
+    } else if (g->modal==SHOP) {
+        if (g->buying) {
+            const Product *item=&stock[g->shop_item];
+            reward(g,item->prize,"Purchase complete",item->name,item->effect);
+            g->dialogue_time=.72f;
+        } else {
+            g->modal=NONE;
+            g->focus=false;
+            g->return_time=.42f;
+        }
+    } else if (g->modal==REWARD && g->buying) {
+        open_shop(g);
+        g->dialogue_time=.72f;
     } else if (g->modal==REWARD || g->modal==ENDING) {
         g->modal=NONE;
         g->cue=PAGE;
@@ -191,9 +215,9 @@ static void finish_panel(Game *g) {
 
 void modal_input(Game *g, Input input, float dt) {
     if (g->modal==REWARD) g->ceremony+=dt;
-    if (g->modal==TALK) {
+    if (g->modal==TALK || g->modal==SHOP) {
         g->dialogue_time+=dt;
-        if (g->focus && g->dialogue_time<.72f) return;
+        if (g->focus && !g->closing && g->dialogue_time<.72f) return;
     }
     if (g->closing) {
         g->panel_open=fmaxf(0,g->panel_open-dt/.16f);
@@ -214,6 +238,15 @@ void modal_input(Game *g, Input input, float dt) {
         else if (input.choice) {
             g->book_page=(g->book_page+input.choice+7)%7;
             journal(g);
+        }
+    } else if (g->modal==SHOP) {
+        if (input.vertical) {
+            g->shop_item=(g->shop_item+input.vertical+STOCK_COUNT)%STOCK_COUNT;
+            g->cue=PAGE;
+        }
+        if (input.use) {
+            if (buy_upgrade(g,g->shop_item)) g->closing=g->buying=true;
+            else g->cue=BUMP;
         }
     } else if (g->modal==REVIEW) {
         if (g->review_mode==REVIEW_WAIT) {
@@ -266,46 +299,34 @@ static void deposit(Game *g) {
     }
     if (relic) g->relic=true;
     int previous=g->tribute++;
+    pay_tribute_coin(g);
     if (g->tribute>=GOAL) {
         g->tribute=GOAL;
         g->won=true;
         g->demon_time=8;
         panel(g,ENDING,"The Demon King","The kingdom is saved",
             "Two thousand. Brilliant. The recipe says to peel them.\n\nOh, look at your face. I'm kidding. Go home. I'll do it.\n\nTHE END");
-    } else if (g->tribute>=12 && !g->pack) {
-        g->pack=true;
-        lesson_queue(g,19);
-        reward(g,PACK_PRIZE,"Maximum upgrade","Advanced Backpack",
-            "Hand-stitched from the hides of seven legendary beasts.\n\nApple capacity increased from 12 to 13.");
-    } else if (g->tribute>=36 && !g->shoes) {
-        g->shoes=true;
-        reward(g,SHOES_PRIZE,"Royal athletics programme","Running Shoes","Your walking speed has increased. Running speed remains unchanged.");
     } else if (g->tribute>=1900 && previous<1900) {
         g->demon_time=7;
         panel(g,TALK,"The Demon King","One small thing","I've just reread the recipe. It says pears.\n\nI'm fucking with you. Keep going.");
-    } else if (g->tribute>=1500 && previous<1500)
-        reward(g,SHOES_PRIZE,"A second pair","Running Shoes II","At last, you can run at full speed without tapping Shift.\n\nBackwards.");
-    else if (g->tribute>=1000 && previous<1000)
+    } else if (g->tribute>=1000 && previous<1000)
         panel(g,TALK,"Royal accounting","Halfway there","We have finished counting the first thousand. Please place the next thousand in precisely the same place.");
-    else if (g->tribute>=500 && previous<500)
-        reward(g,PERMIT_PRIZE,"Professional qualification","Commercial loading licence","Certified for continuous loading of Class A fruit.");
-    else if (g->tribute>=250 && previous<250)
-        reward(g,GLOVE_PRIZE,"The other hand","Sustained Grip","Your finger has grown stronger.");
     else if (g->tribute>=100 && previous<100) {
         g->demon_time=7;
         panel(g,TALK,"The Demon King","A personal message","A hundred already! That's five percent. I did the maths in my head while I was waiting.");
     } else notify(g,COIN,"Offered one apple");
-    if (relic && !g->won) {
-        notify(g,COIN,"Offered one apple");
-        if (g->modal==REWARD) g->cue=TRIUMPH;
-    }
-    if (!previous && !(g->lesson_mask & (1u<<5))) lesson(g,5);
+    if (!previous && !(g->lesson_mask & (1u<<5))) g->first_offering=true;
     g->dirty=true;
 }
 
 static void talk(Game *g, Landmark id) {
     if (id==DECREE || id==FARM || id==SWIM || id==CASTLE || id==KEEPER) focus_on(g,landmark(id));
     switch (id) {
+    case STALL:
+        focus_on(g,landmark(STALL));
+        g->shop_item=0;
+        open_shop(g);
+        break;
     case DECREE:
         g->announcing=true;
         panel(g,TALK,"Oswald","Town crier",g->decree ?
@@ -395,6 +416,8 @@ static Target target(const Game *g) {
         }
         return (Target){DEPOSIT,0,"Offer"};
     }
+    Vector3 shop=Vector3Subtract(g->player,landmark(STALL));
+    if (fabsf(shop.x)<2.15f && shop.z>0 && shop.z<2.85f) return (Target){SPEAK,STALL,"Shop"};
     if (near_point(g->player,landmark(DECREE),2.05f)) return (Target){SPEAK,DECREE,"Talk"};
     if (near_point(g->player,g->greg,2.3f)) return (Target){WALK,0,"Talk"};
     if (at(g,RUINS) && !g->relic && !g->gold && !g->fallen_gold && g->player.y>4.8f) return (Target){SPEAK,RUINS,"Lift"};
@@ -418,14 +441,14 @@ void quest_prompt(Game *g) {
     if (g->flight || g->drowning || g->breath>=0 || !g->grounded || g->rest_progress) return;
     Target t=target(g);
     if (t.action) {
-        bool continuous=t.action==PICK_UP && g->tribute>=250 && g->bag<12+g->pack;
+        bool continuous=t.action==PICK_UP && g->grip && g->bag<12+g->pack;
         snprintf(g->prompt,sizeof g->prompt,"E %s",continuous ? "Hold to pick" : t.label);
     }
     const char *other="";
     if (g->cart && !g->gold && (g->pulling || near_point(g->player,g->wagon,3))) {
         if (fabsf(g->tilt)>1) other="R Right";
         else if (g->bag && g->cargo<CART_CAP) {
-            if (g->tribute>=500) other=g->pulling ? "Q Hold to load|R Release" : "Q Hold to load|R Pull";
+            if (g->licence) other=g->pulling ? "Q Hold to load|R Release" : "Q Hold to load|R Pull";
             else other=g->pulling ? "Q Load|R Release" : "Q Load|R Pull";
         }
         else other=g->pulling ? "R Release" : "R Pull";
@@ -471,7 +494,7 @@ void quest_input(Game *g, Input input) {
         return;
     }
     if (!g->grounded || g->breath>=0) return;
-    if (g->tribute>=500 && input.loading && !g->bend && g->bag && g->cargo<CART_CAP) input.load=true;
+    if (g->licence && input.loading && !g->bend && g->bag && g->cargo<CART_CAP) input.load=true;
     cart_input(g,input);
     if (input.travel && g->compass && !g->gold && !g->pulling && (at(g,WELL)||at(g,ORCHARD))) {
         g->safe=g->player;
@@ -481,7 +504,7 @@ void quest_input(Game *g, Input input) {
         notify(g,COIN,"Express service departing immediately.");
         return;
     }
-    bool auto_pick=input.held && g->tribute>=250;
+    bool auto_pick=input.held && g->grip;
     if (g->bend>0 || (!input.use && !auto_pick)) return;
     Target t=target(g);
     if (!input.use && (t.action!=PICK_UP || g->bag>=12+g->pack)) return;
@@ -607,6 +630,11 @@ void quest_step(Game *g,float dt) {
     if (g->offer>0) {
         g->offer+=dt/.82f;
         if (g->offer>=1) { g->offer=0; deposit(g); }
+        return;
+    }
+    if (g->first_offering && (!g->coin_flight || g->tribute>1)) {
+        g->first_offering=false;
+        lesson(g,5);
         return;
     }
     g->bubble_time=fmaxf(0,g->bubble_time-dt);

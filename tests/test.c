@@ -244,6 +244,12 @@ static void test_tutorial(void) {
     game_title(&g);
 }
 
+static int loose_coins(const Game *g) {
+    int n=0;
+    for (int i=0;i<COIN_SPOTS;i++) n+=g->coin_piles[i];
+    return n;
+}
+
 static void test_quests(void) {
     Game g={0};
     game_start(&g);
@@ -251,8 +257,34 @@ static void test_quests(void) {
     g.bag=12;
     place(&g,(Vector3){0,0,-4});
     for (int i=0;i<12;i++) deliver_one(&g);
-    assert(g.tribute==12 && g.pack && !g.bag && g.modal==REWARD);
+    assert(g.tribute==12 && !g.pack && !g.bag && g.modal==NONE);
+    assert(g.coin_flight>0 && !g.coins && loose_coins(&g)==12);
+    ticks(&g,41,(Input){0});
+    for (int i=0;i<COIN_SPOTS;i++) {
+        place(&g,coin_spot(i));
+        game_update(&g,(Input){0},dt);
+    }
+    assert(g.coins==12 && !loose_coins(&g));
+    assert(!strcmp(objective(&g),"Visit the village shop"));
+    place(&g,Vector3Add(landmark(STALL),(Vector3){0,0,2}));
+    game_update(&g,use,dt);
+    ticks(&g,62,(Input){0});
+    assert(g.modal==SHOP && g.focus && g.panel_open==1);
+    game_update(&g,(Input){.vertical=1},dt);
+    game_update(&g,use,dt);
+    assert(g.shop_item==SHOES && !g.shoes && g.coins==12 && !g.closing);
+    game_update(&g,(Input){.vertical=-1},dt);
+    game_update(&g,use,dt);
+    ticks(&g,10,(Input){0});
+    assert(g.modal==REWARD && g.pack && !g.coins && g.prize==PACK_PRIZE);
     finish_hold(&g);
+    assert(g.modal==SHOP);
+    ticks(&g,15,(Input){0});
+    game_update(&g,use,dt);
+    assert(g.modal==SHOP && !g.closing && !g.coins);
+    game_escape(&g);
+    ticks(&g,36,(Input){0});
+    assert(g.modal==NONE && !g.focus && !g.return_time);
     place(&g,landmark(FARM));
     game_update(&g,use,dt);
     assert(g.met_farmer && g.modal==TALK && g.focus);
@@ -380,7 +412,9 @@ static void test_cart(void) {
     place(&g,(Vector3){0,0,-8});
     g.cargo=7;
     deliver_one(&g);
-    assert(g.tribute==1 && g.cargo==6);
+    assert(g.tribute==1 && g.cargo==6 && g.coin_flight);
+    ticks(&g,42,(Input){0});
+    assert(!g.coin_flight && loose_coins(&g)==1);
     assert(g.modal==TUTORIAL && g.lesson_id==5 && g.required_hold==8);
     assert(g.pending_lessons & (1u<<24));
     game_title(&g);
@@ -400,6 +434,7 @@ static void test_missed_offering(void) {
     assert(g.bag==2 && g.count==before && !g.tribute);
     ticks(&g,2,use);
     assert(!g.offer && g.bag==1 && g.count==before+1 && !g.tribute && g.modal==NONE);
+    assert(!g.coin_flight && !g.coins && !loose_coins(&g));
     assert(!strcmp(g.notice,"Missed") && g.fruit[before].pos.x<0);
     ticks(&g,160,(Input){0});
     Vector3 p=g.fruit[before].pos;
@@ -442,7 +477,8 @@ static void test_missed_offering(void) {
     assert(g.gold && !g.relic && !g.fallen_gold && g.bag==12);
     place(&g,(Vector3){0,0,-4});
     deliver_one(&g);
-    assert(g.relic && !g.gold && g.pack && g.tribute==12 && g.bag==12);
+    assert(g.relic && !g.gold && !g.pack && g.tribute==12 && g.bag==12);
+    assert(g.coin_flight && loose_coins(&g)==1);
     game_title(&g);
 }
 
@@ -451,6 +487,11 @@ static void test_save(void) {
     save_setup(&g,"artifacts/save-test");
     game_start(&g);
     g.tribute=321;
+    g.coins=61;
+    g.grip=true;
+    g.coin_piles[4]=3;
+    pay_tribute_coin(&g);
+    assert(loose_coins(&g)==4);
     g.glove=g.royal=g.pack=g.tutorial=g.cart=true;
     g.bag=4;
     g.cargo=24;
@@ -476,6 +517,7 @@ static void test_save(void) {
     game_continue(&g);
     assert(!g.decree);
     assert(g.page==PLAY && g.glove && g.pack && g.royal && g.tribute==321 && g.cart && g.cargo==24);
+    assert(g.coins==61 && g.grip && !g.licence && loose_coins(&g)==4 && !g.coin_flight);
     assert(g.fruit[2].roll==1.23f && g.bag==4 && g.modal==NONE);
     game_title(&g);
     FILE *f=fopen("artifacts/save-test/autosave.bin","wb");
@@ -552,21 +594,23 @@ static void test_mountain(void) {
 static void test_milestones(void) {
     Game g={0};
     game_start(&g);
-    g.tutorial=g.cart=g.pack=g.shoes=true;
-    g.tribute=249;
+    g.tutorial=g.cart=true;
+    g.coins=g.tribute=1500;
+    assert(buy_upgrade(&g,BACKPACK) && buy_upgrade(&g,SHOES));
+    assert(!buy_upgrade(&g,SHOES) && g.coins==1464);
     place(&g,(Vector3){-12,0,-6});
     g.wagon=(Vector3){-12,0,-4.15f};
     game_update(&g,(Input){.held=true},dt);
     assert(!g.bag);
-    g.tribute=250;
+    assert(buy_upgrade(&g,GRIP) && g.coins==1264);
     ticks(&g,44,(Input){.held=true});
     assert(g.bag==1);
     ticks(&g,24,(Input){.loading=true});
     assert(!g.cargo);
-    g.tribute=500;
+    assert(buy_upgrade(&g,LICENCE) && g.coins==1014);
     game_update(&g,(Input){.loading=true},dt);
     assert(g.cargo==1 && !g.bag);
-    g.tribute=1500;
+    assert(buy_upgrade(&g,REVERSE_SHOES) && g.coins==14);
     place(&g,Vector3Zero());
     ticks(&g,60,(Input){.forward=-1});
     assert(g.stride < -7.5f);
@@ -630,6 +674,7 @@ static void test_tribute(void) {
         apples_step(&g,dt);
     }
     assert(g.won && g.modal==ENDING && g.tribute==GOAL && picked==GOAL);
+    assert(g.coins+loose_coins(&g)==GOAL && !g.pack && !g.shoes);
     game_title(&g);
 }
 

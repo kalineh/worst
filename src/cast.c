@@ -209,6 +209,23 @@ static void apple(bool gold, int color, bool covered) {
     }
 }
 
+void draw_coin(Vector3 center, float angle) {
+    pose(center,angle);
+    rlRotatef(90,1,0,0);
+    band(-.045f,.045f,.27f,.27f,boot);
+    band(-.053f,.053f,.245f,.245f,sun);
+    for (int s=-1;s<=1;s+=2) {
+        joint(0,0,0);
+        if (s<0) rlRotatef(180,1,0,0);
+        band(.05f,.061f,.216f,.216f,0xffef89);
+        band(.061f,.065f,.18f,.18f,brass);
+        rlRotatef(45,0,1,0);
+        plank(0,.075f,0,.165f,.03f,.165f,0xffee78);
+        rlPopMatrix();
+    }
+    finish();
+}
+
 void draw_apple(Vector3 center, float roll, bool gold) {
     pose(center,PI);
     rlRotatef(roll*RAD2DEG,.8f,0,.6f);
@@ -484,6 +501,14 @@ static void villager_face(Actor actor, float time, float talk) {
         band(.154f,.202f,.563f,.582f,sun);
         band(.202f,.415f,.334f,.281f,0xffd063);
         band(.203f,.278f,.344f,.331f,wine);
+    } else if (actor==MERCHANT) {
+        band(.16f,.21f,.45f,.45f,ink);
+        band(.21f,.57f,.29f,.34f,0x285456);
+        band(.222f,.31f,.31f,.316f,sun);
+        gem(0,.27f,.313f,.074f,wine);
+        pipe3(v(.142f,.005f,.349f),v(.142f,.005f,.383f),.119f,.119f,sun);
+        oval(.142f,.005f,.391f,.094f,.094f,.024f,cream);
+        oval(.142f,.005f,.413f,.031f,.058f,.012f,ink);
     } else if (actor==CRIER) {
         band(.145f,.198f,.506f,.5f,brass);
         band(.19f,.42f,.348f,.305f,navy);
@@ -654,6 +679,13 @@ static void costume(Actor actor) {
         band(.4f,.54f,.39f,.378f,navy);
         oval(0,.95f,0,.42f,.12f,.365f,cream);
         for (int i=0;i<3;i++) plank(0,.61f+i*.1f,.357f-i*.013f,.344f,.038f,.046f,sun);
+    } else if (actor==MERCHANT) {
+        band(.3f,.98f,.41f,.342f,0x23877a);
+        for (int s=-1;s<=1;s+=2) {
+            oval(.107f*s,.92f,.336f,.111f,.073f,.055f,wine);
+            oval(.09f*s,.726f,.359f,.038f,.04f,.017f,sun);
+        }
+        gem(0,.92f,.393f,.05f,sun);
     } else if (actor==WARDEN) {
         safety_vest();
     } else {
@@ -675,7 +707,7 @@ static void costume(Actor actor) {
 }
 
 void draw_npc(Actor actor, Vector3 feet, float yaw, float time, bool walking, bool talking) {
-    static const int fabric[] = {0x498b75,scarlet,0x7c36b4,peach,navy,wine};
+    static const int fabric[] = {0x498b75,scarlet,0x7c36b4,peach,navy,wine,0x23877a};
     float step = walking?sinf(time*10):0;
     float talk = talking?.5f+.5f*sinf(time*21):0;
     float idle = sinf(time*2.4f+actor);
