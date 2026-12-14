@@ -7,7 +7,7 @@ store admin **1521497**. Launch price **$2.22 USD**.
 
 | Path | Purpose |
 | --- | --- |
-| [storepage_TODO_all.json](storepage_TODO_all.json) | The one all-languages store text file. |
+| [storepage_1521497_all.json](storepage_1521497_all.json) | The one all-languages store text file. |
 | `main.png` | Key art source, 1920x1080, no lettering. |
 | `logo.png` | Transparent wordmark, set in the game's LuckiestGuy font. |
 | `preview.jpg` | Contact sheet of every capsule, for review. |
