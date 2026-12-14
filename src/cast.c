@@ -148,7 +148,7 @@ static void backpack(void) {
     }
 }
 
-static void helmet(float time, float run) {
+static void helmet(float time, float run, float pant) {
     // Hair and ears peek out below the oversized, slightly crooked helmet.
     oval(0,.004f,-.044f,.367f,.296f,.329f,hair);
     oval(0,-.045f,.056f,.32f,.26f,.295f,peach);
@@ -158,7 +158,8 @@ static void helmet(float time, float run) {
         oval(s*.266f,.021f,.18f,.058f,.126f,.082f,hair);
     }
     eyes(time,.122f,-.047f,.354f,1,9);
-    plank(.018f,-.17f,.326f,.082f,.022f,.024f,ink);
+    if (pant>0) oval(0,-.17f,.326f,.055f,.02f+.047f*pant,.022f,ink);
+    else plank(.018f,-.17f,.326f,.082f,.022f,.024f,ink);
     pipe3(v(-.075f,.131f,.328f),v(-.163f,.018f,.367f),.058f,0,hair);
     pipe3(v(.023f,.134f,.34f),v(-.02f,.062f,.363f),.058f,0,hair);
 
@@ -288,7 +289,7 @@ static void offer_apple(float t, bool gold, int side, Vector3 *elbow, Vector3 *h
 }
 
 static void hero_arm(int s, float swing, float air, float bend, bool gold, bool glove,
-                     bool cart, float reject, float offer) {
+                     bool cart, float reject, float offer, float brace) {
     Vector3 shoulder = v(s*.248f,.727f,0);
     Vector3 elbow = v(s*.36f,.592f+.103f*fabsf(swing),swing*.206f);
     Vector3 hand = v(s*.385f,.454f+.183f*fabsf(swing),.064f+swing*.374f);
@@ -303,6 +304,10 @@ static void hero_arm(int s, float swing, float air, float bend, bool gold, bool 
         hand = Vector3Lerp(hand,v(s*.643f,.9f,.073f),air);
         elbow = Vector3Lerp(elbow,v(s*.331f,.52f,.199f),bend);
         hand = Vector3Lerp(hand,v(s*.195f,.474f,.531f),bend);
+    }
+    if (brace>0 && !gold) {
+        elbow=Vector3Lerp(elbow,v(s*.405f,.59f,-.065f),brace);
+        hand=Vector3Lerp(hand,v(s*.25f,.507f,.072f),brace);
     }
     if (s<0 && reject>0) reject_apple(reject,&elbow,&hand);
     if (offer>0) offer_apple(offer,gold,s,&elbow,&hand);
@@ -321,12 +326,16 @@ static void hero_arm(int s, float swing, float air, float bend, bool gold, bool 
 }
 
 void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne, float bend,
-               bool pack, bool glove, bool gold, bool pulling, float reject, float offer) {
+               bool pack, bool glove, bool gold, bool pulling, float reject, float offer, float rest) {
     float motion=1-ease(reject,0,.13f)+ease(reject,.895f,1);
     if (offer>0) {
         motion=1-ease(offer,0,.13f)+ease(offer,.895f,1);
         bend=.24f*(ease(offer,0,.25f)-ease(offer,.25f,.45f));
     }
+    if (reject>0) bend=.88f*(ease(reject,0,.14f)-ease(reject,.14f,.37f));
+    float brace=ease(rest,0,.16f)-ease(rest,.84f,1);
+    float pant=brace*(.5f-.5f*cosf(6*PI*rest));
+    if (rest>0) bend=.68f*brace+.21f*pant;
     stride*=motion;
     airborne*=motion;
     float run = Clamp(fabsf(stride)*.24f,0,1);
@@ -339,6 +348,11 @@ void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne
         float step = s*Lerp(.248f*swing,.226f,air);
         float lift = air ? .09f-.061f*s : fmaxf(0,s*cosf(cycle)*run)*.147f;
         shoe(s,step,lift,navy);
+        if (brace>0) {
+            Vector3 knee=v(s*(.149f+.08f*brace),.245f,.107f*brace);
+            pipe3(v(s*.149f,.14f,0),knee,.082f,.1f,navy);
+            oval(knee.x,knee.y,knee.z,.104f,.094f,.1f,navy);
+        }
     }
 
     joint(.025f*swing,.391f+bounce*(1-air)-.13f*bend,0);
@@ -355,7 +369,7 @@ void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne
     plank(0,.523f,.309f,.071f,.052f,.018f,boot);
     if (pack) backpack();
     for (int s=-1; s<=1; s+=2)
-        hero_arm(s,-s*swing,air,bend,gold,glove,pulling,reject,offer);
+        hero_arm(s,-s*swing,air,bend,gold,glove,pulling,reject,offer,brace);
 
     // The two scarf ends stream behind the player at speed.
     float flap = .045f*sinf(time*7) + .041f*swing;
@@ -377,7 +391,8 @@ void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne
     rlRotatef(4*swing + 3*sinf(time*2),0,0,1);
     rlRotatef(-12*swing + 9*sinf(time*2.5f)*(1-run),0,1,0);
     rlRotatef(-5*run-12*bend,1,0,0);
-    helmet(time,run);
+    rlRotatef(-25*brace+7*pant,1,0,0);
+    helmet(time,run,pant);
     rlPopMatrix();
     rlPopMatrix();
     finish();

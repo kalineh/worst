@@ -103,13 +103,11 @@ static void minimap(const Game *g, float x, float y) {
         float a = i*PI/8;
         ui_diamond(cosf(a)*77,sinf(a)*77,i%4 ? 2 : 5,UI_CREAM);
     }
-    if (g->compass) {
-        static const char *dir[] = {"N","E","S","W"};
-        for (int i=0; i<4; i++) {
-            int px = roundf(cosf(i*PI/2)*82), py = roundf(sinf(i*PI/2)*82);
-            DrawCircle(px,py,14,UI_INK);
-            ui_label(ui_display,dir[i],px,py,20,UI_CREAM);
-        }
+    static const char *dir[] = {"N","E","S","W"};
+    for (int i=0; i<(g->compass ? 4 : 1); i++) {
+        int px = roundf(cosf(i*PI/2)*82), py = roundf(sinf(i*PI/2)*82);
+        DrawCircle(px,py,14,UI_INK);
+        ui_label(ui_display,dir[i],px,py,20,i ? UI_CREAM : UI_GOLD);
     }
     const Color road = {253,223,154,255};
     Vector2 altar = on_map(landmark(ALTAR));
@@ -284,7 +282,7 @@ static void explore(const Game *g, float left, float top) {
     if (g->breath>=0) {
         caption(TextFormat("Air   %.1f s",g->breath),bottom-198,25,216,NOTICE);
         meter(562,bottom-178,156,g->breath/3,SKYBLUE);
-    } else if (g->sprint>0) meter(570,bottom-15,140,g->sprint,UI_GOLD);
+    } else if (g->effort>0) meter(570,bottom-15,140,1-g->effort,g->rest_progress ? UI_CREAM : UI_GOLD);
 
 }
 

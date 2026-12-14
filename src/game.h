@@ -5,7 +5,7 @@
 
 typedef enum { TITLE, PLAY, PAUSE } Page;
 typedef enum { NONE, TALK, TUTORIAL, REVIEW, BOOK, REWARD, ENDING } Modal;
-typedef enum { SILENT, PICK, CRUNCH, COIN, TRIUMPH, SPLASH, BUMP, HOP, GROWL, PAGE, SPILL } Cue;
+typedef enum { SILENT, PICK, CRUNCH, COIN, TRIUMPH, SPLASH, BUMP, HOP, GROWL, PAGE, PANT, SPILL } Cue;
 enum { GOAL = 2000, LESSON_COUNT = 27, MAX_FRUIT = 240, CART_CAP = 80 };
 typedef struct {
     Vector3 pos, velocity;
@@ -33,7 +33,9 @@ typedef struct {
     bool dirty;
     b3WorldId world;
     b3BodyId bodies[MAX_FRUIT];
-    Vector3 eye;
+    Vector3 eye, step_delta;
+    float yaw_step, camera_length;
+    float effort, rest_progress;
     float yaw, pitch, accumulator, orbit;
     bool jump;
     Cue cue;

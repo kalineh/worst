@@ -79,6 +79,75 @@ static void test_game(void) {
     assert(!b3GetWorldCount());
 }
 
+static void test_camera(void) {
+    Game g={0};
+    game_start(&g);
+    assert(blocked(-6,1,0,.38f,0));
+    assert(!camera_blocked((Vector3){-6,1,1},0));
+    assert(!camera_blocked((Vector3){-4.9f,1,-10.8f},0));
+    assert(camera_blocked((Vector3){-10,2,5},0));
+    place(&g,(Vector3){-6,0,0});
+    g.pitch=0;
+    game_update(&g,(Input){0},dt);
+    assert(fabsf(g.camera_length-5.6f)<.001f);
+    // Sweep into a house, then clear it. Return to full length gradually.
+    place(&g,(Vector3){-10,0,0});
+    game_update(&g,(Input){0},dt);
+    assert(fabsf(g.camera_length-(5-.92f*2.2f-.13f))<.002f);
+    g.yaw=PI;
+    game_update(&g,(Input){0},dt);
+    assert(g.camera_length>2.85f && g.camera_length<3.4f);
+    ticks(&g,60,(Input){0});
+    assert(g.camera_length>5.59f);
+
+    game_start(&g);
+    place(&g,(Vector3){-17,ground_y(-17,13),13});
+    g.velocity.z=-4;
+    g.pitch=0;
+    game_update(&g,(Input){.forward=1},dt);
+    Camera3D a=game_camera(&g);
+    game_update(&g,(Input){.forward=1},dt/2);
+    Camera3D b=game_camera(&g);
+    game_update(&g,(Input){.forward=1},dt/2);
+    Camera3D c=game_camera(&g);
+    assert(Vector3Distance(b.target,Vector3Lerp(a.target,c.target,.5f))<.001f);
+    assert(a.position.z>b.position.z && b.position.z>c.position.z);
+    assert(!camera_blocked(c.position,0));
+    assert(g.camera_length>5.59f && c.position.y>c.target.y);
+    for (int i=0;i<90;i++) {
+        game_update(&g,(Input){.forward=1},dt/2);
+        Camera3D view=game_camera(&g);
+        assert(Vector3Distance(view.position,c.position)<.06f);
+        assert(g.camera_length>5.59f && !camera_blocked(view.position,0));
+        c=view;
+    }
+    game_title(&g);
+}
+
+static void test_stamina(void) {
+    Game g={0};
+    game_start(&g);
+    g.heading=g.yaw=PI;
+    for (int i=0;i<98;i++) game_update(&g,(Input){.forward=1,.tap=i%10==0},dt);
+    assert(g.stride>6 && !g.rest_progress && g.effort>.97f);
+    game_update(&g,(Input){.forward=1},dt);
+    assert(g.rest_progress && !g.sprint && !g.stride);
+    Vector3 stopped=g.player;
+    int pants=0;
+    for (int i=0;i<107;i++) {
+        if (g.cue==PANT) pants++;
+        g.cue=SILENT;
+        game_update(&g,(Input){.forward=1,.jump=true,.tap=true},dt);
+    }
+    assert(pants==3);
+    assert(g.rest_progress && Vector3Distance(g.player,stopped)<.001f);
+    game_update(&g,(Input){0},dt);
+    assert(!g.rest_progress && !g.effort);
+    ticks(&g,120,(Input){.forward=1});
+    assert(g.stride>3 && !g.effort);
+    game_title(&g);
+}
+
 static void test_tutorial(void) {
     Game g={0};
     game_start(&g);
@@ -480,7 +549,12 @@ static void test_square(void) {
     assert(g.reject && !strcmp(g.notice,"Bag is full"));
     int index=g.rejected;
     Vector3 p=g.fruit[index].pos;
-    ticks(&g,100,(Input){0});
+    ticks(&g,90,(Input){0});
+    assert(g.reject && g.rejected==index);
+    ticks(&g,6,(Input){0});
+    assert(g.rejected==-1 && g.reject);
+    assert(g.fruit[index].velocity.z < -1.8f && g.fruit[index].velocity.z > -2.1f);
+    ticks(&g,75,(Input){0});
     assert(!g.reject && g.bag==12 && g.count==count && Vector3Distance(p,g.fruit[index].pos)>1);
     game_title(&g);
 }
@@ -513,6 +587,8 @@ static void test_console(void) {
 
 int main(void) {
     test_game();
+    test_camera();
+    test_stamina();
     test_square();
     test_tutorial();
     test_quests();

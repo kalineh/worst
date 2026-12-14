@@ -323,7 +323,7 @@ static Target target(const Game *g) {
 
 void quest_prompt(Game *g) {
     g->prompt[0]=0;
-    if (g->flight || g->drowning || g->breath>=0 || !g->grounded) return;
+    if (g->flight || g->drowning || g->breath>=0 || !g->grounded || g->rest_progress) return;
     Target t=target(g);
     if (t.action) {
         bool continuous=t.action==PICK_UP && g->tribute>=250 && g->bag<12+g->pack;
@@ -398,7 +398,9 @@ void quest_input(Game *g, Input input) {
         if (g->bag>=12+g->pack) {
             g->reject=.001f;
             g->rejected=t.id;
-            g->bend=.36f;
+            g->jump=false;
+            g->velocity=Vector3Zero();
+            g->stride=0;
             notify(g,BUMP,"Bag is full");
             lesson_queue(g,6);
             break;

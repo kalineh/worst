@@ -7,6 +7,7 @@ static inline bool near_point(Vector3 a, Vector3 b, float range) {
     return Vector3DistanceSqr(a,b) <= range*range;
 }
 
+Vector3 render_player(const Game *g);
 void focus_on(Game *g, Vector3 subject);
 float focus_amount(const Game *g);
 void apple_toss(Game *g);

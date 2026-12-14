@@ -26,7 +26,7 @@ Use an absurdly remote goal to give the smaller adventures context. The player s
 | Learn to swim | Die in three seconds instead of immediately. |
 | Find the ancient treasure | Carry a radiant golden apple over your head all the way to the altar. Watch the number advance by one. |
 | Obtain running shoes | Walk faster. |
-| Improve the map | A compass reveals that west has been up this entire time. |
+| Improve the map | The map already marks north on the right. The compass adds the three remaining letters. |
 | Fast travel | Become a magical sparkle proceeding at walking speed. |
 | Gain an audience with the king | Admission to the royal orchard. Let one reward actually help. There are still 2,000 apples to handle. |
 
@@ -34,7 +34,11 @@ Use an absurdly remote goal to give the smaller adventures context. The player s
 
 Tank steering. Backpedalling beats walking by about 30%. Pump sprint to build a run-up, commit to the jump, and wait out the landing. Preserve momentum, limited air steering, a collision-aware orbit camera and a readable silhouette. No ledge grab. Tune the delay from normal-speed play. Skip the slope balance button.
 
-Every loose apple is a physical object. Bend to pick up one. Say "Got one apple". When full, lift it, shake your head, say "Bag is full" and toss it back into the world. Put eating close to collecting. Apples roll downhill. Show a pile, a cart and a hill together so the player can predict the accident.
+Taps build speed. A full sprint lasts 1.65 seconds on the ground. Emptying the bar makes the hero stop with his hands on his knees for three breaths over 1.8 seconds. Let a jump finish before he needs to catch his breath.
+
+The camera rides over gentle hills. Solid buildings and cliffs bring it closer. Low fences, signs, the well and the altar stay solid for the player while the camera passes through them.
+
+Every loose apple is a physical object. Bend to pick up one. Say "Got one apple". When full, lift it, shake your head, say "Bag is full" and toss it back into the world. Give the refusal 1.85 seconds and let the apple roll a short distance. Put eating close to collecting. Apples roll downhill. Show a pile, a cart and a hill together so the player can predict the accident.
 
 Keep two routes viable. A pedestrian carries 12 or 13 at a time. Greg's cart holds 80 and steers differently. Load one at a time, take a corner too fast or hit an obstacle, watch the apples scatter and pick them up again. A player who hates the cart can leave it behind.
 

@@ -25,10 +25,28 @@ static Sound phrase(const int *notes, int n, float beat, float decay) {
     return sound;
 }
 
+// A short, soft exhale. Filter the noise and let the pitch fall with the chest.
+static Sound pant(void) {
+    enum { length = RATE*2/5 };
+    short samples[length];
+    unsigned seed=42;
+    float air=0;
+    for (int i=0;i<length;i++) {
+        float t=(float)i/RATE;
+        seed=seed*1664525u+1013904223u;
+        air+=.28f*((seed>>16)/32768.f-1-air);
+        float voice=sinf(2*PI*t*(218-98*t));
+        float envelope=sinf(PI*i/length);
+        samples[i]=(short)(envelope*envelope*(5400*air+950*voice));
+    }
+    return LoadSoundFromWave((Wave){length,RATE,16,1,samples});
+}
+
 void sound_init(void) {
     InitAudioDevice();
     ready=IsAudioDeviceReady();
     if (!ready) return;
+    sounds[PANT]=pant();
     sounds[PICK]=phrase((int[]){76,83},2,.085f,18);
     sounds[CRUNCH]=phrase((int[]){46,52,40,35},4,.042f,38);
     sounds[COIN]=phrase((int[]){76,79,84},3,.12f,13);

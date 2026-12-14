@@ -125,16 +125,17 @@ static bool obstacle(float x, float z, float y, float r, unsigned access, bool c
     if (!(access & OPEN_BRIDGE) && (!camera || y < 1.8f) && fabsf(x) < 2.3f+r && fabsf(z+32) < 3.2f+r) return true;
     if ((!(access & OPEN_ORCHARD) || (camera && y>2.9f)) && fabsf(x-24) < 2+r && fabsf(z+44) < .21f+r) return true;
     if (x > -7-r && x < 11+r && z < -55+r) return true;
-    if ((!camera || y < 1.3f) && dist2(x,z,places[ALTAR]) < sq(1.05f+r)) return true;
-    if (dist2(x,z,places[WELL]) < sq(1.1f+r)) return true;
-    if (!camera && dist2(x,z,places[DECREE])<sq(.37f+r)) return true;
     if (sq(x+38)+sq(z-15) < sq(2.55f+r)) return true;
-    if (!camera || y < 2)
+    // Low props stop the player and cart without pushing the camera in.
+    if (!camera) {
+        if (dist2(x,z,places[ALTAR]) < sq(1.05f+r)) return true;
+        if (dist2(x,z,places[WELL]) < sq(1.1f+r)) return true;
+        if (dist2(x,z,places[DECREE])<sq(.37f+r)) return true;
         for (int i = 0; i < COUNT(signs); i++)
             if (fabsf(x-signs[i].x) < r+1.25f && fabsf(z-signs[i].z) < r+.1f) return true;
-    if (!camera || y < field(x,z)+1.25f)
         for (int i = 0; i < COUNT(fences); i++)
             if (line_dist2(x,z,fences[i]) < sq(r+.1f)) return true;
+    }
     if (!camera || y < 2.1f)
         for (int i = 0; i < COUNT(garden); i++)
             if (line_dist2(x,z,garden[i]) < sq(r+.28f)) return true;
@@ -142,7 +143,7 @@ static bool obstacle(float x, float z, float y, float r, unsigned access, bool c
         House h = houses[i];
         if (fabsf(x-h.x) < h.size*2.6f+r && fabsf(z-h.z) < h.size*2.2f+r) return true;
     }
-    float trunk = camera && y > field(x,z)+2 ? 2.57f : .36f;
+    float trunk = camera ? Lerp(.36f,2.57f,Clamp((y-field(x,z)-1.65f)/.85f,0,1)) : .36f;
     for (int i = 0; i < COUNT(trees); i++)
         if (dist2(x,z,trees[i]) < sq(trunk+r)) return true;
     for (int i = 0; i < COUNT(shade_trees); i++)
@@ -154,8 +155,19 @@ bool blocked(float x, float z, float y, float r, unsigned access) {
     return obstacle(x,z,y,r,access,false);
 }
 
+// Lift the view over smooth hills. Cliff faces and buildings still shorten the boom.
+float camera_pitch_limit(Vector3 target, Vector3 forward, float reach) {
+    float slope=-1;
+    for (int i=1;i<=10;i++) {
+        float d=reach*i/10;
+        float floor=field(target.x-forward.x*d,target.z-forward.z*d);
+        slope=fmaxf(slope,(floor+.42f-target.y)/d);
+    }
+    return -atanf(slope);
+}
+
 bool camera_blocked(Vector3 p, unsigned access) {
-    return obstacle(p.x,p.z,p.y-.26f,.13f,access,true);
+    return obstacle(p.x,p.z,p.y-.38f,.13f,access,true);
 }
 
 // Bake the landscape in one pass. Separate meshes move only when a tree is

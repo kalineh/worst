@@ -51,36 +51,67 @@ void game_escape(Game *g) {
     } else if (g->page==PAUSE) g->page=PLAY;
 }
 
+// Draw the hero and the camera at the same point between physics ticks.
+static float step_lag(const Game *g) {
+    return Clamp(1-60*g->accumulator,0,1);
+}
+
+Vector3 render_player(const Game *g) {
+    return Vector3Subtract(g->player,Vector3Scale(g->step_delta,step_lag(g)));
+}
+
+static Vector3 camera_target(const Game *g) {
+    Vector3 target=render_player(g);
+    if (g->drowning) target.y=0;
+    target.y+=1.12f;
+    return target;
+}
+
+static float camera_reach(const Game *g) {
+    return g->pulling ? 7.6f : 5.6f;
+}
+
 static Vector3 direction(const Game *g) {
-    Vector3 dir=Vector3Scale(facing(g->yaw),cosf(g->pitch));
-    dir.y=sinf(g->pitch);
+    float yaw=g->free_camera ? g->yaw : g->yaw-g->yaw_step*step_lag(g);
+    float pitch=g->pulling && !g->free_camera ? fminf(g->pitch,-.48f) : g->pitch;
+    Vector3 forward=facing(yaw);
+    if (!g->free_camera) pitch=fminf(pitch,camera_pitch_limit(camera_target(g),forward,camera_reach(g)));
+    Vector3 dir=Vector3Scale(forward,cosf(pitch));
+    dir.y=sinf(pitch);
     return dir;
+}
+
+static float camera_range(const Game *g,Vector3 target,Vector3 dir) {
+    const float limit=camera_reach(g);
+    unsigned access=world_access(g);
+    float lo=.4f;
+    while (lo<limit) {
+        float hi=fminf(limit,lo+.14f);
+        if (camera_blocked(Vector3Subtract(target,Vector3Scale(dir,hi)),access)) {
+            // Refine the contact rather than snapping to the nearest sample.
+            for (int i=0;i<7;i++) {
+                float mid=(lo+hi)*.5f;
+                if (camera_blocked(Vector3Subtract(target,Vector3Scale(dir,mid)),access)) hi=mid;
+                else lo=mid;
+            }
+            return lo;
+        }
+        lo=hi;
+    }
+    return limit;
 }
 
 static Camera3D follow_camera(const Game *g) {
     Camera3D cam={.up={0,1,0},.fovy=g->fov,.projection=CAMERA_PERSPECTIVE};
+    Vector3 dir=direction(g);
     if (g->free_camera) {
         cam.position=g->eye;
-        cam.target=Vector3Add(g->eye,direction(g));
-        return cam;
+        cam.target=Vector3Add(g->eye,dir);
+    } else {
+        cam.target=camera_target(g);
+        float length=g->camera_length>0 ? g->camera_length : camera_range(g,cam.target,dir);
+        cam.position=Vector3Subtract(cam.target,Vector3Scale(dir,length));
     }
-    cam.target=Vector3Add(g->player,(Vector3){0,1.12f,0});
-    Vector3 dir=direction(g);
-    if (g->pulling && g->pitch>-.48f) {
-        dir=Vector3Scale(facing(g->yaw),cosf(.48f));
-        dir.y=-sinf(.48f);
-    }
-    // Sweep the camera boom against the same terrain and structures as the player.
-    float length=g->pulling ? 7.6f : 5.6f;
-    for (float d=.45f;d<=length;d+=.14f) {
-        Vector3 eye=Vector3Subtract(cam.target,Vector3Scale(dir,d));
-        if (camera_blocked(eye,world_access(g))) {
-            length=fmaxf(.55f,d-.16f);
-            break;
-        }
-    }
-    if (g->drowning) cam.target.y=1.12f;
-    cam.position=Vector3Subtract(cam.target,Vector3Scale(dir,length));
     return cam;
 }
 
@@ -141,6 +172,7 @@ void game_free_camera(Game *g) {
     if (!g->free_camera) g->eye=game_camera(g).position;
     else { g->pitch=-.31f; g->yaw=g->heading; }
     g->free_camera=!g->free_camera;
+    g->camera_length=g->yaw_step=0;
     g->jump=false;
 }
 
@@ -156,7 +188,7 @@ static void move(Game *g, Input input, float dt) {
     g->orbit-=dt;
     if (g->orbit<=0 && input.forward)
         g->yaw+=atan2f(sinf(g->heading-g->yaw),cosf(g->heading-g->yaw))*dt*4;
-    g->sprint=fmaxf(0,g->sprint-dt*.68f);
+    g->sprint=fmaxf(0,g->sprint-dt*.61f);
     float speed=g->shoes ? 5.1f : 4;
     if (input.forward<0) speed=g->tribute>=1500 ? 7.8f : 5.2f;
     if (input.forward>0) speed=Lerp(speed,7.6f,g->sprint);
@@ -223,6 +255,19 @@ static void move(Game *g, Input input, float dt) {
         if (g->backwards>=6) lesson_queue(g,2);
         if (previous<1000 && g->backwards>=1000) notify(g,TRIUMPH,"Achievement: Getting somewhere   |   1 km backwards");
     }
+    // Taps set the pace. Only running on the ground spends stamina.
+    if (g->grounded && g->breath<0 && !g->drowning) {
+        if (input.forward>0 && g->sprint>0 && speed>0 && g->stride>0) {
+            g->effort+=dt/1.65f;
+            if (g->effort>=.9999f) {
+                g->effort=1;
+                g->rest_progress=.001f;
+                g->cue=PANT;
+                g->stride=g->sprint=0;
+                v=Vector3Zero();
+            }
+        } else g->effort=fmaxf(0,g->effort-dt/1.8f);
+    }
     g->player=p;
     g->velocity=v;
 }
@@ -270,7 +315,7 @@ void game_update(Game *g, Input input, float dt) {
         g->eye=Vector3Add(g->eye,Vector3Scale(Vector3Normalize(fly),dt*(input.fast ? 24 : 6)));
         return;
     }
-    if (!g->flight && !g->drowning && !g->reject && !g->offer && !g->pickup) {
+    if (!g->flight && !g->drowning && !g->reject && !g->offer && !g->pickup && !g->rest_progress) {
         g->jump|=input.jump;
         if (input.tap) g->sprint=fminf(1,g->sprint+.38f);
         quest_input(g,input);
@@ -280,17 +325,25 @@ void game_update(Game *g, Input input, float dt) {
     g->accumulator+=dt;
     while (g->accumulator>=tick) {
         g->accumulator-=tick;
+        Vector3 start=g->player;
+        float yaw=g->yaw;
         g->time+=tick;
         g->recovery=fmaxf(0,g->recovery-tick);
         g->bend=fmaxf(0,g->bend-tick);
         g->shake=fmaxf(0,g->shake-tick*1.5f);
         g->notice_time=fmaxf(0,g->notice_time-tick);
         if (g->reject>0) {
-            g->reject+=tick;
+            g->reject+=tick/1.85f;
             if (g->reject>=.86f && g->rejected>=0) apple_toss(g);
             if (g->reject>=1) g->reject=0;
         }
-        if (g->drowning>0) {
+        if (g->rest_progress>0) {
+            int breath=(int)(3*g->rest_progress);
+            g->rest_progress+=tick/1.8f;
+            if (g->rest_progress<1 && (int)(3*g->rest_progress)>breath) g->cue=PANT;
+            g->effort=fmaxf(0,1-g->rest_progress);
+            if (g->rest_progress>=1) g->rest_progress=0;
+        } else if (g->drowning>0) {
             g->drowning=fmaxf(0,g->drowning-tick);
             g->player.y-=tick*2.6f;
             if (!g->drowning) {
@@ -301,10 +354,18 @@ void game_update(Game *g, Input input, float dt) {
             }
         } else if (g->flight) travel(g,tick);
         else if (!g->offer && !g->pickup) move(g,input,tick);
-        if (!g->offer) cart_step(g,tick,input.right);
+        g->yaw_step=g->yaw-yaw;
+        g->step_delta=Vector3Subtract(g->player,start);
+        if (Vector3LengthSqr(g->step_delta)>1) g->step_delta=Vector3Zero();
+        if (!g->offer) cart_step(g,tick,g->rest_progress ? 0 : input.right);
         apples_step(g,tick);
-        if (!g->drowning && !g->reject) quest_step(g,tick);
+        if (!g->drowning && !g->reject && !g->rest_progress) quest_step(g,tick);
         if (g->modal!=NONE) break;
     }
+    // Retract immediately to keep a clear view, ease back out after an obstruction.
+    float range=camera_range(g,camera_target(g),direction(g));
+    if (g->camera_length>0 && range>g->camera_length)
+        range=Lerp(g->camera_length,range,1-expf(-9*dt));
+    g->camera_length=range;
     quest_prompt(g);
 }

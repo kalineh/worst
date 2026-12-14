@@ -220,7 +220,7 @@ static const char *capture_view(int index, Game *g, Console *c) {
             g->yaw=PI;
             g->bag=12;
             game_update(g,(Input){.use=true},.06f);
-            for (int i=0;i<5;i++) game_update(g,(Input){0},.1f);
+            for (int i=0;i<8;i++) game_update(g,(Input){0},.1f);
             return "full";
         case 29:
             game_start(g);
@@ -243,10 +243,18 @@ static const char *capture_view(int index, Game *g, Console *c) {
             g->yes_right=true;
             return "review-no";
         case 33:
+            game_start(g);
+            g->heading=PI;
+            g->yaw=.9f;
+            g->orbit=4;
+            for (int i=0;i<150;i++)
+                game_update(g,(Input){.forward=1,.tap=i%10==0},1.f/60);
+            return "exhausted";
+        case 34:
             game_title(g);
             g->demo=true;
             return "demo";
-        case 34:
+        case 35:
             game_title(g);
             c->open = g->profiler = false;
             SetWindowSize(800, 600);
@@ -296,7 +304,7 @@ int main(int argc, char **argv) {
             if (frame % 2 == 0) view = capture_view(frame/2, &game, &console);
             if (!view) break;
         } else if (replay) {
-            if (frame==810) break;
+            if (frame==1290) break;
             Input in = {.forward=frame<240 ? 1 : -1, .right=frame<45 || (frame>135 && frame<185),
                         .tap=frame%12==0, .jump=frame==73 || frame==202};
             if (frame==420) {
@@ -311,19 +319,33 @@ int main(int argc, char **argv) {
                 game.bag=12;
                 in.use=true;
             }
-            if (frame==630) {
+            if (frame==750) {
                 game_start(&game);
                 game.player=(Vector3){0,0,-4};
                 game.bag=2;
                 in.use=true;
             }
-            if (frame==720) {
+            if (frame==840) {
                 game_start(&game);
                 game.player=(Vector3){-12,0,-6};
                 game.yaw=1.1f;
                 game.tutorial=true;
                 in.use=true;
             }
+            if (frame==930) {
+                game_start(&game);
+                game.heading=game.yaw=PI;
+            }
+            if (frame>=930 && frame<1140) {
+                in=(Input){.forward=1,.tap=frame%10==0};
+                if (frame>=1040 && frame<1100) in.look.x=16;
+            }
+            if (frame==1140) {
+                game_start(&game);
+                game.player=(Vector3){-17,ground_y(-17,13),13};
+                game.pitch=0;
+            }
+            if (frame>=1140) in=(Input){.forward=1};
             game_update(&game,in,1.f/60);
         } else {
             apply_graphics(&game);

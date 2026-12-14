@@ -34,8 +34,8 @@ void apple_toss(Game *g) {
     Vector3 p=Vector3Add(g->player,Vector3Add(Vector3Scale(dir,.4f),Vector3Scale(side,.7f)));
     if (blocked(p.x,p.z,g->player.y,.2f,world_access(g)) || in_water(p.x,p.z)) p=g->player;
     p.y+=1.3f;
-    Vector3 v=Vector3Add(Vector3Scale(dir,3.4f),Vector3Scale(side,1.35f));
-    v.y=1.15f;
+    Vector3 v=Vector3Add(Vector3Scale(dir,1.95f),Vector3Scale(side,.8f));
+    v.y=.68f;
     a->pos=p;
     a->velocity=v;
     b3BodyId body=g->bodies[g->rejected];
