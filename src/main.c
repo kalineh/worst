@@ -45,6 +45,7 @@ static Input controls(void) {
         .hitch = IsKeyPressed(KEY_R),
         .travel = IsKeyPressed(KEY_T),
         .choice = (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) - (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A)),
+        .vertical = (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) - (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)),
         .jump = IsKeyPressed(KEY_SPACE),
         .fast = IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT)
     };
@@ -79,15 +80,18 @@ static const char *capture_view(int index, Game *g, Console *c) {
             g->player=(Vector3){-12,0,-6};
             game_update(g,(Input){.use=true},1.f/60);
             for (int i=0;i<8;i++) game_update(g,(Input){0},.1f);
+            for (int i=0;i<3;i++) game_update(g,(Input){0},.1f);
             return "tutorial";
         case 7:
             game_start(g);
             game_update(g,(Input){.journal=true},1.f/60);
+            for (int i=0;i<3;i++) game_update(g,(Input){0},.1f);
             return "journal";
         case 8:
             game_start(g);
             g->visit=g->notice_time=0;
             game_update(g,(Input){0},.05f);
+            for (int i=0;i<3;i++) game_update(g,(Input){0},.1f);
             return "demon";
         case 9:
             game_start(g);
@@ -131,6 +135,7 @@ static const char *capture_view(int index, Game *g, Console *c) {
             game_start(g);
             g->player=landmark(SUMMIT);
             game_update(g,(Input){.use=true},.05f);
+            for (int i=0;i<3;i++) game_update(g,(Input){0},.1f);
             return "power-glove";
         case 16:
             game_start(g);
@@ -139,6 +144,7 @@ static const char *capture_view(int index, Game *g, Console *c) {
             g->bag=1;
             game_update(g,(Input){.use=true},.05f);
             for (int i=0;i<8;i++) game_update(g,(Input){0},.1f);
+            for (int i=0;i<3;i++) game_update(g,(Input){0},.1f);
             return "backpack";
         case 17:
             game_start(g);
@@ -147,6 +153,7 @@ static const char *capture_view(int index, Game *g, Console *c) {
             g->tribute=1999;
             game_update(g,(Input){.use=true},.05f);
             for (int i=0;i<8;i++) game_update(g,(Input){0},.1f);
+            for (int i=0;i<3;i++) game_update(g,(Input){0},.1f);
             return "ending";
         case 18:
             game_start(g);
@@ -196,6 +203,7 @@ static const char *capture_view(int index, Game *g, Console *c) {
             g->greg_step=1;
             g->notice_time=0;
             game_update(g,(Input){0},.1f);
+            for (int i=0;i<3;i++) game_update(g,(Input){0},.1f);
             return "bubble";
         case 25:
             game_start(g);
@@ -212,7 +220,9 @@ static const char *capture_view(int index, Game *g, Console *c) {
             for (int i=0;i<12;i++) game_update(g,(Input){0},.1f);
             return "crier";
         case 27:
-            for (int i=0;i<17;i++) game_update(g,(Input){.held=true},.1f);
+            for (int i=0;i<5;i++) game_update(g,(Input){.held=true},.1f);
+            for (int i=0;i<5;i++) game_update(g,(Input){0},.1f);
+            for (int i=0;i<10;i++) game_update(g,(Input){.held=true},.1f);
             return "decree";
         case 28:
             game_start(g);
@@ -234,15 +244,28 @@ static const char *capture_view(int index, Game *g, Console *c) {
             g->lesson_delay=0;
             g->still=2;
             game_update(g,(Input){.right=1},.05f);
+            for (int i=0;i<3;i++) game_update(g,(Input){0},.1f);
             return "turning";
         case 31:
-            for (int i=0;i<80;i++) game_update(g,(Input){.held=true},.1f);
-            g->yes_right=false;
+            for (int i=0;i<85 && g->modal==TUTORIAL;i++) game_update(g,(Input){.held=true},.1f);
+            for (int i=0;i<3;i++) game_update(g,(Input){0},.1f);
+            g->review_mode=REVIEW_ROW;
+            g->yes_second=false;
             return "review-yes";
         case 32:
-            g->yes_right=true;
+            g->yes_second=true;
             return "review-no";
         case 33:
+            g->review_mode=REVIEW_COLUMN;
+            return "review-column";
+        case 34:
+            g->review_mode=REVIEW_WAIT;
+            game_update(g,(Input){0},.1f);
+            return "review-wait";
+        case 35:
+            g->review_mode=REVIEW_COUNT;
+            return "review-count";
+        case 36:
             game_start(g);
             g->heading=PI;
             g->yaw=.9f;
@@ -250,11 +273,11 @@ static const char *capture_view(int index, Game *g, Console *c) {
             for (int i=0;i<150;i++)
                 game_update(g,(Input){.forward=1,.tap=i%10==0},1.f/60);
             return "exhausted";
-        case 34:
+        case 37:
             game_title(g);
             g->demo=true;
             return "demo";
-        case 35:
+        case 38:
             game_title(g);
             c->open = g->profiler = false;
             SetWindowSize(800, 600);
@@ -304,7 +327,7 @@ int main(int argc, char **argv) {
             if (frame % 2 == 0) view = capture_view(frame/2, &game, &console);
             if (!view) break;
         } else if (replay) {
-            if (frame==1290) break;
+            if (frame==1460) break;
             Input in = {.forward=frame<240 ? 1 : -1, .right=frame<45 || (frame>135 && frame<185),
                         .tap=frame%12==0, .jump=frame==73 || frame==202};
             if (frame==420) {
@@ -346,7 +369,14 @@ int main(int argc, char **argv) {
                 game.pitch=0;
             }
             if (frame>=1140) in=(Input){.forward=1};
+            if (frame==1290) {
+                game_start(&game);
+                tutorial_open(&game);
+                game.required_hold=1;
+            }
+            if (frame>=1290) in=(Input){.held=frame>=1310 && frame<1370,.use=frame==1420,.choice=-1};
             game_update(&game,in,1.f/60);
+            if (frame>=1290 && game.modal==REVIEW) game.review_mode=REVIEW_COUNT;
         } else {
             apply_graphics(&game);
             if (game.naming && !IsKeyPressed(KEY_ESCAPE)) save_input(&game);
@@ -373,7 +403,7 @@ int main(int argc, char **argv) {
         profile.ui_ms = (GetTime()-ui)*1000;
         profile.frame[profile.next] = GetFrameTime()*1000;
         profile.next = (profile.next+1)%180;
-        if ((capture && frame % 2) || (replay && frame%30==0) || (!capture && !replay && IsKeyPressed(KEY_F12))) {
+        if ((capture && frame % 2) || (replay && frame%(frame>=1290 ? 5 : 30)==0) || (!capture && !replay && IsKeyPressed(KEY_F12))) {
             if (!DirectoryExists("../artifacts")) MakeDirectory("../artifacts");
             Image image = LoadImageFromScreen();
             const char *path = TextFormat("../artifacts/%s.png", capture ? view : replay ? TextFormat("motion-%03d",frame) : "screenshot");

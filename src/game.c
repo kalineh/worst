@@ -11,6 +11,7 @@ void notify(Game *g, Cue sound, const char *format, ...) {
     va_start(args,format);
     vsnprintf(g->notice,sizeof g->notice,format,args);
     va_end(args);
+    g->notice_age=0;
     g->notice_time=3.2f;
     g->cue=sound;
 }
@@ -44,7 +45,7 @@ void game_escape(Game *g) {
     else if (g->confirm_restart || g->confirm_load) g->confirm_restart=g->confirm_load=false;
     else if (g->naming) g->naming=false;
     else if (g->graphics) g->graphics=false;
-    else if (g->page==PLAY && g->modal==BOOK) { g->modal=NONE; lesson_queue(g,10); }
+    else if (g->page==PLAY && g->modal==BOOK) g->closing=true;
     else if (g->page==PLAY) {
         g->page=PAUSE;
         game_save(g);
@@ -296,6 +297,8 @@ static void travel(Game *g,float dt) {
 void game_update(Game *g, Input input, float dt) {
     if (g->page!=PLAY || g->graphics || g->debug) return;
     dt=Clamp(dt,0,.1f);
+    if (!input.held) g->release_e=false;
+    if (g->release_e) input.held=input.use=false;
     if (!g->free_camera && g->modal!=NONE) {
         modal_input(g,input,dt);
         return;
@@ -331,6 +334,7 @@ void game_update(Game *g, Input input, float dt) {
         g->recovery=fmaxf(0,g->recovery-tick);
         g->bend=fmaxf(0,g->bend-tick);
         g->shake=fmaxf(0,g->shake-tick*1.5f);
+        if (g->notice_time>0) g->notice_age+=tick;
         g->notice_time=fmaxf(0,g->notice_time-tick);
         if (g->reject>0) {
             g->reject+=tick/1.85f;

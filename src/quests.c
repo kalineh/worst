@@ -53,6 +53,9 @@ const char *objective(const Game *g) { return current(g).text; }
 Vector3 destination(const Game *g) { return current(g).point; }
 
 static void panel(Game *g, Modal modal, const char *speaker, const char *title, const char *message) {
+    if (modal!=BOOK || g->modal!=BOOK) g->panel_open=0;
+    if (g->modal==NONE) g->backdrop=0;
+    g->closing=false;
     g->modal=modal;
     g->hold=g->dialogue_time=0;
     g->required_hold=(modal==TALK || modal==REWARD || modal==ENDING) ? .5f : 0;
@@ -108,42 +111,55 @@ static void journal(Game *g) {
     panel(g,BOOK,pages[i],titles[i],i==6 ? g->copy : entries[i]);
 }
 
-void modal_input(Game *g, Input input, float dt) {
-    if (g->modal==REWARD) g->ceremony+=dt;
-    if (g->modal==TALK) {
-        g->dialogue_time+=dt;
-        if (g->dialogue_time<(g->focus ? .96f : .24f)) return;
-    }
-    if (g->required_hold>0) {
-        g->hold=input.held ? g->hold+dt : 0;
-        if (g->hold+.0001f<g->required_hold) return;
-        g->hold=g->required_hold=0;
-    }
+static void ask_review(Game *g) {
+    // Column zero repeats on No, column one repeats on Yes.
+    static const char *const questions[][2]={
+        {"Did you understand everything?", "Would you like to read that again?"},
+        {"Are you ready to proceed?", "Do you require any further explanation?"},
+        {"Have you finished reading?", "Shall we go over that once more?"}
+    };
+    int roll=GetRandomValue(1,100);
+    g->review_mode=roll<=40 ? REVIEW_ROW : roll<=65 ? REVIEW_COLUMN : roll<=85 ? REVIEW_WAIT : REVIEW_COUNT;
+    g->yes_second=GetRandomValue(0,1);
+    g->selected_second=false;
+    g->repeat_yes=GetRandomValue(0,1);
+    g->repetitions=1;
+    g->reflection=(float)GetRandomValue(3,6);
+    const char *question=questions[GetRandomValue(0,2)][g->repeat_yes];
+    panel(g,REVIEW,"Department of Education","Are you quite sure?",question);
+}
+
+static bool repeat_requested(const Game *g) {
+    if (g->review_mode==REVIEW_WAIT) return false;
+    if (g->review_mode==REVIEW_COUNT) return g->repetitions>0;
+    bool yes=g->selected_second==g->yes_second;
+    return yes==g->repeat_yes;
+}
+
+static void finish_panel(Game *g) {
+    g->closing=false;
+    g->hold=g->required_hold=0;
     if (g->modal==BOOK) {
-        if (input.journal || input.use) { g->modal=NONE; lesson_queue(g,10); }
-        else if (input.choice) {
-            g->book_page=(g->book_page+input.choice+7)%7;
-            journal(g);
+        g->modal=NONE;
+        lesson_queue(g,10);
+    } else if (g->modal==TUTORIAL || g->modal==REVIEW) {
+        if (g->modal==TUTORIAL) {
+            if (!g->repeats_left) { ask_review(g); return; }
+            if (--g->repeats_left) { lesson(g,g->lesson_id); return; }
+        } else if (repeat_requested(g)) {
+            if (g->lesson_id!=25) lesson_queue(g,25);
+            if (g->review_mode==REVIEW_COUNT) g->repeats_left=g->repetitions;
+            lesson(g,g->lesson_id);
+            return;
         }
-    } else if (g->modal==TUTORIAL) {
-        g->yes_right=GetRandomValue(0,1);
-        g->review_right=false;
-        panel(g,REVIEW,"Department of Education","Are you quite sure?","Would you like to review this information again?");
-    } else if (g->modal==REVIEW) {
-        if (input.choice) g->review_right=input.choice>0;
-        if (input.use) {
-            if (g->review_right==g->yes_right) {
-                if (g->lesson_id!=25) lesson_queue(g,25);
-                lesson(g,g->lesson_id);
-            } else {
-                if (g->lesson_id==1) g->tutorial=true;
-                g->lesson_mask|=1u<<g->lesson_id;
-                g->modal=NONE;
-                g->dirty=true;
-                g->lesson_delay=10;
-                if (g->lesson_id==1) lesson_queue(g,16);
-            }
+        if (g->lesson_id==1) {
+            g->tutorial=true;
+            lesson_queue(g,16);
         }
+        g->lesson_mask|=1u<<g->lesson_id;
+        g->modal=NONE;
+        g->dirty=true;
+        g->lesson_delay=10;
     } else if (g->modal==TALK) {
         if (g->announcing) {
             g->announcing=false;
@@ -170,6 +186,52 @@ void modal_input(Game *g, Input input, float dt) {
         g->modal=NONE;
         g->cue=PAGE;
     }
+}
+
+void modal_input(Game *g, Input input, float dt) {
+    if (g->modal==REWARD) g->ceremony+=dt;
+    if (g->modal==TALK) {
+        g->dialogue_time+=dt;
+        if (g->focus && g->dialogue_time<.72f) return;
+    }
+    if (g->closing) {
+        g->panel_open=fmaxf(0,g->panel_open-dt/.16f);
+        // Keep the background dimmed between two sheets of the same lesson.
+        bool another=(g->modal==TUTORIAL && g->repeats_left!=1) ||
+                     (g->modal==REVIEW && repeat_requested(g));
+        if (!another) g->backdrop=g->panel_open;
+        if (g->panel_open==0) finish_panel(g);
+        return;
+    }
+    if (g->panel_open<1) {
+        g->panel_open=fminf(1,g->panel_open+dt/.24f);
+        g->backdrop=fmaxf(g->backdrop,g->panel_open);
+        return;
+    }
+    if (g->modal==BOOK) {
+        if (input.journal || input.use) g->closing=true;
+        else if (input.choice) {
+            g->book_page=(g->book_page+input.choice+7)%7;
+            journal(g);
+        }
+    } else if (g->modal==REVIEW) {
+        if (g->review_mode==REVIEW_WAIT) {
+            g->reflection=fmaxf(0,g->reflection-dt);
+            g->closing=g->reflection<=0;
+        } else {
+            if (g->review_mode==REVIEW_COUNT) {
+                g->repetitions=(int)Clamp(g->repetitions+input.choice,0,3);
+            } else {
+                int move=g->review_mode==REVIEW_COLUMN ? input.vertical : input.choice;
+                if (move) g->selected_second=move>0;
+            }
+            g->closing=input.use;
+        }
+    } else {
+        g->hold=input.held ? g->hold+dt : 0;
+        g->closing=g->hold+.0001f>=g->required_hold;
+    }
+    if (g->closing && input.held) g->release_e=true;
 }
 
 // Commit a single delivery at impact. Closing mid-toss leaves it in its source.

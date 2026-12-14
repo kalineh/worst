@@ -21,15 +21,17 @@ static void place(Game *g,Vector3 p) {
 
 static void finish_hold(Game *g) {
     Modal before=g->modal;
-    assert(g->required_hold==.5f || g->required_hold==2);
+    ticks(g,g->focus ? 60 : 15,(Input){0});
+    assert(g->panel_open==1 && g->required_hold>0);
     ticks(g,(int)(60*g->required_hold)-1,(Input){.held=true});
-    assert(g->modal==before);
+    assert(g->modal==before && !g->closing);
     game_update(g,(Input){.held=true},dt);
+    assert(g->closing);
+    ticks(g,10,(Input){0});
 }
 
 static void finish_talk(Game *g) {
     assert(g->modal==TALK);
-    ticks(g,60,(Input){0});
     finish_hold(g);
     assert(g->modal!=TALK);
     if (g->return_time>0 && g->modal==NONE) ticks(g,26,(Input){0});
@@ -164,27 +166,45 @@ static void test_tutorial(void) {
     assert(g.modal==TUTORIAL);
     game_update(&g,(Input){0},dt);
     assert(!g.hold);
-    ticks(&g,480,(Input){.held=true});
-    assert(g.modal==REVIEW && !g.review_right);
-    bool yes_right=g.yes_right;
+    finish_hold(&g);
+    assert(g.modal==REVIEW && !g.selected_second && g.backdrop==1);
+    ticks(&g,15,(Input){0});
+    g.review_mode=REVIEW_ROW;
+    bool yes_second=g.yes_second;
     ticks(&g,2,(Input){.choice=1});
-    assert(g.review_right && g.yes_right==yes_right);
+    assert(g.selected_second && g.yes_second==yes_second);
     game_update(&g,(Input){.choice=-1},dt);
-    assert(!g.review_right && g.yes_right==yes_right);
-    game_update(&g,(Input){.choice=yes_right ? 1 : -1,.use=true},dt);
-    assert(g.modal==TUTORIAL);
-    ticks(&g,480,(Input){.held=true});
-    game_update(&g,(Input){.choice=g.yes_right ? -1 : 1},dt);
-    game_update(&g,use,dt);
+    assert(!g.selected_second && g.yes_second==yes_second);
+    game_update(&g,(Input){.choice=g.repeat_yes==yes_second ? 1 : -1,.use=true,.held=true},dt);
+    ticks(&g,35,(Input){.held=true});
+    assert(g.modal==TUTORIAL && !g.hold);
+    finish_hold(&g);
+    assert(g.modal==REVIEW);
+    ticks(&g,15,(Input){0});
+    g.review_mode=REVIEW_COLUMN;
+    game_update(&g,(Input){.choice=1},dt);
+    assert(!g.selected_second);
+    game_update(&g,(Input){.vertical=1},dt);
+    assert(g.selected_second);
+    game_update(&g,(Input){.vertical=g.repeat_yes==g.yes_second ? -1 : 1,.use=true},dt);
+    ticks(&g,10,(Input){0});
     assert(g.tutorial && g.modal==NONE);
     assert(g.pending_lessons & (1u<<25));
     assert(!strcmp(g.notice,"Got one apple"));
     g.lesson_delay=g.bend=g.notice_time=0;
     game_update(&g,(Input){0},dt);
     assert(g.modal==TUTORIAL && g.lesson_id==16);
-    ticks(&g,480,(Input){.held=true});
-    game_update(&g,(Input){.choice=g.yes_right ? -1 : 1,.use=true},dt);
-    assert(g.modal==NONE);
+    finish_hold(&g);
+    ticks(&g,15,(Input){0});
+    g.review_mode=REVIEW_COUNT;
+    assert(g.repetitions==1);
+    game_update(&g,(Input){.choice=1,.use=true},dt);
+    ticks(&g,10,(Input){0});
+    for (int i=2;i>0;i--) {
+        assert(g.modal==TUTORIAL && g.lesson_id==16 && g.repeats_left==i);
+        finish_hold(&g);
+    }
+    assert(g.modal==NONE && !g.repeats_left);
     for (int id=2;id<=LESSON_COUNT;id++) {
         assert(strlen(lesson_title(id))>5 && strlen(lesson_text(id))>200);
         g.lesson_mask=g.pending_lessons=0;
@@ -192,16 +212,33 @@ static void test_tutorial(void) {
         lesson_queue(&g,id);
         game_update(&g,(Input){0},dt);
         assert(g.modal==TUTORIAL && g.lesson_id==id && g.required_hold>=1 && g.required_hold<=8);
-        ticks(&g,480,(Input){.held=true});
-        game_update(&g,(Input){.choice=g.yes_right ? -1 : 1,.use=true},dt);
+        finish_hold(&g);
+        assert(g.modal==REVIEW && g.reflection>=3 && g.reflection<=6);
+        ticks(&g,15,(Input){0});
+        if (id==2) g.review_mode=REVIEW_WAIT;
+        if (id==3) g.review_mode=REVIEW_COUNT;
+        if (g.review_mode==REVIEW_WAIT) {
+            ticks(&g,(int)(60*g.reflection)-1,use);
+            assert(!g.closing);
+            ticks(&g,2,(Input){0});
+        } else if (g.review_mode==REVIEW_COUNT) {
+            game_update(&g,(Input){.choice=-1,.use=true},dt);
+        } else {
+            int side=g.repeat_yes==g.yes_second ? -1 : 1;
+            game_update(&g,(Input){.choice=side,.vertical=side,.use=true},dt);
+        }
+        assert(g.closing);
+        ticks(&g,10,(Input){0});
         assert(g.modal==NONE && (g.lesson_mask & (1u<<id)));
     }
     game_update(&g,(Input){.eat=true},dt);
     assert(g.eaten==1 && g.bag==0);
     game_update(&g,(Input){.journal=true},dt);
+    ticks(&g,15,(Input){0});
     for (int i=0;i<7;i++) game_update(&g,(Input){.choice=-1},dt);
     assert(g.modal==BOOK && g.book_page==0);
     game_escape(&g);
+    ticks(&g,10,(Input){0});
     assert(g.modal==NONE && g.page==PLAY);
     game_title(&g);
 }
@@ -492,14 +529,14 @@ static void test_tribute(void) {
             int bag=g.bag;
             quest_input(&g,use);
             if (g.pickup) quest_step(&g,.73f);
-            if (g.modal!=NONE) modal_input(&g,(Input){.held=true},1);
+            if (g.modal!=NONE) finish_hold(&g);
             if (g.bag==bag+1) picked++;
             else {
                 // This spot is occupied by a villager. Reach in from the side.
                 place(&g,(Vector3){p.x-1.45f,p.y,p.z});
                 quest_input(&g,use);
                 if (g.pickup) quest_step(&g,.73f);
-                if (g.modal!=NONE) modal_input(&g,(Input){.held=true},1);
+                if (g.modal!=NONE) finish_hold(&g);
                 if (g.bag==bag+1) picked++;
                 else break;
             }
@@ -509,7 +546,7 @@ static void test_tribute(void) {
                     quest_input(&g,use);
                     assert(g.offer>0);
                     quest_step(&g,.83f);
-                    if (g.modal==REWARD || g.modal==TALK) modal_input(&g,(Input){.held=true},1);
+                    if (g.modal==REWARD || g.modal==TALK) finish_hold(&g);
                 }
                 assert(g.tribute==picked);
             }

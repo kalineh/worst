@@ -5,6 +5,7 @@
 
 typedef enum { TITLE, PLAY, PAUSE } Page;
 typedef enum { NONE, TALK, TUTORIAL, REVIEW, BOOK, REWARD, ENDING } Modal;
+typedef enum { REVIEW_ROW, REVIEW_COLUMN, REVIEW_WAIT, REVIEW_COUNT } ReviewMode;
 typedef enum { SILENT, PICK, CRUNCH, COIN, TRIUMPH, SPLASH, BUMP, HOP, GROWL, PAGE, PANT, SPILL } Cue;
 enum { GOAL = 2000, LESSON_COUNT = 27, MAX_FRUIT = 240, CART_CAP = 80 };
 typedef struct {
@@ -17,7 +18,7 @@ typedef struct {
     Vector2 look;
     bool loading;
     bool jump, fast, tap, use, held, eat, journal, load, hitch, travel;
-    int choice;
+    int choice, vertical;
 } Input;
 
 typedef struct {
@@ -44,8 +45,13 @@ typedef struct {
     int book_page;
     const char *speaker, *heading_text, *message;
     char prompt[128], notice[160], copy[512];
-    float hold, notice_time, demon_time;
-    bool yes_right, review_right;
+    float hold, notice_time, notice_age, demon_time;
+    float panel_open, backdrop;
+    bool closing, release_e;
+    ReviewMode review_mode;
+    bool yes_second, selected_second, repeat_yes;
+    int repetitions, repeats_left;
+    float reflection;
     int shaking_tree;
     float shake;
     int flight;

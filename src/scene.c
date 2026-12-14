@@ -125,8 +125,12 @@ static void marker(const Game *g, Camera3D cam) {
 // Give every upgrade the production values its effect so clearly merits.
 static void ceremony(const Game *g, float w, float h) {
     float t=g->ceremony, scale=fminf(w/1280,h/720);
-    float x=w*.5f, y=h*.5f-133*scale, radius=164*scale;
-    DrawRectangle(0,0,w,h,Fade(UI_INK,.62f));
+    if (g->panel_open<=0) return;
+    float open=1-(1-g->panel_open)*(1-g->panel_open);
+    float x=w*.5f, y=h*.5f-133*scale;
+    scale*=open;
+    float radius=164*scale;
+    DrawRectangle(0,0,w,h,Fade(UI_INK,.62f*open));
     DrawCircleGradient((Vector2){x,y},2.2f*radius,Fade(UI_GOLD,.91f),BLANK);
     for (int i=0;i<18;i++) {
         float a=i*PI/9+t*.22f;

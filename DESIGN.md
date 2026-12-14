@@ -56,7 +56,13 @@ Escort Greg.
 
 Explain a single number in a full screen of text. Write tutorials as patient, literal instructions for someone who has never encountered the subject. Keep explaining the same obvious fact in finer detail all the way to the last sentence. Leave anecdotes and punchlines to the characters.
 
-Require a randomly chosen one to eight continuous seconds of acknowledgment. Ask whether to read it again. Shuffle Yes and No once per question and highlight the left answer. Spamming confirm should be a terrible strategy. There are 27 actual lessons. The first offering always gets eight seconds, even when other lessons are waiting. The Department of Education claims 147. Ordinary dialogue, rewards and the ending take a half-second hold. Every Continue bar fills quickly at first and slows down near the end. Keep the countdown accurate. Manual save names have password requirements including a minimum of 36 characters. Quiet autosaves continue regardless.
+Require a randomly chosen one to eight continuous seconds of acknowledgment. There are 27 actual lessons. The first offering always gets eight seconds, even when other lessons are waiting. The Department of Education claims 147. Ordinary dialogue, rewards and the ending take a half-second hold. Every Continue bar fills quickly at first and slows down near the end. Keep the countdown accurate. Manual save names have password requirements including a minimum of 36 characters. Quiet autosaves continue regardless.
+
+After a lesson, choose a horizontal question (40%), a vertical question (25%), three to six seconds of compulsory reflection (20%) or a request for zero to three additional readings (15%). Start the counter at one. Honour the exact number of additional readings and finish without another question.
+
+For questions, shuffle the answers and highlight the first one. Vary the wording independently so either Yes or No can mean the player is finished. Keep both the wording and order fixed until the player confirms.
+
+Give gameplay panels a short lift and settle on arrival, then a quicker exit. Keep the world dim between sheets. Wait for the previous hold to be released before counting a new one.
 
 ## Opening and delivery
 
