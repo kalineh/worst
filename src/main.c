@@ -171,7 +171,7 @@ static const char *capture_view(int index, Game *g, Console *c) {
             quest_prompt(g);
             return "closed";
         case 20:
-            g->bridge_stage=3;
+            g->bridge_stage=BRIDGE_OPEN;
             g->tribute=1000;
             g->cart=g->relic=g->royal=g->met_farmer=g->pack=g->compass=g->swim=g->glove=true;
             quest_prompt(g);
@@ -313,10 +313,39 @@ static const char *capture_view(int index, Game *g, Console *c) {
             game_update(g,(Input){.vertical=1},.05f);
             return "shop-short";
         case 44:
+            game_start(g);
+            g->bridge_stage=LETTER_WAITING;
+            g->player=Vector3Add(landmark(MILL),(Vector3){1.15f,0,1.25f});
+            g->yaw=g->heading=-.68f;
+            quest_prompt(g);
+            return "post";
+        case 45:
+            g->bridge_stage=LETTER_HELD;
+            g->player=(Vector3){0,0,-18};
+            g->yaw=g->heading=0;
+            for (int i=0;i<38;i++) game_update(g,(Input){.forward=1},1.f/60);
+            return "letter";
+        case 46:
+            g->yaw=PI+.15f;
+            g->glove=g->pack=true;
+            return "letter-front";
+        case 47:
+            g->yaw=1;
+            game_update(g,(Input){.use=true},.05f);
+            for (int i=0;i<9;i++) game_update(g,(Input){0},.1f);
+            return "letter-down";
+        case 48:
+            game_start(g);
+            g->player=(Vector3){0,0,-25.5f};
+            g->bridge_stage=LETTER_HELD;
+            game_update(g,(Input){.use=true},.05f);
+            for (int i=0;i<11;i++) game_update(g,(Input){0},.1f);
+            return "deliver";
+        case 49:
             game_title(g);
             g->demo=true;
             return "demo";
-        case 45:
+        case 50:
             game_title(g);
             c->open = g->profiler = false;
             SetWindowSize(800, 600);
@@ -366,7 +395,7 @@ int main(int argc, char **argv) {
             if (frame % 2 == 0) view = capture_view(frame/2, &game, &console);
             if (!view) break;
         } else if (replay) {
-            if (frame==2040) break;
+            if (frame==2520) break;
             Input in = {.forward=frame<240 ? 1 : -1, .right=frame<45 || (frame>135 && frame<185),
                         .tap=frame%12==0, .jump=frame==73 || frame==202};
             if (frame==420) {
@@ -441,6 +470,20 @@ int main(int argc, char **argv) {
             }
             if (frame==1890) in.use=true;
             if (frame>=1950 && frame<1990) in.held=true;
+            if (frame==2040) {
+                game_start(&game);
+                game.bridge_stage=LETTER_WAITING;
+                game.player=Vector3Add(landmark(MILL),(Vector3){1.15f,0,1.25f});
+                game.yaw=game.heading=-.68f;
+                game.lesson_mask=~0u;
+            }
+            if (frame>=2040) {
+                in=(Input){.use=frame==2050 || frame==2290 || frame==2370,
+                           .held=frame>=2070 && frame<2105, .right=frame>=2185 && frame<2250,
+                           .forward=frame>=2230 && frame<2290};
+                if (frame>=2250 && frame<2290) in.look.x=32;
+                if (frame>=2455) in.forward=1;
+            }
             game_update(&game,in,1.f/60);
             if (frame==750 || frame==1640) game.miss_side=0;
             if (frame==1460) game.miss_side=-1;
@@ -471,7 +514,7 @@ int main(int argc, char **argv) {
         profile.ui_ms = (GetTime()-ui)*1000;
         profile.frame[profile.next] = GetFrameTime()*1000;
         profile.next = (profile.next+1)%180;
-        if ((capture && frame % 2) || (replay && frame%(frame>=1290 && frame<1740 ? 5 : 30)==0) || (!capture && !replay && IsKeyPressed(KEY_F12))) {
+        if ((capture && frame % 2) || (replay && frame%(frame>=1290 && frame<1740 ? 5 : frame>=2100 ? 10 : 30)==0) || (!capture && !replay && IsKeyPressed(KEY_F12))) {
             if (!DirectoryExists("../artifacts")) MakeDirectory("../artifacts");
             Image image = LoadImageFromScreen();
             const char *path = TextFormat("../artifacts/%s.png", capture ? view : replay ? TextFormat("motion-%03d",frame) : "screenshot");

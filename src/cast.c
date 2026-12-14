@@ -209,6 +209,22 @@ static void apple(bool gold, int color, bool covered) {
     }
 }
 
+void draw_letter(LetterPose letter) {
+    pose(letter.center,letter.yaw+PI);
+    rlRotatef(-90-letter.tilt,1,0,0);
+    plank(0,0,0,1.24f,.75f,.06f,leather);
+    plank(0,0,0,1.2f,.71f,.07f,cream);
+    // The triangular flap and the wax seal echo the post office sign.
+    for (int s=-1;s<=1;s+=2) {
+        pipe3(v(s*.59f,.345f,.037f),v(0,-.085f,.037f),.022f,.022f,leather);
+        pipe3(v(s*.59f,-.345f,.036f),v(s*.22f,.05f,.036f),.012f,.012f,hide);
+    }
+    oval(0,-.07f,.054f,.126f,.126f,.036f,wine);
+    oval(0,-.07f,.076f,.102f,.102f,.032f,scarlet);
+    gem(0,-.07f,.109f,.087f,sun);
+    finish();
+}
+
 void draw_coin(Vector3 center, float angle) {
     pose(center,angle);
     rlRotatef(90,1,0,0);
@@ -306,7 +322,7 @@ static void offer_apple(float t, bool gold, int side, Vector3 *elbow, Vector3 *h
 }
 
 static void hero_arm(int s, float swing, float air, float bend, bool gold, bool glove,
-                     bool cart, float reject, float offer, float brace) {
+                     bool cart, float reject, float offer, float brace, const LetterPose *letter) {
     Vector3 shoulder = v(s*.248f,.727f,0);
     Vector3 elbow = v(s*.36f,.592f+.103f*fabsf(swing),swing*.206f);
     Vector3 hand = v(s*.385f,.454f+.183f*fabsf(swing),.064f+swing*.374f);
@@ -328,6 +344,13 @@ static void hero_arm(int s, float swing, float air, float bend, bool gold, bool 
     }
     if (s<0 && reject>0) reject_apple(reject,&elbow,&hand);
     if (offer>0) offer_apple(offer,gold,s,&elbow,&hand);
+    if (letter) {
+        // Keep the hands under the paper while the body leans back and sways.
+        Vector3 grip=Vector3Add(letter->center,v(-s*.64f*cosf(letter->yaw),-.055f,-s*.64f*sinf(letter->yaw)));
+        grip=Vector3Transform(grip,MatrixInvert(rlGetMatrixTransform()));
+        hand=Vector3Lerp(hand,grip,letter->grip);
+        elbow=Vector3Lerp(elbow,v(s*.52f,grip.y*.55f+.085f,grip.z*.42f),letter->grip);
+    }
     bool fancy = glove && s<0;
     sleeve(shoulder,elbow,hand,ocean,fancy?brass:cream,fancy?sun:boot);
     joint(hand.x,hand.y,hand.z);
@@ -343,7 +366,8 @@ static void hero_arm(int s, float swing, float air, float bend, bool gold, bool 
 }
 
 void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne, float bend,
-               bool pack, bool glove, bool gold, bool pulling, float reject, float offer, float rest) {
+               bool pack, bool glove, bool gold, bool pulling, float reject, float offer, float rest,
+               const LetterPose *letter) {
     float motion=1-ease(reject,0,.13f)+ease(reject,.895f,1);
     if (offer>0) {
         motion=1-ease(offer,0,.13f)+ease(offer,.895f,1);
@@ -357,7 +381,13 @@ void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne
     airborne*=motion;
     float run = Clamp(fabsf(stride)*.24f,0,1);
     float air = airborne!=0;
-    float cycle = time*13;
+    float strain=letter ? letter->strain : 0;
+    if (letter) {
+        bend=letter->grip-strain;
+        run=Clamp(fabsf(stride)*.52f,0,1);
+        pant=strain*(.55f+.4f*sinf(6*time));
+    }
+    float cycle = time*(letter ? 7 : 13);
     float swing = sinf(cycle)*run*(stride<0?-1:1);
     float bounce = .073f*fabsf(swing) + .015f*sinf(4*time)*(1-run)*motion;
     pose(feet,yaw);
@@ -373,7 +403,7 @@ void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne
     }
 
     joint(.025f*swing,.391f+bounce*(1-air)-.13f*bend,0);
-    rlRotatef(52*bend + run*8 - airborne*1.5f,1,0,0);
+    rlRotatef(52*bend + run*8 - airborne*1.5f - 19*strain,1,0,0);
     rlRotatef(-5*swing,0,0,1);
     rlRotatef(9*swing,0,1,0);
     rlTranslatef(0,-.391f,0);
@@ -386,7 +416,7 @@ void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne
     plank(0,.523f,.309f,.071f,.052f,.018f,boot);
     if (pack) backpack();
     for (int s=-1; s<=1; s+=2)
-        hero_arm(s,-s*swing,air,bend,gold,glove,pulling,reject,offer,brace);
+        hero_arm(s,-s*swing,air,bend,gold,glove,pulling,reject,offer,brace,letter);
 
     // The two scarf ends stream behind the player at speed.
     float flap = .045f*sinf(time*7) + .041f*swing;
@@ -408,7 +438,7 @@ void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne
     rlRotatef(4*swing + 3*sinf(time*2),0,0,1);
     rlRotatef(-12*swing + 9*sinf(time*2.5f)*(1-run),0,1,0);
     rlRotatef(-5*run-12*bend,1,0,0);
-    rlRotatef(-25*brace+7*pant,1,0,0);
+    rlRotatef(-25*brace+7*pant+20*strain,1,0,0);
     helmet(time,run,pant);
     rlPopMatrix();
     rlPopMatrix();

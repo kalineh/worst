@@ -24,11 +24,12 @@ typedef struct { const char *text; Vector3 point; } Objective;
 static Objective current(const Game *g) {
     Vector3 altar=landmark(ALTAR);
     if (g->won) return (Objective){"The kingdom is saved",altar};
+    if (g->bridge_stage==LETTER_HELD) return (Objective){"Carry the letter to Bert",landmark(KEEPER)};
     if (g->gold) return (Objective){"Carry the relic to the altar",altar};
     if (g->fallen_gold) return (Objective){"Recover the golden apple",g->fruit[g->fallen_gold-1].pos};
+    if (g->bridge_stage==LETTER_DOWN) return (Objective){"Pick up the letter",g->letter_pos};
     if (g->escort) return (Objective){"Walk Greg home",g->greg};
-    if (g->bridge_stage==1) return (Objective){"Visit the windmill post office",landmark(MILL)};
-    if (g->bridge_stage==2) return (Objective){"Return the letter to the keeper",landmark(KEEPER)};
+    if (g->bridge_stage==LETTER_WAITING) return (Objective){"Visit the windmill post office",landmark(MILL)};
     if ((g->bag || (at_cart(g) && g->cargo)) && at(g,ALTAR)) return (Objective){"Offer apples at the altar",altar};
     if (g->bag>=12+g->pack || g->cargo==CART_CAP) return (Objective){"Return to the altar",altar};
     if (!g->decree && !g->bag && !g->tribute) return (Objective){"Speak to the town crier",landmark(DECREE)};
@@ -47,7 +48,7 @@ static Objective current(const Game *g) {
     if (!g->cart) return (Objective){"Find Greg by the east road",g->greg};
     if (!g->compass) return (Objective){"Inspect the village well",landmark(WELL)};
     if (!g->glove) return (Objective){"Climb the spiral mountain",landmark(SUMMIT)};
-    if (g->bridge_stage<3) return (Objective){"Speak to the bridge keeper",landmark(KEEPER)};
+    if (g->bridge_stage!=BRIDGE_OPEN) return (Objective){"Speak to the bridge keeper",landmark(KEEPER)};
     if (!g->swim) return (Objective){"Take swimming lessons",landmark(SWIM)};
     if (!g->relic) return (Objective){"Reach the golden apple",landmark(RUINS)};
     if (!g->royal && g->tribute>=50) return (Objective){"Petition the king",landmark(CASTLE)};
@@ -186,6 +187,10 @@ static void finish_panel(Game *g) {
             g->dirty=true;
             lesson_queue(g,15);
         }
+        if (g->focus && g->bridge_stage==LETTER_HELD && near_point(g->subject,landmark(KEEPER),.1f)) {
+            g->bridge_stage=BRIDGE_OPEN;
+            g->dirty=true;
+        }
         g->modal=NONE;
         if (g->focus) g->return_time=.42f;
         g->focus=false;
@@ -319,6 +324,26 @@ static void deposit(Game *g) {
     g->dirty=true;
 }
 
+// Commit the new stage on completion so a mid-lift save keeps the original location.
+static void move_letter(Game *g) {
+    if (g->bridge_stage==LETTER_HELD) {
+        // Keep the envelope on reachable ground, even facing a wall or the river.
+        g->letter_pos=g->player;
+        g->letter_yaw=g->heading;
+        for (int i=1;i<=5;i++) {
+            Vector3 p=Vector3Add(g->player,Vector3Scale(facing(g->heading),.18f*i));
+            p.y=ground_y(p.x,p.z);
+            if (in_water(p.x,p.z) || fabsf(p.y-g->player.y)>.15f ||
+                blocked(p.x,p.z,p.y,.38f,world_access(g))) break;
+            g->letter_pos=p;
+        }
+    }
+    g->letter_motion=.001f;
+    g->pulling=g->jump=false;
+    g->velocity=Vector3Zero();
+    g->sprint=g->stride=0;
+}
+
 static void talk(Game *g, Landmark id) {
     if (id==DECREE || id==FARM || id==SWIM || id==CASTLE || id==KEEPER) focus_on(g,landmark(id));
     switch (id) {
@@ -334,18 +359,20 @@ static void talk(Game *g, Landmark id) {
             "You there. The King says everybody has to hear this. I did the whole square this morning and then he said individually.");
         break;
     case KEEPER:
-        if (g->bridge_stage<2) {
-            g->bridge_stage=1;
+        if (g->bridge_stage==LETTER_DOWN) {
+            panel(g,TALK,"Bert","Bridge keeper","Has the post come yet? I'm expecting something from me.");
+        } else if (g->bridge_stage==BRIDGE_CLOSED || g->bridge_stage==LETTER_WAITING) {
+            g->bridge_stage=LETTER_WAITING;
             panel(g,TALK,"Bert","Bridge keeper","I can reopen it as soon as I receive written confirmation that it's closed. I posted it to myself on Monday. Would you mind picking it up for me?");
             lesson_queue(g,8);
-        } else if (g->bridge_stage==2) {
-            g->bridge_stage=3;
+        } else if (g->bridge_stage==LETTER_HELD) {
             panel(g,TALK,"Bert","Bridge keeper","Yes, that's my handwriting. And there's my signature. Good. That proves the bridge is closed. You can go across now.");
         } else panel(g,TALK,"Bert","Bridge keeper","I've written to myself to let me know it's open. I do hope it gets here before I go home.");
         break;
     case MILL:
-        if (g->bridge_stage==1) {
-            g->bridge_stage=2;
+        if (g->bridge_stage==LETTER_WAITING) {
+            move_letter(g);
+            g->lesson_delay=fmaxf(3,g->lesson_delay);
             lesson_queue(g,20);
             panel(g,TALK,"Post office","One undelivered letter","To Bert, Bridge Keeper, from Bert, Bridge Keeper.\n\nDelivery unsuccessful. Reason given by carrier: bridge closed.");
         } else panel(g,TALK,"Post office","Collection window","Please present a request for collection. Requests for collection are available on request.");
@@ -402,10 +429,14 @@ static void talk(Game *g, Landmark id) {
     }
 }
 
-typedef enum { NOTHING, DEPOSIT, PICK_UP, SPEAK, WALK, SHAKE } Action;
+typedef enum { NOTHING, DEPOSIT, PICK_UP, SPEAK, WALK, SHAKE, MOVE_LETTER } Action;
 typedef struct { Action action; int id; const char *label; } Target;
 
 static Target target(const Game *g) {
+    if (g->bridge_stage==LETTER_HELD)
+        return at(g,KEEPER) ? (Target){SPEAK,KEEPER,"Deliver"} : (Target){MOVE_LETTER,0,"Put down"};
+    if (g->bridge_stage==LETTER_DOWN && !g->gold && near_point(g->player,g->letter_pos,1.65f))
+        return (Target){MOVE_LETTER,0,"Lift"};
     if (g->fallen_gold && Vector3Distance(g->player,g->fruit[g->fallen_gold-1].pos)<1.85f)
         return (Target){PICK_UP,g->fallen_gold-1,"Lift"};
     if (at(g,ALTAR) && !g->won && (g->bag || g->gold || (at_cart(g) && g->cargo))) {
@@ -426,7 +457,7 @@ static Target target(const Game *g) {
     if (at(g,SWIM)) return (Target){SPEAK,SWIM,"Talk"};
     if (at(g,CASTLE)) return (Target){SPEAK,CASTLE,"Talk"};
     if (at(g,KEEPER)) return (Target){SPEAK,KEEPER,"Talk"};
-    if (at(g,MILL)) return (Target){SPEAK,MILL,"Collect"};
+    if (at(g,MILL) && !g->gold && g->bridge_stage!=LETTER_DOWN) return (Target){SPEAK,MILL,"Collect"};
     if (!g->royal && at(g,ROYAL)) return (Target){SPEAK,ROYAL,"Read"};
     int i=closest_apple(g,1.85f);
     if (i>=0 && !g->gold) return (Target){PICK_UP,i,"Pick"};
@@ -438,12 +469,13 @@ static Target target(const Game *g) {
 
 void quest_prompt(Game *g) {
     g->prompt[0]=0;
-    if (g->flight || g->drowning || g->breath>=0 || !g->grounded || g->rest_progress) return;
+    if (g->flight || g->drowning || g->letter_motion || g->breath>=0 || !g->grounded || g->rest_progress) return;
     Target t=target(g);
     if (t.action) {
         bool continuous=t.action==PICK_UP && g->grip && g->bag<12+g->pack;
         snprintf(g->prompt,sizeof g->prompt,"E %s",continuous ? "Hold to pick" : t.label);
     }
+    if (g->bridge_stage==LETTER_HELD) return;
     const char *other="";
     if (g->cart && !g->gold && (g->pulling || near_point(g->player,g->wagon,3))) {
         if (fabsf(g->tilt)>1) other="R Right";
@@ -485,7 +517,8 @@ static const char *ramble(Game *g) {
 
 void quest_input(Game *g, Input input) {
     if (input.journal) { journal(g); return; }
-    if (input.eat && g->bag && !g->gold) {
+    bool carrying=g->bridge_stage==LETTER_HELD;
+    if (input.eat && g->bag && !g->gold && !carrying) {
         g->bag--;
         g->eaten++;
         notify(g,CRUNCH,g->eaten==100 ? "Achievement: An honest mistake" : "Ate one apple");
@@ -495,8 +528,8 @@ void quest_input(Game *g, Input input) {
     }
     if (!g->grounded || g->breath>=0) return;
     if (g->licence && input.loading && !g->bend && g->bag && g->cargo<CART_CAP) input.load=true;
-    cart_input(g,input);
-    if (input.travel && g->compass && !g->gold && !g->pulling && (at(g,WELL)||at(g,ORCHARD))) {
+    if (!carrying) cart_input(g,input);
+    if (input.travel && !carrying && g->compass && !g->gold && !g->pulling && (at(g,WELL)||at(g,ORCHARD))) {
         g->safe=g->player;
         lesson_queue(g,23);
         g->flight=at(g,WELL) ? 1 : -6;
@@ -509,6 +542,7 @@ void quest_input(Game *g, Input input) {
     Target t=target(g);
     if (!input.use && (t.action!=PICK_UP || g->bag>=12+g->pack)) return;
     switch (t.action) {
+    case MOVE_LETTER: move_letter(g); break;
     case PICK_UP:
         if (g->bag>=12+g->pack && t.id+1!=g->fallen_gold) {
             g->reject=.001f;
@@ -607,6 +641,17 @@ static void escort(Game *g,float dt) {
 }
 
 void quest_step(Game *g,float dt) {
+    if (g->letter_motion>0) {
+        bool lift=g->bridge_stage!=LETTER_HELD;
+        g->letter_motion+=dt/(lift ? 1.35f : .8f);
+        if (g->letter_motion>=1) {
+            g->letter_motion=0;
+            g->bridge_stage=lift ? LETTER_HELD : LETTER_DOWN;
+            g->dirty=true;
+            g->cue=lift ? PANT : BUMP;
+        }
+        return;
+    }
     if (g->pickup>0) {
         g->pickup+=dt/.72f;
         if (g->pickup>=1) {

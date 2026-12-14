@@ -26,7 +26,7 @@ Hold E for half a second to continue, or two seconds for the decree and Greg's l
 
 Greg waits in the grove northeast of the altar. Walk him home to get his cart. Stay near him when he takes a break. You can complete the entire tribute on foot. Park the cart near the altar and offer the apples one at a time. Spilled apples stay in the kingdom. Drowning returns you to safe ground with your inventory intact.
 
-Bert guards the only bridge. Ask him about the closure, then visit the post office at the western windmill. Swimming lessons are across the river, near the far eastern shore. Speak to the king after offering 50 apples for access to the royal orchard.
+Bert guards the only bridge. Ask him about the closure, then collect his letter at the western windmill post office. Carry it back with both hands. E puts it down, lifts it again or delivers it to Bert. Swimming lessons are across the river, near the far eastern shore. Speak to the king after offering 50 apples for access to the royal orchard.
 
 ## Saves
 

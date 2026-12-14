@@ -575,21 +575,74 @@ static void test_mountain(void) {
     place(&g,landmark(KEEPER));
     game_update(&g,use,dt);
     finish_talk(&g);
-    assert(g.bridge_stage==1);
-    place(&g,landmark(MILL));
+    assert(g.bridge_stage==LETTER_WAITING);
+    place(&g,Vector3Add(landmark(MILL),(Vector3){0,0,1}));
     game_update(&g,use,dt);
     finish_talk(&g);
-    assert(g.bridge_stage==2);
-    place(&g,landmark(KEEPER));
+    assert(g.bridge_stage==LETTER_WAITING && g.letter_motion);
+    ticks(&g,82,(Input){0});
+    assert(!g.letter_motion && g.bridge_stage==LETTER_HELD && !strcmp(g.prompt,"E Put down"));
+
+    // Walk the roads from the mill to Bert, including the gap in the fence.
+    const Vector2 road[]={{-35,19},{-33,17},{-34,13},{-34,5},{-29,-2},{-19,-8},
+                          {-17,-12},{-13,-12},{-13,-8},{0,-8},{0,-25.5f}};
+    for (size_t i=0;i<sizeof road/sizeof *road;i++) {
+        Vector3 end={road[i].x,ground_y(road[i].x,road[i].y),road[i].y};
+        g.heading=atan2f(end.x-g.player.x,g.player.z-end.z);
+        for (int n=0;n<1200 && !near_point(g.player,end,.22f);n++)
+            game_update(&g,(Input){.forward=1},dt);
+        assert(near_point(g.player,end,.22f));
+    }
+    assert(!strcmp(g.prompt,"E Deliver"));
     game_update(&g,use,dt);
     finish_talk(&g);
     assert(world_access(&g)&OPEN_BRIDGE);
+    g.heading=0;
     place(&g,(Vector3){0,0,-26});
     ticks(&g,180,(Input){.forward=1});
     assert(g.player.z < -35 && !g.deaths);
     game_title(&g);
 }
 
+
+static void test_letter(void) {
+    Game g={0};
+    save_setup(&g,"artifacts/letter-test");
+    game_start(&g);
+    g.lesson_mask=~0u;
+    g.cart=g.compass=g.grip=g.shoes=g.reverse_shoes=g.tutorial=true;
+    g.bridge_stage=LETTER_HELD;
+    g.bag=2;
+    place(&g,landmark(ORCHARD));
+    g.wagon=Vector3Add(g.player,(Vector3){0,0,2});
+    game_update(&g,(Input){.hitch=true,.travel=true,.load=true,.eat=true},dt);
+    assert(!g.pulling && !g.flight && !g.cargo && g.bag==2);
+    ticks(&g,60,(Input){.forward=1,.tap=true,.jump=true,.held=true});
+    assert(g.grounded && !g.sprint && g.stride>1 && g.stride<1.2f && g.bridge_stage==LETTER_HELD);
+    ticks(&g,60,(Input){.forward=-1,.jump=true});
+    assert(g.grounded && g.stride< -1.3f && g.stride> -1.4f);
+    place(&g,(Vector3){-8,0,-28.8f});
+    game_update(&g,use,dt);
+    assert(g.letter_motion && g.bridge_stage==LETTER_HELD && !in_water(g.letter_pos.x,g.letter_pos.z));
+    Vector3 dropped=g.letter_pos;
+    ticks(&g,50,(Input){.held=true});
+    assert(!g.letter_motion && !strncmp(g.prompt,"E Lift",6));
+    place(&g,landmark(KEEPER));
+    game_update(&g,use,dt);
+    finish_talk(&g);
+    assert(!(world_access(&g)&OPEN_BRIDGE) && near_point(destination(&g),dropped,.01f));
+    game_title(&g);
+    game_continue(&g);
+    assert(g.bridge_stage==LETTER_DOWN && near_point(g.letter_pos,dropped,.01f));
+    place(&g,dropped);
+    game_update(&g,use,dt);
+    ticks(&g,82,(Input){.held=true});
+    assert(!g.letter_motion && g.bridge_stage==LETTER_HELD);
+    game_title(&g);
+    game_continue(&g);
+    assert(g.bridge_stage==LETTER_HELD && near_point(destination(&g),landmark(KEEPER),.01f));
+    game_title(&g);
+}
 
 static void test_milestones(void) {
     Game g={0};
@@ -756,6 +809,7 @@ int main(void) {
     test_mountain();
     test_ruins();
     test_tribute();
+    test_letter();
     test_milestones();
     test_console();
     puts("Game and console tests passed.");

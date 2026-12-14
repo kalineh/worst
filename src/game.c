@@ -72,9 +72,20 @@ static float camera_reach(const Game *g) {
     return g->pulling ? 7.6f : 5.6f;
 }
 
+// Lifting and putting down share a pose, played in opposite directions.
+float letter_progress(const Game *g) {
+    return g->bridge_stage==LETTER_HELD ? 1-g->letter_motion : g->letter_motion;
+}
+
 static Vector3 direction(const Game *g) {
     float yaw=g->free_camera ? g->yaw : g->yaw-g->yaw_step*step_lag(g);
     float pitch=g->pulling && !g->free_camera ? fminf(g->pitch,-.48f) : g->pitch;
+    if (!g->free_camera) {
+        float lift=letter_progress(g);
+        float side=lift*lift*(3-2*lift);
+        yaw-=.68f*side;
+        pitch=fminf(pitch,-.52f*side);
+    }
     Vector3 forward=facing(yaw);
     if (!g->free_camera) pitch=fminf(pitch,camera_pitch_limit(camera_target(g),forward,camera_reach(g)));
     Vector3 dir=Vector3Scale(forward,cosf(pitch));
@@ -112,6 +123,8 @@ static Camera3D follow_camera(const Game *g) {
         cam.target=camera_target(g);
         float length=g->camera_length>0 ? g->camera_length : camera_range(g,cam.target,dir);
         cam.position=Vector3Subtract(cam.target,Vector3Scale(dir,length));
+        // Look ahead along the route while the camera swings out to show the load.
+        cam.target=Vector3Add(cam.target,Vector3Scale(facing(g->heading),letter_progress(g)*length*.24f));
     }
     return cam;
 }
@@ -193,6 +206,7 @@ static void move(Game *g, Input input, float dt) {
     float speed=g->shoes ? 5.1f : 4;
     if (input.forward<0) speed=g->reverse_shoes ? 7.8f : 5.2f;
     if (input.forward>0) speed=Lerp(speed,7.6f,g->sprint);
+    if (g->bridge_stage==LETTER_HELD) speed=input.forward<0 ? 1.35f : 1.1f;
     if (g->gold) speed*=.64f;
     if (g->pulling) speed*=.92f;
     if (g->breath>=0) speed=1.4f;
@@ -318,9 +332,11 @@ void game_update(Game *g, Input input, float dt) {
         g->eye=Vector3Add(g->eye,Vector3Scale(Vector3Normalize(fly),dt*(input.fast ? 24 : 6)));
         return;
     }
-    if (!g->flight && !g->drowning && !g->reject && !g->offer && !g->pickup && !g->rest_progress) {
-        g->jump|=input.jump;
-        if (input.tap) g->sprint=fminf(1,g->sprint+.38f);
+    if (!g->flight && !g->drowning && !g->reject && !g->offer && !g->pickup && !g->letter_motion && !g->rest_progress) {
+        if (g->bridge_stage!=LETTER_HELD) {
+            g->jump|=input.jump;
+            if (input.tap) g->sprint=fminf(1,g->sprint+.38f);
+        }
         quest_input(g,input);
         if (g->modal!=NONE) { g->jump=false; return; }
     }
@@ -357,7 +373,7 @@ void game_update(Game *g, Input input, float dt) {
                 lesson_queue(g,9);
             }
         } else if (g->flight) travel(g,tick);
-        else if (!g->offer && !g->pickup) move(g,input,tick);
+        else if (!g->offer && !g->pickup && !g->letter_motion) move(g,input,tick);
         g->yaw_step=g->yaw-yaw;
         g->step_delta=Vector3Subtract(g->player,start);
         if (Vector3LengthSqr(g->step_delta)>1) g->step_delta=Vector3Zero();

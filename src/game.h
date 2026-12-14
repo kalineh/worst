@@ -3,6 +3,8 @@
 #include "cast.h"
 #include "box3d/id.h"
 
+// Stored as a byte in saves. Keep the original stages in order.
+enum { BRIDGE_CLOSED, LETTER_WAITING, LETTER_HELD, BRIDGE_OPEN, LETTER_DOWN };
 typedef enum { TITLE, PLAY, PAUSE } Page;
 typedef enum { NONE, TALK, TUTORIAL, REVIEW, BOOK, SHOP, REWARD, ENDING } Modal;
 typedef enum { REVIEW_ROW, REVIEW_COLUMN, REVIEW_WAIT, REVIEW_COUNT } ReviewMode;
@@ -71,7 +73,7 @@ typedef struct {
     bool focus, grant;
     float reject, offer, still, lesson_delay;
     int miss_side;
-    float pickup;
+    float pickup, letter_motion;
     int picked;
     bool announcing;
     int lesson_id;
@@ -104,10 +106,12 @@ typedef struct {
     int fallen_gold; // One-based index in fruit, zero when the relic is elsewhere.
     bool grip, licence, reverse_shoes;
     int coins, coin_piles[COIN_SPOTS];
+    Vector3 letter_pos;
+    float letter_yaw;
 } Game;
 
 static inline unsigned world_access(const Game *g) {
-    return (g->royal ? OPEN_ORCHARD : 0) | (g->bridge_stage==3 ? OPEN_BRIDGE : 0);
+    return (g->royal ? OPEN_ORCHARD : 0) | (g->bridge_stage==BRIDGE_OPEN ? OPEN_BRIDGE : 0);
 }
 
 bool owns_upgrade(const Game *g, Upgrade item);
