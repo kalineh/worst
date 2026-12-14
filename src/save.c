@@ -126,7 +126,7 @@ static bool read_slot(Game *g,bool manual,bool restore) {
     if (in_water(g->safe.x,g->safe.z) || blocked(g->safe.x,g->safe.z,g->safe.y,.35f,world_access(g)))
         g->safe=Vector3Zero();
     if (blocked(g->player.x,g->player.z,g->player.y,.35f,world_access(g))) g->player=g->safe;
-    g->lesson_delay=8;
+    g->lesson_delay=15;
     if (!g->escort && !g->cart) g->greg=greg_point(0);
     g->yaw=g->heading;
     g->pitch=-.31f;

@@ -132,7 +132,7 @@ static void ask_review(Game *g) {
         {"Have you finished reading?", "Shall we go over that once more?"}
     };
     int roll=GetRandomValue(1,100);
-    g->review_mode=roll<=40 ? REVIEW_ROW : roll<=65 ? REVIEW_COLUMN : roll<=85 ? REVIEW_WAIT : REVIEW_COUNT;
+    g->review_mode=roll<=45 ? REVIEW_ROW : roll<=75 ? REVIEW_COLUMN : roll<=85 ? REVIEW_WAIT : REVIEW_COUNT;
     g->yes_second=GetRandomValue(0,1);
     g->selected_second=false;
     g->repeat_yes=GetRandomValue(0,1);
@@ -172,7 +172,7 @@ static void finish_panel(Game *g) {
         g->lesson_mask|=1u<<g->lesson_id;
         g->modal=NONE;
         g->dirty=true;
-        g->lesson_delay=10;
+        g->lesson_delay=20;
     } else if (g->modal==TALK) {
         if (g->announcing) {
             g->announcing=false;
@@ -255,6 +255,10 @@ void modal_input(Game *g, Input input, float dt) {
         }
     } else if (g->modal==REVIEW) {
         if (g->review_mode==REVIEW_WAIT) {
+            if (input.use) {
+                g->reflection+=2;
+                g->cue=PAGE;
+            }
             g->reflection=fmaxf(0,g->reflection-dt);
             g->closing=g->reflection<=0;
         } else {
@@ -413,14 +417,27 @@ static void talk(Game *g, Landmark id) {
         break;
     case CASTLE:
         if (g->tribute<50)
-            panel(g,TALK,"His Majesty","The king","I can get you into the royal orchard. First, prove you can get 50 apples without access to the royal orchard.");
+            panel(g,TALK,"His Majesty","The king",
+                "When my father came to the throne there were two gates to the royal orchard. We used the one on the left. "
+                "The other opened onto a ditch. I remember standing in that ditch with my brother, looking up at the gate. "
+                "You could see daylight under it.\n\n"
+                "Anyway, once you've offered fifty apples I'll let you in.");
         else if (!g->royal) {
             g->royal=true;
             g->harvest=0;
             g->grant=true;
             g->prize=PERMIT_PRIZE;
-            panel(g,TALK,"His Majesty","The king","Fifty apples? Good lord, that must have taken ages. You may use the royal orchard now. Try not to disturb the grass.");
-        } else panel(g,TALK,"His Majesty","The king","I've done everything in my power. I signed a piece of paper. I had to get up to find a pen.");
+            panel(g,TALK,"His Majesty","The king",
+                "Fifty already? My father had the ditch by the orchard filled in when I was nine. They brought the earth "
+                "up from the river in a little green cart. I was allowed to sit in it on the way back down. "
+                "Only on the empty trips, of course.\n\n"
+                "There you are. You may use the royal orchard.");
+        } else panel(g,TALK,"His Majesty","The king",
+            "I asked my brother about that cart. He says it was blue. Well, the wheels were blue. I remember that "
+            "perfectly well because I used to pick the paint off the spokes while they were loading it. "
+            "I wrote to him on Thursday to say so.\n\n"
+            "He's written back about the wheels. Nothing about the cart.");
+        g->required_hold=2;
         break;
     case ROYAL:
         panel(g,TALK,"Royal notice","Private orchard","By order of His Majesty, all fallen fruit remains attached to the Crown.");
@@ -429,7 +446,7 @@ static void talk(Game *g, Landmark id) {
     }
 }
 
-typedef enum { NOTHING, DEPOSIT, PICK_UP, SPEAK, WALK, SHAKE, MOVE_LETTER } Action;
+typedef enum { NOTHING, DEPOSIT, PICK_UP, SPEAK, WALK, SHAKE, MOVE_LETTER, EAT } Action;
 typedef struct { Action action; int id; const char *label; } Target;
 
 static Target target(const Game *g) {
@@ -443,7 +460,7 @@ static Target target(const Game *g) {
         // Step up to a loose apple to pick it up while still in offering range.
         if (!g->gold && g->bag<12+g->pack) {
             int i=closest_apple(g,1);
-            if (i>=0) return (Target){PICK_UP,i,"Pick"};
+            if (i>=0) return (Target){PICK_UP,i,"Get"};
         }
         return (Target){DEPOSIT,0,"Offer"};
     }
@@ -460,21 +477,19 @@ static Target target(const Game *g) {
     if (at(g,MILL) && !g->gold && g->bridge_stage!=LETTER_DOWN) return (Target){SPEAK,MILL,"Collect"};
     if (!g->royal && at(g,ROYAL)) return (Target){SPEAK,ROYAL,"Read"};
     int i=closest_apple(g,1.85f);
-    if (i>=0 && !g->gold) return (Target){PICK_UP,i,"Pick"};
+    if (i>=0 && !g->gold) return (Target){PICK_UP,i,"Get"};
     if (at(g,WELL)) return (Target){SPEAK,WELL,"Inspect"};
     for (int t=0;t<tree_count();t++)
         if (near_point(g->player,tree_pos(t),2.3f)) return (Target){SHAKE,t,"Shake"};
+    if (g->bag && !g->gold) return (Target){EAT,0,"Eat"};
     return (Target){0};
 }
 
 void quest_prompt(Game *g) {
     g->prompt[0]=0;
-    if (g->flight || g->drowning || g->letter_motion || g->breath>=0 || !g->grounded || g->rest_progress) return;
+    if (g->flight || g->drowning || g->letter_motion || g->eating || g->breath>=0 || !g->grounded || g->rest_progress) return;
     Target t=target(g);
-    if (t.action) {
-        bool continuous=t.action==PICK_UP && g->grip && g->bag<12+g->pack;
-        snprintf(g->prompt,sizeof g->prompt,"E %s",continuous ? "Hold to pick" : t.label);
-    }
+    if (t.action) snprintf(g->prompt,sizeof g->prompt,"E %s",t.label);
     if (g->bridge_stage==LETTER_HELD) return;
     const char *other="";
     if (g->cart && !g->gold && (g->pulling || near_point(g->player,g->wagon,3))) {
@@ -485,7 +500,7 @@ void quest_prompt(Game *g) {
         }
         else other=g->pulling ? "R Release" : "R Pull";
     } else if (g->compass && !g->gold && (at(g,WELL)||at(g,ORCHARD))) other="T Travel";
-    if (!t.action && !*other) other=g->bag && !g->gold ? "F Eat|J Journal" : "J Journal";
+    if (!t.action && !*other) other="J Journal";
     if (*other) {
         size_t n=strlen(g->prompt);
         snprintf(g->prompt+n,sizeof g->prompt-n,"%s%s",n ? "|" : "",other);
@@ -518,14 +533,6 @@ static const char *ramble(Game *g) {
 void quest_input(Game *g, Input input) {
     if (input.journal) { journal(g); return; }
     bool carrying=g->bridge_stage==LETTER_HELD;
-    if (input.eat && g->bag && !g->gold && !carrying) {
-        g->bag--;
-        g->eaten++;
-        notify(g,CRUNCH,g->eaten==100 ? "Achievement: An honest mistake" : "Ate one apple");
-        lesson_queue(g,4);
-        g->dirty=true;
-        return;
-    }
     if (!g->grounded || g->breath>=0) return;
     if (g->licence && input.loading && !g->bend && g->bag && g->cargo<CART_CAP) input.load=true;
     if (!carrying) cart_input(g,input);
@@ -542,6 +549,17 @@ void quest_input(Game *g, Input input) {
     Target t=target(g);
     if (!input.use && (t.action!=PICK_UP || g->bag>=12+g->pack)) return;
     switch (t.action) {
+    case EAT: {
+        g->eating=.001f;
+        if (!g->demon_time) g->notice_time=0;
+        float angle=g->yaw-g->heading;
+        angle=atan2f(sinf(angle),cosf(angle));
+        g->snack_turn=copysignf(fmaxf(0,2.42f-fabsf(angle)),angle);
+        g->velocity=Vector3Zero();
+        g->stride=g->sprint=0;
+        g->jump=false;
+        break;
+    }
     case MOVE_LETTER: move_letter(g); break;
     case PICK_UP:
         if (g->bag>=12+g->pack && t.id+1!=g->fallen_gold) {
@@ -641,6 +659,27 @@ static void escort(Game *g,float dt) {
 }
 
 void quest_step(Game *g,float dt) {
+    if (g->eating>0) {
+        float before=g->eating;
+        g->eating+=dt/5;
+        for (int i=0;i<3;i++) {
+            float bite=bite_time(i);
+            if (before<bite && g->eating>=bite) {
+                g->cue=CRUNCH;
+                if (!i) {
+                    g->bag--;
+                    g->eaten++;
+                    g->dirty=true;
+                }
+            }
+        }
+        if (g->eating>=1) {
+            g->eating=0;
+            notify(g,SILENT,g->eaten==100 ? "Achievement: An honest mistake" : "Ate one apple");
+            lesson_queue(g,4);
+        }
+        return;
+    }
     if (g->letter_motion>0) {
         bool lift=g->bridge_stage!=LETTER_HELD;
         g->letter_motion+=dt/(lift ? 1.35f : .8f);
@@ -688,7 +727,7 @@ void quest_step(Game *g,float dt) {
     if (g->still>22) lesson_queue(g,14);
     if (g->pulling) lesson_queue(g,7);
     if (g->player.z<RIVER_NORTH) lesson_queue(g,13);
-    if (!g->won && g->pending_lessons && g->lesson_delay<=0 && !g->flight && g->grounded && !g->bend && !g->demon_time && !g->notice_time) {
+    if (!g->won && g->pending_lessons && g->lesson_delay<=0 && !g->flight && g->grounded && !g->bend && !g->sprint && !g->demon_time && !g->notice_time) {
         for (int id=2;id<=LESSON_COUNT;id++) {
             if (!(g->pending_lessons & (1u<<id))) continue;
             g->pending_lessons &= ~(1u<<id);

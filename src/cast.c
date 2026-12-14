@@ -109,17 +109,31 @@ static void gem(float x, float y, float z, float size, int rgb) {
     rlPopMatrix();
 }
 
-static void shoe(float side, float step, float lift, int color) {
-    float x = side*.149f;
-    pipe3(v(x,.42f,0),v(x,.14f+lift,step),.098f,.082f,color);
-    joint(x,.107f+lift,step);
+static void boot_at(float side, Vector3 ankle, float tilt) {
+    joint(ankle.x,ankle.y-.033f,ankle.z);
     rlRotatef(10*side,0,1,0);
-    rlRotatef(-step*77,1,0,0);
+    rlRotatef(tilt,1,0,0);
     oval(0,-.055f,.048f,.126f,.052f,.19f,ink);
     oval(0,.003f,.052f,.121f,.088f,.183f,leather);
     band(.02f,.12f,.1f,.108f,boot);
     band(.088f,.14f,.119f,.123f,hide);
     rlPopMatrix();
+}
+
+static void shoe(float side, float step, float lift, int color) {
+    Vector3 ankle=v(side*.149f,.14f+lift,step);
+    pipe3(v(ankle.x,.42f,0),ankle,.098f,.082f,color);
+    boot_at(side,ankle,-step*77);
+}
+
+static void sit_down(int side, float t) {
+    Vector3 hip=v(side*.149f,.42f-.29f*t,0);
+    Vector3 knee=v(side*(.149f+.13f*t),.28f+.011f*t,.265f*t);
+    Vector3 ankle=v(side*(.149f+.107f*t),.14f+.08f*t,.565f*t);
+    pipe3(hip,knee,.098f,.094f,navy);
+    oval(knee.x,knee.y,knee.z,.098f,.095f,.091f,navy);
+    pipe3(knee,ankle,.095f,.082f,navy);
+    boot_at(side,ankle,-61*t);
 }
 
 static void eyes(float time, float x, float y, float z, float size, float angle) {
@@ -321,8 +335,29 @@ static void offer_apple(float t, bool gold, int side, Vector3 *elbow, Vector3 *h
     }
 }
 
+static void eat_apple(float t, int side, Vector3 *elbow, Vector3 *hand) {
+    float raise=0, size=ease(t,.15f,.23f);
+    for (int i=0;i<3;i++) {
+        float bite=bite_time(i);
+        raise+=ease(t,bite-.085f,bite)-ease(t,bite+.012f,bite+.092f);
+        size-=(i==2 ? .5f : .25f)*ease(t,bite,bite+.025f);
+    }
+    float grip=ease(t,.1f,.23f)-ease(t,.76f,.88f);
+    Vector3 p=Vector3Lerp(v(-.3f,.54f,.16f),v(0,.675f,.51f),ease(t,.12f,.23f));
+    p=Vector3Lerp(p,v(0,.915f,.37f+.13f*size),raise);
+    *elbow=Vector3Lerp(*elbow,v(side*.419f,.492f+.16f*raise,.225f),grip);
+    *hand=Vector3Lerp(*hand,v(p.x+side*(.126f+.081f*size),p.y-.086f,p.z),grip);
+    if (side<0 && size>.001f) {
+        joint(p.x,p.y,p.z);
+        rlScalef(size,size,size);
+        rlRotatef(-21*raise,1,0,0);
+        apple(false,0xff2632,false);
+        rlPopMatrix();
+    }
+}
+
 static void hero_arm(int s, float swing, float air, float bend, bool gold, bool glove,
-                     bool cart, float reject, float offer, float brace, const LetterPose *letter) {
+                     bool cart, float reject, float offer, float brace, float eating, const LetterPose *letter) {
     Vector3 shoulder = v(s*.248f,.727f,0);
     Vector3 elbow = v(s*.36f,.592f+.103f*fabsf(swing),swing*.206f);
     Vector3 hand = v(s*.385f,.454f+.183f*fabsf(swing),.064f+swing*.374f);
@@ -344,6 +379,7 @@ static void hero_arm(int s, float swing, float air, float bend, bool gold, bool 
     }
     if (s<0 && reject>0) reject_apple(reject,&elbow,&hand);
     if (offer>0) offer_apple(offer,gold,s,&elbow,&hand);
+    if (eating>0) eat_apple(eating,s,&elbow,&hand);
     if (letter) {
         // Keep the hands under the paper while the body leans back and sways.
         Vector3 grip=Vector3Add(letter->center,v(-s*.64f*cosf(letter->yaw),-.055f,-s*.64f*sinf(letter->yaw)));
@@ -366,7 +402,7 @@ static void hero_arm(int s, float swing, float air, float bend, bool gold, bool 
 }
 
 void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne, float bend,
-               bool pack, bool glove, bool gold, bool pulling, float reject, float offer, float rest,
+               bool pack, bool glove, bool gold, bool pulling, float reject, float offer, float rest, float eating,
                const LetterPose *letter) {
     float motion=1-ease(reject,0,.13f)+ease(reject,.895f,1);
     if (offer>0) {
@@ -374,6 +410,13 @@ void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne
         bend=.24f*(ease(offer,0,.25f)-ease(offer,.25f,.45f));
     }
     if (reject>0) bend=.88f*(ease(reject,0,.14f)-ease(reject,.14f,.37f));
+    float sit=ease(eating,.045f,.2f)-ease(eating,.8f,.955f);
+    float chew=0;
+    if (eating>0) {
+        bend=.33f*(ease(eating,0,.09f)-ease(eating,.09f,.21f)+ease(eating,.79f,.91f)-ease(eating,.91f,1));
+        float phase=fmaxf(0,eating-bite_time(0));
+        chew=(.5f-.5f*cosf(phase*30*PI))*(1-ease(eating,.79f,.85f));
+    }
     float brace=ease(rest,0,.16f)-ease(rest,.84f,1);
     float pant=brace*(.5f-.5f*cosf(6*PI*rest));
     if (rest>0) bend=.68f*brace+.21f*pant;
@@ -394,7 +437,8 @@ void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne
     for (int s=-1; s<=1; s+=2) {
         float step = s*Lerp(.248f*swing,.226f,air);
         float lift = air ? .09f-.061f*s : fmaxf(0,s*cosf(cycle)*run)*.147f;
-        shoe(s,step,lift,navy);
+        if (sit>0) sit_down(s,sit);
+        else shoe(s,step,lift,navy);
         if (brace>0) {
             Vector3 knee=v(s*(.149f+.08f*brace),.245f,.107f*brace);
             pipe3(v(s*.149f,.14f,0),knee,.082f,.1f,navy);
@@ -402,8 +446,8 @@ void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne
         }
     }
 
-    joint(.025f*swing,.391f+bounce*(1-air)-.13f*bend,0);
-    rlRotatef(52*bend + run*8 - airborne*1.5f - 19*strain,1,0,0);
+    joint(.025f*swing,.391f+bounce*(1-air)-.13f*bend-.29f*sit,0);
+    rlRotatef(52*bend + run*8 - airborne*1.5f - 19*strain - 7*sit,1,0,0);
     rlRotatef(-5*swing,0,0,1);
     rlRotatef(9*swing,0,1,0);
     rlTranslatef(0,-.391f,0);
@@ -416,7 +460,7 @@ void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne
     plank(0,.523f,.309f,.071f,.052f,.018f,boot);
     if (pack) backpack();
     for (int s=-1; s<=1; s+=2)
-        hero_arm(s,-s*swing,air,bend,gold,glove,pulling,reject,offer,brace,letter);
+        hero_arm(s,-s*swing,air,bend,gold,glove,pulling,reject,offer,brace,eating,letter);
 
     // The two scarf ends stream behind the player at speed.
     float flap = .045f*sinf(time*7) + .041f*swing;
@@ -439,7 +483,8 @@ void draw_hero(Vector3 feet, float yaw, float time, float stride, float airborne
     rlRotatef(-12*swing + 9*sinf(time*2.5f)*(1-run),0,1,0);
     rlRotatef(-5*run-12*bend,1,0,0);
     rlRotatef(-25*brace+7*pant+20*strain,1,0,0);
-    helmet(time,run,pant);
+    rlRotatef(10*sit+6*chew,1,0,0);
+    helmet(time,run,pant+chew);
     rlPopMatrix();
     rlPopMatrix();
     finish();

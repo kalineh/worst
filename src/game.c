@@ -32,7 +32,7 @@ void game_start(Game *g) {
     g->grounded=true;
     g->breath=-1;
     g->visit=14;
-    g->lesson_delay=10;
+    g->lesson_delay=15;
     g->greg=greg_point(0);
     g->greg_yaw=-2;
     g->wagon=(Vector3){20,0,11};
@@ -61,15 +61,20 @@ Vector3 render_player(const Game *g) {
     return Vector3Subtract(g->player,Vector3Scale(g->step_delta,step_lag(g)));
 }
 
+float snack_pose(const Game *g) {
+    float t=Clamp(fminf(g->eating,1-g->eating)/.19f,0,1);
+    return t*t*(3-2*t);
+}
+
 static Vector3 camera_target(const Game *g) {
     Vector3 target=render_player(g);
     if (g->drowning) target.y=0;
-    target.y+=1.12f;
+    target.y+=1.12f-.49f*snack_pose(g);
     return target;
 }
 
 static float camera_reach(const Game *g) {
-    return g->pulling ? 7.6f : 5.6f;
+    return Lerp(g->pulling ? 7.6f : 5.6f,3.1f,snack_pose(g));
 }
 
 // Lifting and putting down share a pose, played in opposite directions.
@@ -190,6 +195,11 @@ void game_free_camera(Game *g) {
     g->jump=false;
 }
 
+static void recover_stamina(Game *g, float dt) {
+    if (g->stamina_delay>0) g->stamina_delay=fmaxf(0,g->stamina_delay-dt);
+    else g->effort=fmaxf(0,g->effort-dt/1.8f);
+}
+
 static void move(Game *g, Input input, float dt) {
     const float radius=.38f;
     float turn=input.right*(g->pulling ? -1.48f : 2.38f)*dt;
@@ -202,7 +212,7 @@ static void move(Game *g, Input input, float dt) {
     g->orbit-=dt;
     if (g->orbit<=0 && input.forward)
         g->yaw+=atan2f(sinf(g->heading-g->yaw),cosf(g->heading-g->yaw))*dt*4;
-    g->sprint=fmaxf(0,g->sprint-dt*.61f);
+
     float speed=g->shoes ? 5.1f : 4;
     if (input.forward<0) speed=g->reverse_shoes ? 7.8f : 5.2f;
     if (input.forward>0) speed=Lerp(speed,7.6f,g->sprint);
@@ -270,9 +280,11 @@ static void move(Game *g, Input input, float dt) {
         if (g->backwards>=6) lesson_queue(g,2);
         if (previous<1000 && g->backwards>=1000) notify(g,TRIUMPH,"Achievement: Getting somewhere   |   1 km backwards");
     }
-    // Taps set the pace. Only running on the ground spends stamina.
+    // Spend the last tick of the boost before decaying it. Brief gaps between
+    // taps should not immediately start refilling an almost empty bar.
     if (g->grounded && g->breath<0 && !g->drowning) {
         if (input.forward>0 && g->sprint>0 && speed>0 && g->stride>0) {
+            g->stamina_delay=.35f;
             g->effort+=dt/1.65f;
             if (g->effort>=.9999f) {
                 g->effort=1;
@@ -281,8 +293,9 @@ static void move(Game *g, Input input, float dt) {
                 g->stride=g->sprint=0;
                 v=Vector3Zero();
             }
-        } else g->effort=fmaxf(0,g->effort-dt/1.8f);
+        } else recover_stamina(g,dt);
     }
+    g->sprint=fmaxf(0,g->sprint-dt*.6f);
     g->player=p;
     g->velocity=v;
 }
@@ -332,7 +345,8 @@ void game_update(Game *g, Input input, float dt) {
         g->eye=Vector3Add(g->eye,Vector3Scale(Vector3Normalize(fly),dt*(input.fast ? 24 : 6)));
         return;
     }
-    if (!g->flight && !g->drowning && !g->reject && !g->offer && !g->pickup && !g->letter_motion && !g->rest_progress) {
+    if (!g->flight && !g->drowning && !g->reject && !g->offer && !g->pickup &&
+        !g->letter_motion && !g->eating && !g->rest_progress) {
         if (g->bridge_stage!=LETTER_HELD) {
             g->jump|=input.jump;
             if (input.tap) g->sprint=fminf(1,g->sprint+.38f);
@@ -361,7 +375,7 @@ void game_update(Game *g, Input input, float dt) {
             int breath=(int)(3*g->rest_progress);
             g->rest_progress+=tick/1.8f;
             if (g->rest_progress<1 && (int)(3*g->rest_progress)>breath) g->cue=PANT;
-            g->effort=fmaxf(0,1-g->rest_progress);
+            g->effort=Clamp((1-g->rest_progress)/.85f,0,1);
             if (g->rest_progress>=1) g->rest_progress=0;
         } else if (g->drowning>0) {
             g->drowning=fmaxf(0,g->drowning-tick);
@@ -373,7 +387,8 @@ void game_update(Game *g, Input input, float dt) {
                 lesson_queue(g,9);
             }
         } else if (g->flight) travel(g,tick);
-        else if (!g->offer && !g->pickup && !g->letter_motion) move(g,input,tick);
+        else if (g->offer || g->pickup || g->letter_motion || g->eating) recover_stamina(g,tick);
+        else move(g,input,tick);
         g->yaw_step=g->yaw-yaw;
         g->step_delta=Vector3Subtract(g->player,start);
         if (Vector3LengthSqr(g->step_delta)>1) g->step_delta=Vector3Zero();

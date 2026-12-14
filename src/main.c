@@ -38,7 +38,6 @@ static Input controls(void) {
         .use = IsKeyPressed(KEY_E),
         .held = IsKeyDown(KEY_E),
         .tap = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || IsKeyPressed(KEY_LEFT_SHIFT) || IsKeyPressed(KEY_RIGHT_SHIFT),
-        .eat = IsKeyPressed(KEY_F),
         .journal = IsKeyPressed(KEY_J),
         .loading = IsKeyDown(KEY_Q),
         .load = IsKeyPressed(KEY_Q),
@@ -350,10 +349,38 @@ static const char *capture_view(int index, Game *g, Console *c) {
             game_update(g,(Input){0},.1f);
             return "too-far";
         case 50:
+            game_start(g);
+            g->tutorial=true;
+            g->player=(Vector3){-12,0,-6};
+            quest_prompt(g);
+            return "get";
+        case 51:
+            game_update(g,(Input){.use=true},.05f);
+            for (int i=0;i<8;i++) game_update(g,(Input){0},.1f);
+            return "eat";
+        case 52:
+            game_update(g,(Input){.use=true},.05f);
+            for (int i=0;i<11;i++) game_update(g,(Input){0},.1f);
+            return "seated";
+        case 53:
+            for (int i=0;i<5;i++) game_update(g,(Input){0},.1f);
+            return "bite";
+        case 54:
+            game_start(g);
+            g->player=(Vector3){2,0,-51};
+            game_update(g,(Input){.use=true},.05f);
+            for (int i=0;i<11;i++) game_update(g,(Input){0},.1f);
+            return "monarch";
+        case 55:
+            game_start(g);
+            g->heading=g->yaw=PI;
+            for (int i=0;i<41;i++) game_update(g,(Input){.forward=1,.tap=i%12==0},1.f/60);
+            return "stamina";
+        case 56:
             game_title(g);
             g->demo=true;
             return "demo";
-        case 51:
+        case 57:
             game_title(g);
             c->open = g->profiler = false;
             SetWindowSize(800, 600);
@@ -403,7 +430,7 @@ int main(int argc, char **argv) {
             if (frame % 2 == 0) view = capture_view(frame/2, &game, &console);
             if (!view) break;
         } else if (replay) {
-            if (frame==2820) break;
+            if (frame==3210) break;
             Input in = {.forward=frame<240 ? 1 : -1, .right=frame<45 || (frame>135 && frame<185),
                         .tap=frame%12==0, .jump=frame==73 || frame==202};
             if (frame==420) {
@@ -501,6 +528,12 @@ int main(int argc, char **argv) {
                 game.orbit=6;
             }
             if (frame>=2520) in=(Input){.forward=frame>=2730 && frame<2748};
+            if (frame==2820) {
+                game_start(&game);
+                game.tutorial=game.pack=true;
+                game.player=(Vector3){-12,0,-6};
+            }
+            if (frame>=2820) in=(Input){.use=frame==2830 || frame==2890};
             game_update(&game,in,1.f/60);
             if (frame==750 || frame==1640) game.miss_side=0;
             if (frame==1460) game.miss_side=-1;

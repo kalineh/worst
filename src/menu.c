@@ -246,7 +246,7 @@ static void choices(Game *g, Vector2 mouse, bool interactive, int x, int y,
 static void pause_guide(void) {
     static const char *keys[][2] = {
         {"W / S","Walk forward / back"}, {"A / D","Turn"}, {"Mouse","Look around"},
-        {"Space","Jump"}, {"Shift / LMB","Tap to sprint"}, {"E","Interact"}, {"F","Eat an apple"},
+        {"Space","Jump"}, {"Shift / LMB","Tap to sprint"}, {"E","Interact"}, {"E","Eat an apple"},
         {"Q","Load one apple"}, {"R","Pull / release cart"}, {"T","Travel at a well"}, {"J","Journal"}
     };
     ui_page((Rectangle){630,174,436,432});

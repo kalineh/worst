@@ -147,6 +147,7 @@ static void scene_play(const Game *g, Camera3D cam, float time) {
         float target=atan2f(goal.x-hero.x,hero.z-goal.z);
         float turn=atan2f(sinf(target-g->heading),cosf(target-g->heading));
         float heading=g->heading+turn*(g->offer ? fminf(1,g->offer*6) : zoom);
+        heading+=g->snack_turn*snack_pose(g);
         bool carrying=g->bridge_stage==LETTER_HELD || g->letter_motion;
         LetterPose letter={0};
         if (carrying) {
@@ -154,7 +155,8 @@ static void scene_play(const Game *g, Camera3D cam, float time) {
             draw_letter(letter);
         }
         draw_hero(hero,heading,g->time+g->dialogue_time*zoom,g->stride,g->velocity.y,
-                  g->offer ? 0 : bend,g->pack,g->glove,g->gold,g->pulling && !zoom && !g->offer && !g->pickup,g->reject,g->offer,g->rest_progress,
+                  g->offer ? 0 : bend,g->pack,g->glove,g->gold,g->pulling && !zoom && !g->offer && !g->pickup && !g->eating,
+                  g->reject,g->offer,g->rest_progress,g->eating,
                   carrying ? &letter : NULL);
         if (g->offer>=.45f) {
             Vector3 start=Vector3Add(hero,Vector3Scale(facing(heading),.85f));
@@ -232,7 +234,7 @@ void scene_draw(const Game *g) {
     draw_kingdom(cam,time,world_access(g),g->shaking_tree,g->shake);
     if (title) {
         shadow(Vector3Zero(),.5f);
-        draw_hero(Vector3Zero(),-2.87f,time,0,0,0,true,true,true,false,0,0,0,NULL);
+        draw_hero(Vector3Zero(),-2.87f,time,0,0,0,true,true,true,false,0,0,0,0,NULL);
         Vector3 apples[]={{-.58f,.19f,.28f},{-.94f,.19f,.12f},{.68f,.19f,.08f}};
         for (int i=0;i<3;i++) {
             shadow(apples[i],.19f);

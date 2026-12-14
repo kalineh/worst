@@ -148,6 +148,20 @@ static void test_stamina(void) {
     assert(!g.rest_progress && !g.effort);
     ticks(&g,120,(Input){.forward=1});
     assert(g.stride>3 && !g.effort);
+
+    // A full boost with no further taps used to decay one tick too early.
+    game_start(&g);
+    g.heading=g.yaw=PI;
+    ticks(&g,3,(Input){.tap=true});
+    ticks(&g,99,(Input){.forward=1});
+    assert(g.rest_progress && !g.sprint && g.effort==1);
+    game_start(&g);
+    g.heading=g.yaw=PI;
+    ticks(&g,60,(Input){.forward=1});
+    assert(!g.effort);
+    for (int i=0;i<120 && !g.rest_progress;i++)
+        game_update(&g,(Input){.forward=1,.tap=i%43==0},dt);
+    assert(g.rest_progress && g.effort==1);
     game_title(&g);
 }
 
@@ -156,6 +170,8 @@ static void test_tutorial(void) {
     game_start(&g);
     place(&g,(Vector3){-12,0,-6});
     int before=g.count;
+    quest_prompt(&g);
+    assert(!strcmp(g.prompt,"E Get"));
     game_update(&g,use,dt);
     assert(g.pickup>0 && !g.bag && g.count==before);
     ticks(&g,41,use);
@@ -192,6 +208,8 @@ static void test_tutorial(void) {
     assert(g.tutorial && g.modal==NONE);
     assert(g.pending_lessons & (1u<<25));
     assert(!strcmp(g.notice,"Got one apple"));
+    ticks(&g,660,(Input){0});
+    assert(g.modal==NONE && g.lesson_delay>8);
     g.lesson_delay=g.bend=g.notice_time=0;
     game_update(&g,(Input){0},dt);
     assert(g.modal==TUTORIAL && g.lesson_id==16);
@@ -219,7 +237,13 @@ static void test_tutorial(void) {
         if (id==2) g.review_mode=REVIEW_WAIT;
         if (id==3) g.review_mode=REVIEW_COUNT;
         if (g.review_mode==REVIEW_WAIT) {
-            ticks(&g,(int)(60*g.reflection)-1,use);
+            float remaining=g.reflection;
+            game_update(&g,(Input){.use=true,.held=true},dt);
+            assert(fabsf(g.reflection-(remaining+2-dt))<.001f);
+            ticks(&g,59,(Input){.held=true});
+            assert(fabsf(g.reflection-(remaining+1))<.001f);
+            game_update(&g,use,dt);
+            ticks(&g,(int)(60*(remaining+3))-2,(Input){0});
             assert(!g.closing);
             ticks(&g,2,(Input){0});
         } else if (g.review_mode==REVIEW_COUNT) {
@@ -232,8 +256,25 @@ static void test_tutorial(void) {
         ticks(&g,10,(Input){0});
         assert(g.modal==NONE && (g.lesson_mask & (1u<<id)));
     }
-    game_update(&g,(Input){.eat=true},dt);
-    assert(g.eaten==1 && g.bag==0);
+    place(&g,Vector3Zero());
+    g.grip=true;
+    ticks(&g,30,(Input){.held=true});
+    assert(!g.eating && !strcmp(g.prompt,"E Eat"));
+    game_update(&g,use,dt);
+    assert(g.eating && !g.prompt[0]);
+    ticks(&g,94,use);
+    assert(!g.eaten && g.bag==1);
+    int bites=0;
+    for (int i=95;i<300;i++) {
+        g.cue=SILENT;
+        game_update(&g,(Input){.forward=1,.tap=true,.jump=true,.use=true},dt);
+        if (g.cue==CRUNCH) bites++;
+        assert(g.eaten==1 && !g.bag && g.grounded && !Vector3LengthSqr(g.player));
+    }
+    assert(!g.eating && bites==3 && !strcmp(g.notice,"Ate one apple"));
+    assert(!strcmp(g.prompt,"J Journal"));
+    game_update(&g,use,dt);
+    assert(!g.eating);
     game_update(&g,(Input){.journal=true},dt);
     ticks(&g,15,(Input){0});
     for (int i=0;i<7;i++) game_update(&g,(Input){.choice=-1},dt);
@@ -351,7 +392,7 @@ static void test_quests(void) {
     assert(g.tribute==13 && g.relic && !g.gold && g.bag==13);
     place(&g,landmark(CASTLE));
     game_update(&g,use,dt);
-    assert(!g.royal && g.modal==TALK);
+    assert(!g.royal && g.modal==TALK && strlen(g.message)>230 && g.required_hold==2);
     finish_talk(&g);
     g.tribute=50;
     game_update(&g,use,dt);
@@ -631,7 +672,7 @@ static void test_letter(void) {
     g.bag=2;
     place(&g,landmark(ORCHARD));
     g.wagon=Vector3Add(g.player,(Vector3){0,0,2});
-    game_update(&g,(Input){.hitch=true,.travel=true,.load=true,.eat=true},dt);
+    game_update(&g,(Input){.hitch=true,.travel=true,.load=true},dt);
     assert(!g.pulling && !g.flight && !g.cargo && g.bag==2);
     ticks(&g,60,(Input){.forward=1,.tap=true,.jump=true,.held=true});
     assert(g.grounded && !g.sprint && g.stride>1 && g.stride<1.2f && g.bridge_stage==LETTER_HELD);

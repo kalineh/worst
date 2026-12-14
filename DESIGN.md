@@ -34,11 +34,11 @@ Use an absurdly remote goal to give the smaller adventures context. The player s
 
 Tank steering. Backpedalling beats walking by about 30%. Pump sprint to build a run-up, commit to the jump, and wait out the landing. Preserve momentum, limited air steering, a collision-aware orbit camera and a readable silhouette. No ledge grab. Tune the delay from normal-speed play. Skip the slope balance button.
 
-Taps build speed. A full sprint lasts 1.65 seconds on the ground. Emptying the bar makes the hero stop with his hands on his knees for three breaths over 1.8 seconds. Let a jump finish before he needs to catch his breath.
+Taps build speed. A full sprint lasts 1.65 seconds on the ground. Show a segmented stamina bar over his head. Wait 0.35 seconds before restoring stamina between bursts. Emptying the bar makes the hero stop with his hands on his knees for three breaths over 1.8 seconds. Let a jump finish before he needs to catch his breath.
 
 The camera rides over gentle hills. Solid buildings and cliffs bring it closer. Low fences, signs, the well and the altar stay solid for the player while the camera passes through them.
 
-Every loose apple is a physical object. Bend to pick up one. Say "Got one apple". When full, lift it, shake your head, say "Bag is full" and toss it back into the world. Give the refusal 1.85 seconds and let the apple roll a short distance. Put eating close to collecting. Apples roll downhill. Show a pile, a cart and a hill together so the player can predict the accident.
+Every loose apple is a physical object. Bend to pick up one. Say "Got one apple". When full, lift it, shake your head, say "Bag is full" and toss it back into the world. Give the refusal 1.85 seconds and let the apple roll a short distance. Show "E Get" over a loose apple and "E Eat" in the same spot when there is no other interaction and the bag contains an apple. A stray press takes five seconds. Sit down, take three bites and get back up. Deduct the apple on the first bite. Sustained Grip only repeats Get. Apples roll downhill. Show a pile, a cart and a hill together so the player can predict the accident.
 
 Keep two routes viable. A pedestrian carries 12 or 13 at a time. Greg's cart holds 80 and steers differently. Load one at a time, take a corner too fast or hit an obstacle, watch the apples scatter and pick them up again. A player who hates the cart can leave it behind.
 
@@ -56,9 +56,9 @@ Escort Greg.
 
 Explain a single number in a full screen of text. Write tutorials as patient, literal instructions for someone who has never encountered the subject. Keep explaining the same obvious fact in finer detail all the way to the last sentence. Leave anecdotes and punchlines to the characters.
 
-Require a randomly chosen one to eight continuous seconds of acknowledgment. There are 27 actual lessons. The first offering always gets eight seconds, even when other lessons are waiting. The Department of Education claims 147. Ordinary dialogue, rewards and the ending take a half-second hold. Every Continue bar fills quickly at first and slows down near the end. Keep the countdown accurate. Manual save names have password requirements including a minimum of 36 characters. Quiet autosaves continue regardless.
+Require a randomly chosen one to eight continuous seconds of acknowledgment. There are 27 actual lessons. The first offering always gets eight seconds, even when other lessons are waiting. The Department of Education claims 147. Space queued lessons at least twenty seconds apart. Keep the first pickup and first offering lessons tied to those actions. Ordinary dialogue, rewards and the ending take a half-second hold. Every Continue bar fills quickly at first and slows down near the end. Keep the countdown accurate. Manual save names have password requirements including a minimum of 36 characters. Quiet autosaves continue regardless.
 
-After a lesson, choose a horizontal question (40%), a vertical question (25%), three to six seconds of compulsory reflection (20%) or a request for zero to three additional readings (15%). Start the counter at one. Honour the exact number of additional readings and finish without another question.
+After a lesson, choose a horizontal question (45%), a vertical question (30%), three to six seconds of compulsory reflection (10%) or a request for zero to three additional readings (15%). Every press of E during reflection extends the countdown by two seconds. Start the additional readings counter at one. Honour the exact number of additional readings and finish without another question.
 
 For questions, shuffle the answers and highlight the first one. Vary the wording independently so either Yes or No can mean the player is finished. Keep both the wording and order fixed until the player confirms.
 
@@ -71,6 +71,8 @@ Start in a clear square. Oswald, the town crier, stands a short walk to the left
 Picking up one apple takes 0.72 seconds. Add it to the bag when the motion finishes. At the altar, one press starts one 0.82-second two-handed toss. Roll once per toss. On a hit, increment the tribute tally at impact. On a miss (10%), the apple clips either side of the rim, falls to the ground and stays there for the player to retrieve. Show only "Missed". Draw from the bag first and then the nearby cart. A full cart takes at least 80 separate ceremonies of exactly the same importance. The golden apple gets the same credit as every other apple.
 
 Bert needs written proof that the bridge is closed before he can open it. He sent the letter to himself. The envelope hangs on the windmill post office door. Heave it up with both hands and stagger back as if carrying a boulder. E sets it down or lifts it again. The marker follows the letter until it is back in hand. Bert only accepts it in person. There is no second crossing. The swimming instructor is on the far side. Before lessons the hero sinks on contact. After lessons there are three extra seconds. Respawn without a casualty report.
+
+The king remembers the orchard ditch, the cart used to fill it and the colour of the wheels. Hold for two seconds to finish each audience.
 
 Greg waits off the main road. He shuffles at 0.58 metres per second. Stay within 1.25 metres or even his breaks stop counting down. A pulsing warning measures the distance beyond Greg's immediate vicinity in centimetres. His short observations appear above his head. Occasionally he stops to tell a story that needs two seconds of continuous acknowledgment, just like the decree. On each conversation the camera travels down to frame both participants, then the panel scales into view. Keep control hints out of the conversation.
 

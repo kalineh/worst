@@ -11,18 +11,17 @@ Start **build/worst.exe** and select **Play**. Speak to Oswald, the town crier o
 | W / S | Walk forwards / backwards |
 | A / D | Turn. Steering reverses when pulling the cart. |
 | Mouse | Orbit the camera |
-| Tap Shift or left click repeatedly | Build sprint speed. Empty the bar and he stops to catch his breath. |
+| Tap Shift or left click repeatedly | Build sprint speed. Empty the bar above his head and he stops to catch his breath. |
 | Space | Jump. Get a running start for the southern ruins. |
-| E | Interact, collect one apple, offer one apple, hold to advance dialogue |
+| E | Get, offer or interact. With an apple in the bag and no other target, E eats one. Hold to advance dialogue. |
 | Up / Down, E, Esc | Browse, buy and leave the shop |
-| F | Eat an apple |
 | J, left / right | Open the journal and turn pages |
 | R | Take the handles, let go, or right a tipped cart |
 | Q | Load one apple from your bag when near the cart |
 | T | After inspecting the well, travel between it and the centre of the ordinary orchard |
 | Esc | Close an overlay, pause or resume |
 
-Hold E for half a second to continue, or two seconds for the decree and Greg's longer stories. The first offering earns an eight-second tutorial. The others require a random one to eight seconds. Release E between holds. Review questions vary in wording and button order. Choose with the indicated arrows and press E to confirm. Some lessons ask for a repeat count or give you a few seconds to reflect. Menus support mouse, arrows and Enter. The map has west at the top and a gold N on the right.
+Hold E for half a second to continue, or two seconds for the decree, Greg's longer stories and the king's recollections. The first offering earns an eight-second tutorial. The others require a random one to eight seconds. Release E between holds. Review questions vary in wording and button order. Choose with the indicated arrows and press E to confirm. Some lessons ask for a repeat count or give you a few seconds to reflect. Each press of E during reflection adds two seconds. Menus support mouse, arrows and Enter. The map has west at the top and a gold N on the right.
 
 Greg waits in the grove northeast of the altar. Walk him home to get his cart. Stay within 1.25 metres, even during breaks. Greg stops the moment you stray. You can complete the entire tribute on foot. Park the cart near the altar and offer the apples one at a time. Spilled apples stay in the kingdom. Drowning returns you to safe ground with your inventory intact.
 

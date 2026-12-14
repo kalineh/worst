@@ -15,6 +15,7 @@ static inline int greg_excess_cm(const Game *g) {
 }
 
 float letter_progress(const Game *g);
+float snack_pose(const Game *g);
 Vector3 render_player(const Game *g);
 void focus_on(Game *g, Vector3 subject);
 float focus_amount(const Game *g);

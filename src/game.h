@@ -28,7 +28,7 @@ typedef struct {
     float right, forward, rise;
     Vector2 look;
     bool loading;
-    bool jump, fast, tap, use, held, eat, journal, load, hitch, travel;
+    bool jump, fast, tap, use, held, journal, load, hitch, travel;
     int choice, vertical;
 } Input;
 
@@ -47,7 +47,7 @@ typedef struct {
     b3BodyId bodies[MAX_FRUIT];
     Vector3 eye, step_delta;
     float yaw_step, camera_length;
-    float effort, rest_progress, greg_warning;
+    float effort, rest_progress, stamina_delay, greg_warning;
     float yaw, pitch, accumulator, orbit;
     bool jump;
     Cue cue;
@@ -73,7 +73,7 @@ typedef struct {
     bool focus, grant;
     float reject, offer, still, lesson_delay;
     int miss_side;
-    float pickup, letter_motion;
+    float pickup, letter_motion, eating, snack_turn;
     int picked;
     bool announcing;
     int lesson_id;

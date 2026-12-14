@@ -202,7 +202,7 @@ static void keycap(const char *key, float x, float y, float w) {
     } else ui_label(ui_display,key,x+w/2,y-1,24,UI_INK);
 }
 
-// Each entry is a key followed by an action, e.g. "E Pick|Q Load|R Pull".
+// Each entry is a key followed by an action, e.g. "E Get|Q Load|R Pull".
 static void action_bar(const Game *g, float y) {
     const char *prompt = g->prompt;
     bool hold = g->required_hold>0;
@@ -213,8 +213,8 @@ static void action_bar(const Game *g, float y) {
             "^v Browse|Esc Leave" : "^v Browse|E Buy|Esc Leave";
     }
     else if (g->modal==REVIEW) {
-        if (g->review_mode==REVIEW_WAIT) return;
-        prompt = g->review_mode==REVIEW_COLUMN ? "^v Choose|E Confirm" : "<> Choose|E Confirm";
+        if (g->review_mode==REVIEW_WAIT) prompt="E Extend reflection time";
+        else prompt = g->review_mode==REVIEW_COLUMN ? "^v Choose|E Confirm" : "<> Choose|E Confirm";
     }
     else if (hold) prompt = "E Hold to continue";
     if (!*prompt) return;
@@ -327,6 +327,30 @@ static void speech(const Game *g, float left, float top) {
     rlPopMatrix();
 }
 
+static void stamina(const Game *g, float left, float top) {
+    if (!g->effort || g->drowning || g->flight || g->eating) return;
+    Camera3D cam=game_camera(g);
+    Vector3 head=render_player(g);
+    head.y+=g->gold ? 2.48f : 2.15f;
+    Vector2 screen=GetWorldToScreen(head,cam);
+    float scale=GetScreenWidth()/(1280-2*left);
+    float x=Clamp(left+screen.x/scale,left+108,1172-left);
+    float y=Clamp(top+screen.y/scale,top+(g->greg_warning ? 213 : 107),510-top);
+    float remaining=1-g->effort;
+    Color fill=g->rest_progress ? UI_GOLD : remaining<.25f ? (Color){255,85,54,255} : (Color){126,239,73,255};
+    rlPushMatrix();
+    rlTranslatef(x,y,0);
+    DrawRectangleRounded((Rectangle){-77,-11,164,23},1,8,UI_INK);
+    DrawRectangleRounded((Rectangle){-72,-7,155,14},1,8,UI_WINE);
+    if (remaining>0) DrawRectangleRounded((Rectangle){-72,-7,155*remaining,14},1,8,fill);
+    for (int i=1;i<5;i++) DrawRectangle(-72+31*i,-7,2,14,UI_INK);
+    DrawCircle(-82,0,18,UI_INK);
+    DrawCircle(-82,0,14,g->rest_progress ? UI_WINE : (Color){71,56,75,255});
+    DrawTriangle((Vector2){-78,-12},(Vector2){-91,2},(Vector2){-81,2},UI_GOLD);
+    DrawTriangle((Vector2){-86,12},(Vector2){-73,-2},(Vector2){-83,-2},UI_GOLD);
+    rlPopMatrix();
+}
+
 static void explore(const Game *g, float left, float top) {
     float bottom = 720-top;
     inventory(g,left+22,top+22);
@@ -342,7 +366,7 @@ static void explore(const Game *g, float left, float top) {
     if (g->breath>=0) {
         caption(TextFormat("Air   %.1f s",g->breath),bottom-198,25,216,NOTICE);
         meter(562,bottom-178,156,g->breath/3,SKYBLUE);
-    } else if (g->effort>0) meter(570,bottom-15,140,1-g->effort,g->rest_progress ? UI_CREAM : UI_GOLD);
+    } else stamina(g,left,top);
 
 }
 
