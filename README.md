@@ -2,7 +2,7 @@
 
 The Demon King wants 2,000 apples. The kingdom has put you in charge.
 
-Start **build/worst.exe** and select **Play**. Speak to Oswald, the town crier on your left, to hear the decree. Head west to find fallen apples. Bring them to the horned altar in the village square. Press **E** once per apple and watch it land. The first dozen earn the Advanced Backpack. Follow the gold diamond for an errand or keep harvesting on your own. Open **J** for directions. The western orchard grows more fruit every 24 seconds.
+Start **build/worst.exe** and select **Play**. Speak to Oswald, the town crier on your left, to hear the decree. Head west to find fallen apples. Bring them to the horned altar in the village square. Press **E** once per apple and watch it land. If it misses, walk up to the apple and press **E** to recover it. The first dozen earn the Advanced Backpack. Follow the gold diamond for an errand or keep harvesting on your own. Open **J** for directions. The western orchard grows more fruit every 24 seconds.
 
 ## Controls
 

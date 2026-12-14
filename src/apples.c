@@ -22,6 +22,8 @@ void apple_drop(Game *g, Vector3 p, Vector3 velocity) {
 
 void apple_remove(Game *g, int i) {
     b3DestroyBody(g->bodies[i]);
+    if (g->fallen_gold==i+1) g->fallen_gold=0;
+    else if (g->fallen_gold==g->count) g->fallen_gold=i+1;
     g->count--;
     g->fruit[i] = g->fruit[g->count];
     g->bodies[i] = g->bodies[g->count];
@@ -46,6 +48,8 @@ void apple_toss(Game *g) {
 }
 
 static void plant(Game *g, float x, float z) {
+    // Leave room for the Golden Apple if it comes off the rim mid-harvest.
+    if (g->gold && g->count+g->bag+g->cargo+1>=MAX_FRUIT) return;
     float y = ground_y(x,z);
     if (!blocked(x,z,y,.25f,world_access(g)))
         apple_drop(g,(Vector3){x,y+.19f,z},Vector3Zero());

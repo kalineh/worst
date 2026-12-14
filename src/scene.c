@@ -40,7 +40,7 @@ static void scene_play(const Game *g, Camera3D cam, float time) {
             if (t>.75f) a.pos=Vector3Lerp(a.pos,Vector3Add(g->player,(Vector3){0,.6f,0}),4*t-3);
         }
         shadow(a.pos,.18f);
-        draw_apple(a.pos,a.roll,false);
+        draw_apple(a.pos,a.roll,i+1==g->fallen_gold);
     }
     villager(g,CRIER,landmark(DECREE),PI);
     villager(g,GREG,g->greg,g->greg_yaw);
@@ -49,7 +49,7 @@ static void scene_play(const Game *g, Camera3D cam, float time) {
     villager(g,TEACHER,landmark(SWIM),PI);
     villager(g,WARDEN,landmark(KEEPER),PI);
     if (g->cart) draw_cart(g->wagon,g->wagon_yaw,g->wheel,g->tilt,g->cargo);
-    if (!g->gold && !g->relic) {
+    if (!g->gold && !g->relic && !g->fallen_gold) {
         Vector3 p=landmark(RUINS);
         p.y+=1+.1f*sinf(3*time);
         draw_apple(p,0,true);
@@ -89,7 +89,7 @@ static void scene_play(const Game *g, Camera3D cam, float time) {
         if (g->offer>=.45f) {
             Vector3 start=Vector3Add(hero,Vector3Scale(facing(heading),.85f));
             start.y+=g->gold ? 1.93f : 1.25f;
-            goal.y=1.355f;
+            goal=offer_impact(g);
             float t=(g->offer-.45f)/.55f;
             Vector3 apple=Vector3Lerp(start,goal,t);
             apple.y+=4*t*(1-t)*1.1f;

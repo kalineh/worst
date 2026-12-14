@@ -143,6 +143,7 @@ static const char *capture_view(int index, Game *g, Console *c) {
             g->tribute=11;
             g->bag=1;
             game_update(g,(Input){.use=true},.05f);
+            g->miss_side=0;
             for (int i=0;i<8;i++) game_update(g,(Input){0},.1f);
             for (int i=0;i<3;i++) game_update(g,(Input){0},.1f);
             return "backpack";
@@ -152,6 +153,7 @@ static const char *capture_view(int index, Game *g, Console *c) {
             g->bag=1;
             g->tribute=1999;
             game_update(g,(Input){.use=true},.05f);
+            g->miss_side=0;
             for (int i=0;i<8;i++) game_update(g,(Input){0},.1f);
             for (int i=0;i<3;i++) game_update(g,(Input){0},.1f);
             return "ending";
@@ -211,6 +213,7 @@ static const char *capture_view(int index, Game *g, Console *c) {
             g->bag=3;
             g->notice_time=0;
             game_update(g,(Input){.use=true},.06f);
+            g->miss_side=0;
             for (int i=0;i<5;i++) game_update(g,(Input){0},.1f);
             return "offer";
         case 26:
@@ -274,10 +277,21 @@ static const char *capture_view(int index, Game *g, Console *c) {
                 game_update(g,(Input){.forward=1,.tap=i%10==0},1.f/60);
             return "exhausted";
         case 37:
+            game_start(g);
+            g->player=(Vector3){0,0,-4};
+            g->bag=2;
+            game_update(g,(Input){.use=true},.05f);
+            g->miss_side=1;
+            for (int i=0;i<12;i++) game_update(g,(Input){0},.1f);
+            return "miss";
+        case 38:
+            for (int i=0;i<15;i++) game_update(g,(Input){0},.1f);
+            return "miss-landed";
+        case 39:
             game_title(g);
             g->demo=true;
             return "demo";
-        case 38:
+        case 40:
             game_title(g);
             c->open = g->profiler = false;
             SetWindowSize(800, 600);
@@ -327,7 +341,7 @@ int main(int argc, char **argv) {
             if (frame % 2 == 0) view = capture_view(frame/2, &game, &console);
             if (!view) break;
         } else if (replay) {
-            if (frame==1460) break;
+            if (frame==1640) break;
             Input in = {.forward=frame<240 ? 1 : -1, .right=frame<45 || (frame>135 && frame<185),
                         .tap=frame%12==0, .jump=frame==73 || frame==202};
             if (frame==420) {
@@ -375,7 +389,15 @@ int main(int argc, char **argv) {
                 game.required_hold=1;
             }
             if (frame>=1290) in=(Input){.held=frame>=1310 && frame<1370,.use=frame==1420,.choice=-1};
+            if (frame==1460) {
+                game_start(&game);
+                game.player=(Vector3){0,0,-4};
+                game.bag=2;
+            }
+            if (frame>=1460) in=(Input){.use=frame==1460};
             game_update(&game,in,1.f/60);
+            if (frame==750) game.miss_side=0;
+            if (frame==1460) game.miss_side=-1;
             if (frame>=1290 && game.modal==REVIEW) game.review_mode=REVIEW_COUNT;
         } else {
             apply_graphics(&game);

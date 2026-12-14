@@ -41,6 +41,7 @@ static void deliver_one(Game *g) {
     int previous=g->tribute;
     game_update(g,use,dt);
     assert(g->offer>0);
+    g->miss_side=0; // This helper exercises a successful throw.
     ticks(g,47,use);
     assert(g->tribute==previous);
     ticks(g,2,(Input){0});
@@ -375,11 +376,73 @@ static void test_cart(void) {
     place(&g,(Vector3){0,0,-3.5f});
     game_update(&g,(Input){.hitch=true},dt);
     assert(!g.tilt);
+    // Step clear of the spilled fruit to offer directly from the cart.
+    place(&g,(Vector3){0,0,-8});
     g.cargo=7;
     deliver_one(&g);
     assert(g.tribute==1 && g.cargo==6);
     assert(g.modal==TUTORIAL && g.lesson_id==5 && g.required_hold==8);
     assert(g.pending_lessons & (1u<<24));
+    game_title(&g);
+}
+
+static void test_missed_offering(void) {
+    Game g={0};
+    save_setup(&g,"artifacts/offer-test");
+    game_start(&g);
+    g.tutorial=true;
+    place(&g,(Vector3){0,0,-4});
+    int before=g.count;
+    g.bag=2;
+    game_update(&g,use,dt);
+    g.miss_side=1;
+    ticks(&g,47,use);
+    assert(g.bag==2 && g.count==before && !g.tribute);
+    ticks(&g,2,use);
+    assert(!g.offer && g.bag==1 && g.count==before+1 && !g.tribute && g.modal==NONE);
+    assert(!strcmp(g.notice,"Missed") && g.fruit[before].pos.x<0);
+    ticks(&g,160,(Input){0});
+    Vector3 p=g.fruit[before].pos;
+    assert(p.y<.22f && Vector3Distance(p,landmark(ALTAR))>2);
+    Vector3 approach=Vector3Lerp(landmark(ALTAR),p,.8f);
+    approach.y=0;
+    place(&g,approach);
+    game_update(&g,use,dt);
+    assert(g.pickup && !g.offer);
+    ticks(&g,44,(Input){0});
+    assert(g.bag==2 && g.count==before);
+
+    place(&g,(Vector3){0,0,-4});
+    g.bag=0;
+    g.cart=true;
+    g.cargo=1;
+    g.wagon=(Vector3){0,0,-2};
+    g.tribute=11;
+    quest_input(&g,use);
+    g.miss_side=-1;
+    quest_step(&g,.83f);
+    assert(!g.cargo && !g.pack && g.tribute==11 && g.count==before+1);
+    assert(g.fruit[before].pos.x>0);
+    g.gold=true;
+    g.bag=12;
+    quest_input(&g,use);
+    g.miss_side=1;
+    quest_step(&g,.83f);
+    assert(!g.gold && !g.relic && g.fallen_gold==g.count && g.bag==12);
+    apple_remove(&g,0);
+    assert(g.fallen_gold==1);
+    game_title(&g);
+    game_continue(&g);
+    assert(g.fallen_gold==1 && g.tribute==11);
+    ticks(&g,160,(Input){0});
+    p=g.fruit[0].pos;
+    place(&g,(Vector3){p.x,0,p.z});
+    game_update(&g,use,dt);
+    ticks(&g,44,(Input){0});
+    assert(g.gold && !g.relic && !g.fallen_gold && g.bag==12);
+    place(&g,(Vector3){0,0,-4});
+    deliver_one(&g);
+    assert(g.relic && !g.gold && g.pack && g.tribute==12 && g.bag==12);
     game_title(&g);
 }
 
@@ -545,7 +608,19 @@ static void test_tribute(void) {
                 while (g.bag && !g.won) {
                     quest_input(&g,use);
                     assert(g.offer>0);
+                    bool miss=g.miss_side!=0;
                     quest_step(&g,.83f);
+                    if (miss) {
+                        // Recover the same missed apple and retry the offering.
+                        int dropped=g.count-1;
+                        for (int f=0;f<75;f++) apples_step(&g,dt);
+                        Vector3 loose=g.fruit[dropped].pos;
+                        place(&g,(Vector3){loose.x,0,loose.z});
+                        quest_input(&g,use);
+                        assert(g.pickup && g.picked==dropped);
+                        quest_step(&g,.73f);
+                        place(&g,(Vector3){0,0,-4});
+                    }
                     if (g.modal==REWARD || g.modal==TALK) finish_hold(&g);
                 }
                 assert(g.tribute==picked);
@@ -631,6 +706,7 @@ int main(void) {
     test_quests();
     test_water_and_travel();
     test_cart();
+    test_missed_offering();
     test_save();
     test_mountain();
     test_ruins();

@@ -8,7 +8,12 @@
 __declspec(dllimport) int __stdcall MoveFileExA(const char *,const char *,unsigned long);
 #endif
 
-enum { SAVE_V1=offsetof(Game,lesson_mask)-offsetof(Game,player), SAVE_SIZE=SAVE_V1+sizeof(unsigned) };
+enum { SAVE_V1=offsetof(Game,lesson_mask)-offsetof(Game,player),
+       SAVE_V2=offsetof(Game,fallen_gold)-offsetof(Game,player), SAVE_SIZE=SAVE_V2+sizeof(int) };
+
+static size_t payload_size(unsigned version) {
+    return version==1 ? SAVE_V1 : version==2 ? SAVE_V2 : SAVE_SIZE;
+}
 typedef struct {
     unsigned version, checksum;
     char name[64];
@@ -17,13 +22,13 @@ typedef struct {
 
 static unsigned checksum(const Save *s) {
     unsigned hash=2166136261u;
-    for (size_t i=0;i<(s->version==1 ? SAVE_V1 : SAVE_SIZE);i++) hash=(hash^s->bytes[i])*16777619u;
+    for (size_t i=0;i<payload_size(s->version);i++) hash=(hash^s->bytes[i])*16777619u;
     return hash;
 }
 
 static bool save_file(Game *g,bool manual) {
     if (!g->save_dir || g->page==TITLE) return false;
-    Save s={.version=2};
+    Save s={.version=3};
     memcpy(s.bytes,&g->player,SAVE_SIZE);
     // A traveller can pass through scenery. Resume at the departure point.
     if (g->flight || g->drowning) memcpy(s.bytes,&g->safe,sizeof g->safe);
@@ -65,12 +70,13 @@ static bool read_slot(Game *g,bool manual,bool restore) {
     if (!f) return false;
     Save s={0};
     size_t bytes=fread(&s,1,sizeof s,f);
-    bool valid=bytes==offsetof(Save,bytes)+(s.version==1 ? SAVE_V1 : SAVE_SIZE) && fgetc(f)==EOF;
+    bool valid=bytes==offsetof(Save,bytes)+payload_size(s.version) && fgetc(f)==EOF;
     fclose(f);
-    if (!valid || (s.version!=1 && s.version!=2) || s.checksum!=checksum(&s)) return false;
+    if (!valid || (s.version<1 || s.version>3) || s.checksum!=checksum(&s)) return false;
     Game loaded={0};
     memcpy(&loaded.player,s.bytes,SAVE_SIZE);
     if (loaded.count<0 || loaded.cargo<0 || loaded.cargo>CART_CAP || loaded.count>MAX_FRUIT-loaded.cargo ||
+        loaded.fallen_gold<0 || loaded.fallen_gold>loaded.count || (loaded.fallen_gold && (loaded.gold || loaded.relic)) ||
         loaded.bag<0 || loaded.bag>13 || loaded.tribute<0 || loaded.tribute>GOAL ||
         loaded.greg_step<0 || (loaded.escort && loaded.greg_step>=greg_count()) ||
         !isfinite(loaded.player.x) || !isfinite(loaded.player.y) || !isfinite(loaded.player.z)) return false;

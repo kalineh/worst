@@ -25,6 +25,7 @@ static Objective current(const Game *g) {
     Vector3 altar=landmark(ALTAR);
     if (g->won) return (Objective){"The kingdom is saved",altar};
     if (g->gold) return (Objective){"Carry the relic to the altar",altar};
+    if (g->fallen_gold) return (Objective){"Recover the golden apple",g->fruit[g->fallen_gold-1].pos};
     if (g->escort) return (Objective){"Walk Greg home",g->greg};
     if (g->bridge_stage==1) return (Objective){"Visit the windmill post office",landmark(MILL)};
     if (g->bridge_stage==2) return (Objective){"Return the letter to the keeper",landmark(KEEPER)};
@@ -234,15 +235,36 @@ void modal_input(Game *g, Input input, float dt) {
     if (g->closing && input.held) g->release_e=true;
 }
 
+// The hand animation and the loose fruit meet at the same point on the rim.
+Vector3 offer_impact(const Game *g) {
+    Vector3 p=landmark(ALTAR);
+    if (g->miss_side) {
+        float angle=atan2f(g->player.x-p.x,p.z-g->player.z)+g->miss_side*1.14f;
+        p=Vector3Add(p,Vector3Scale(facing(angle),1.32f));
+    }
+    p.y=1.355f;
+    return p;
+}
+
 // Commit a single delivery at impact. Closing mid-toss leaves it in its source.
 static void deposit(Game *g) {
     bool relic=g->gold;
-    if (relic) {
-        g->gold=false;
-        g->relic=true;
-    } else if (g->bag) g->bag--;
+    if (relic) g->gold=false;
+    else if (g->bag) g->bag--;
     else if (g->cargo) g->cargo--;
     else return;
+    if (g->miss_side) {
+        Vector3 p=offer_impact(g);
+        Vector3 v=Vector3Subtract(p,landmark(ALTAR));
+        v.y=.7f;
+        apple_drop(g,p,v);
+        if (relic) g->fallen_gold=g->count;
+        g->miss_side=0;
+        g->dirty=true;
+        notify(g,BUMP,"Missed");
+        return;
+    }
+    if (relic) g->relic=true;
     int previous=g->tribute++;
     if (g->tribute>=GOAL) {
         g->tribute=GOAL;
@@ -363,11 +385,19 @@ typedef enum { NOTHING, DEPOSIT, PICK_UP, SPEAK, WALK, SHAKE } Action;
 typedef struct { Action action; int id; const char *label; } Target;
 
 static Target target(const Game *g) {
-    if (at(g,ALTAR) && !g->won && (g->bag || g->gold || (at_cart(g) && g->cargo)))
+    if (g->fallen_gold && Vector3Distance(g->player,g->fruit[g->fallen_gold-1].pos)<1.85f)
+        return (Target){PICK_UP,g->fallen_gold-1,"Lift"};
+    if (at(g,ALTAR) && !g->won && (g->bag || g->gold || (at_cart(g) && g->cargo))) {
+        // Step up to a loose apple to pick it up while still in offering range.
+        if (!g->gold && g->bag<12+g->pack) {
+            int i=closest_apple(g,1);
+            if (i>=0) return (Target){PICK_UP,i,"Pick"};
+        }
         return (Target){DEPOSIT,0,"Offer"};
+    }
     if (near_point(g->player,landmark(DECREE),2.05f)) return (Target){SPEAK,DECREE,"Talk"};
     if (near_point(g->player,g->greg,2.3f)) return (Target){WALK,0,"Talk"};
-    if (at(g,RUINS) && !g->relic && !g->gold && g->player.y>4.8f) return (Target){SPEAK,RUINS,"Lift"};
+    if (at(g,RUINS) && !g->relic && !g->gold && !g->fallen_gold && g->player.y>4.8f) return (Target){SPEAK,RUINS,"Lift"};
     if (at(g,SUMMIT) && !g->glove) return (Target){SPEAK,SUMMIT,"Claim"};
     if (at(g,FARM)) return (Target){SPEAK,FARM,"Talk"};
     if (at(g,SWIM)) return (Target){SPEAK,SWIM,"Talk"};
@@ -457,7 +487,7 @@ void quest_input(Game *g, Input input) {
     if (!input.use && (t.action!=PICK_UP || g->bag>=12+g->pack)) return;
     switch (t.action) {
     case PICK_UP:
-        if (g->bag>=12+g->pack) {
+        if (g->bag>=12+g->pack && t.id+1!=g->fallen_gold) {
             g->reject=.001f;
             g->rejected=t.id;
             g->jump=false;
@@ -474,7 +504,12 @@ void quest_input(Game *g, Input input) {
         g->jump=false;
         break;
     case DEPOSIT:
+        // Roll once per throw. A normal apple already occupies an inventory slot.
+        g->miss_side=0;
+        if (GetRandomValue(1,10)==1 && g->count+g->bag+g->cargo+g->gold<=MAX_FRUIT)
+            g->miss_side=GetRandomValue(0,1) ? 1 : -1;
         g->offer=.001f;
+        g->jump=false;
         g->velocity=Vector3Zero();
         g->stride=0;
         break;
@@ -553,9 +588,16 @@ void quest_step(Game *g,float dt) {
         g->pickup+=dt/.72f;
         if (g->pickup>=1) {
             g->pickup=0;
+            bool relic=g->picked+1==g->fallen_gold;
             apple_remove(g,g->picked);
-            g->bag++;
             g->dirty=true;
+            if (relic) {
+                g->gold=true;
+                g->pulling=false;
+                notify(g,PICK,"Got one apple");
+                return;
+            }
+            g->bag++;
             notify(g,PICK,"Got one apple");
             if (!g->tutorial) tutorial_open(g);
             else if (g->bag==2) lesson_queue(g,17);

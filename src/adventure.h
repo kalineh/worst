@@ -19,6 +19,7 @@ void apple_remove(Game *g, int index);
 void cart_step(Game *g, float dt, float turn);
 void cart_input(Game *g, Input input);
 void lesson_queue(Game *g,int id);
+Vector3 offer_impact(const Game *g);
 void quest_input(Game *g, Input input);
 void quest_step(Game *g, float dt);
 void quest_prompt(Game *g);

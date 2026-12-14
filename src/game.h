@@ -58,6 +58,7 @@ typedef struct {
     float required_hold, dialogue_time, return_time, bubble_time, drowning;
     bool focus, grant;
     float reject, offer, still, lesson_delay;
+    int miss_side;
     float pickup;
     int picked;
     bool announcing;
@@ -88,6 +89,7 @@ typedef struct {
     int count;
     Apple fruit[MAX_FRUIT];
     unsigned lesson_mask;
+    int fallen_gold; // One-based index in fruit, zero when the relic is elsewhere.
 } Game;
 
 static inline unsigned world_access(const Game *g) {
