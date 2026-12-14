@@ -1,8 +1,8 @@
 # The Worst Game in the World
 
-A streamer-friendly kusoge. The joke is that anyone can make a good game now, so we went to considerable effort to make a terrible one. Aim for moments that read on a stream and make the player want to show someone what just happened. The starting point is a small third-person 3D platformer. The level design, character and specific control gags are open.
+A streamer-friendly kusoge. The joke is that anyone can make a good game now, so we went to considerable effort to make a terrible one. Aim for moments that read on a stream and make the player want to show someone what just happened. See [DESIGN.md](DESIGN.md) for the apple tribute, controls, world, writing and intended jokes.
 
-The demo title stamps DEMO over GAME. Play is deliberately greyed out. Preserve that gag. Use F6 → New Game or `--new-game` to bypass it during development. Keep intentional annoyances reproducible and confined to the game. Pause, quit, developer controls, saves, builds and tests should always work reliably. Keep a clean baseline for comparing each new gag.
+The full game has a working Play button. The `--demo` title stamps DEMO over GAME. Play is deliberately greyed out. Preserve that gag. Use F6 → New Game or `--new-game` to bypass it during development. Keep intentional annoyances reproducible and confined to the game. Pause, quit, developer controls, saves, builds and tests should always work reliably. Keep a clean baseline for comparing each new gag.
 
 ## Working here
 
@@ -15,7 +15,7 @@ The demo title stamps DEMO over GAME. Play is deliberately greyed out. Preserve 
 
 ## Engine conventions
 
-Use raylib for the native window, input and rendering, Box3D for fixed-step physics, and Dear ImGui for developer tools. Keep F3 for the profiler, F4 for free camera, F6 for the debug menu and backtick for the MMOA-style console. Keep test commands and keyboard shortcuts using the same game functions. Keep player-facing UI concise. The cube and single platform are placeholders.
+Use raylib for the native window, input and rendering, Box3D for fixed-step physics, and Dear ImGui for developer tools. Keep F3 for the profiler, F4 for free camera, F6 for the debug menu and backtick for the MMOA-style console. Keep test commands and keyboard shortcuts using the same game functions. Keep controls and navigation legible even when the writing is deliberately verbose.
 
 ## Models
 
