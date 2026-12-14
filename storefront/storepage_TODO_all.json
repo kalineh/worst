@@ -9,32 +9,32 @@
       "app[content][sysreqs][windows][min][graphics]": "OpenGL 3.3 compatible graphics card"
     },
     "french": {
-      "app[content][about]": "",
-      "app[content][short_description]": "",
-      "app[content][sysreqs][windows][min][osversion]": "",
-      "app[content][sysreqs][windows][min][processor]": "",
-      "app[content][sysreqs][windows][min][graphics]": ""
+      "app[content][about]": "[h2]Le Roi Démon voudrait ses pommes.[/h2][p]Le royaume a un problème. Le Roi Démon veut 2 000 pommes, et il détruira tout s'il ne les obtient pas. Le royaume a confié cette mission à une seule personne. Cette personne, c'est vous. De temps en temps, les cieux s'ouvrent et il prend des nouvelles : « Où sont mes p****n de pommes ? »[/p][p]The Worst Game in the World est une petite aventure sincère à la troisième personne, rendue mauvaise exprès, avec le plus grand soin. Tout promet quelque chose. Tout tient parole, de la façon la moins utile possible. À montrer de préférence à un ami.[/p][h2]Le progrès, selon le royaume[/h2][list][*]Dépensez vos 12 premières pièces dans le Sac à dos avancé. Il fait passer votre capacité de 12 à 13. C'est le modèle final.[*]Gravissez la montagne pour obtenir le Gant de puissance. Secouez un arbre : environ une secousse sur dix fait tomber une pomme.[*]Prenez des cours de natation, pour mourir en trois secondes au lieu de mourir tout de suite.[*]Obtenez des chaussures de course. Vous marcherez plus vite.[*]Améliorez la carte. Elle indique déjà le nord. La boussole ajoute les trois autres lettres.[*]Utilisez le voyage rapide et devenez une étincelle magique qui avance au pas.[*]Portez la radieuse pomme d'or jusqu'à l'autel et regardez le compteur augmenter de un.[*]Escortez Greg et sa charrette, ou livrez en main propre la lettre de Bert, comme on porterait un rocher.[/list][h2]Veuillez maintenir E pour confirmer[/h2][p]Dialogues, décrets et tutoriels exigent toute votre attention. Chaque leçon explique patiemment une évidence avec de plus en plus de détails, puis vérifie que vous avez bien écouté. Il y a 27 leçons. Le ministère de l'Éducation en revendique 147.[/p][p]Un seul citoyen pour 2 000 pommes. Les pommes sont des objets physiques et elles roulent dans les pentes. Bonne chance.[/p]",
+      "app[content][short_description]": "Le Roi Démon exige 2 000 pommes, sinon il détruit le royaume. Le royaume a désigné une personne : vous. Une aventure volontairement nulle et terriblement sérieuse où l'on porte des pommes, où l'on suit des leçons obligatoires et où l'on progresse réellement, au pas.",
+      "app[content][sysreqs][windows][min][osversion]": "Windows 10 64 bits",
+      "app[content][sysreqs][windows][min][processor]": "N'importe quel processeur 64 bits double cœur, 2 GHz",
+      "app[content][sysreqs][windows][min][graphics]": "Carte graphique compatible OpenGL 3.3"
     },
     "italian": {
-      "app[content][about]": "",
-      "app[content][short_description]": "",
-      "app[content][sysreqs][windows][min][osversion]": "",
-      "app[content][sysreqs][windows][min][processor]": "",
-      "app[content][sysreqs][windows][min][graphics]": ""
+      "app[content][about]": "[h2]Il Re Demone gradirebbe le sue mele.[/h2][p]Il regno ha un problema. Il Re Demone vuole 2.000 mele e, se non le riceve, distruggerà tutto. Il regno ha affidato la faccenda a una sola persona. Quella persona sei tu. Ogni tanto i cieli si aprono e lui si fa sentire: «Dove sono le mie c***o di mele?»[/p][p]The Worst Game in the World è una piccola e sincera avventura in terza persona resa terribile di proposito, con grande cura. Tutto promette qualcosa. Tutto mantiene la promessa, nel modo meno utile possibile. Va mostrato a un amico.[/p][h2]Il progresso, secondo il regno[/h2][list][*]Spendi le tue prime 12 monete per lo Zaino Avanzato. Porta la capienza da 12 a 13. È il modello definitivo.[*]Scala la montagna per ottenere il Guanto del Potere. Scuoti un albero: circa una scossa su dieci fa cadere una mela.[*]Prendi lezioni di nuoto, così morirai in tre secondi invece che subito.[*]Ottieni le scarpe da corsa. Camminerai più veloce.[*]Migliora la mappa. Indica già il nord. La bussola aggiunge le altre tre lettere.[*]Usa il viaggio rapido e diventa una scintilla magica che procede a passo d'uomo.[*]Porta la radiosa mela d'oro fino all'altare e guarda il numero salire di uno.[*]Scorta Greg e il suo carretto, o consegna a mano la lettera di Bert, come fosse un macigno.[/list][h2]Tieni premuto E per confermare[/h2][p]Dialoghi, decreti e tutorial richiedono tutta la tua attenzione. Ogni lezione spiega pazientemente un fatto ovvio con dettagli sempre più minuti, poi controlla che tu abbia ascoltato. Le lezioni sono 27. Il Ministero dell'Istruzione sostiene che siano 147.[/p][p]Un solo cittadino per 2.000 mele. Le mele sono oggetti fisici e rotolano in discesa. Buona fortuna.[/p]",
+      "app[content][short_description]": "Il Re Demone vuole 2.000 mele, altrimenti distruggerà il regno. Il regno ha incaricato una sola persona: tu. Un'avventura volutamente pessima ed estremamente seria in cui trasporti mele, segui lezioni obbligatorie e fai progressi concreti, a passo d'uomo.",
+      "app[content][sysreqs][windows][min][osversion]": "Windows 10 a 64 bit",
+      "app[content][sysreqs][windows][min][processor]": "Qualsiasi CPU dual-core a 64 bit, 2 GHz",
+      "app[content][sysreqs][windows][min][graphics]": "Scheda grafica compatibile con OpenGL 3.3"
     },
     "german": {
-      "app[content][about]": "",
-      "app[content][short_description]": "",
-      "app[content][sysreqs][windows][min][osversion]": "",
-      "app[content][sysreqs][windows][min][processor]": "",
-      "app[content][sysreqs][windows][min][graphics]": ""
+      "app[content][about]": "[h2]Der Dämonenkönig hätte gern seine Äpfel.[/h2][p]Das Königreich hat ein Problem. Der Dämonenkönig will 2.000 Äpfel, und wenn er sie nicht bekommt, zerstört er alles. Das Königreich hat eine einzige Person mit der Sache betraut. Diese Person bist du. Ab und zu öffnet sich der Himmel und er erkundigt sich: „Wo sind meine verf***ten Äpfel?“[/p][p]The Worst Game in the World ist ein kleines, aufrichtiges Third-Person-Abenteuer, das mit großer Sorgfalt absichtlich schlecht gemacht wurde. Alles verspricht etwas. Alles hält sein Versprechen, auf die unnützeste Art. Am besten zeigt man es einem Freund.[/p][h2]Fortschritt, wie das Königreich ihn versteht[/h2][list][*]Gib deine ersten 12 Münzen für den Fortgeschrittenen Rucksack aus. Er erhöht deine Kapazität von 12 auf 13. Das ist das finale Modell.[*]Erklimme den Berg für den Krafthandschuh. Schüttle einen Baum, und etwa jedes zehnte Schütteln bringt einen Apfel.[*]Nimm Schwimmunterricht, damit du in drei Sekunden stirbst statt sofort.[*]Besorge dir Laufschuhe. Du wirst schneller gehen.[*]Verbessere die Karte. Norden ist schon eingezeichnet. Der Kompass ergänzt die anderen drei Buchstaben.[*]Nutze die Schnellreise und werde zu einem magischen Funkeln in Schrittgeschwindigkeit.[*]Trage den strahlenden goldenen Apfel den ganzen Weg zum Altar und sieh zu, wie die Zahl um eins steigt.[*]Eskortiere Greg und seinen Karren, oder überbringe Berts Brief persönlich, wie einen Felsbrocken.[/list][h2]Bitte halte E gedrückt, um zu bestätigen[/h2][p]Dialoge, Erlasse und Tutorials verlangen deine volle Aufmerksamkeit. Jede Lektion erklärt geduldig eine offensichtliche Tatsache in immer feineren Details und prüft dann, ob du zugehört hast. Es gibt 27 Lektionen. Das Bildungsministerium behauptet, es seien 147.[/p][p]Ein Bürger ist für 2.000 Äpfel zuständig. Die Äpfel sind physikalische Objekte und rollen bergab. Viel Glück.[/p]",
+      "app[content][short_description]": "Der Dämonenkönig will 2.000 Äpfel, sonst zerstört er das Königreich. Das Königreich hat eine Person damit beauftragt: dich. Ein absichtlich schreckliches, äußerst ernsthaftes Abenteuer über das Tragen von Äpfeln, Pflichtlektionen und echten Fortschritt in Schrittgeschwindigkeit.",
+      "app[content][sysreqs][windows][min][osversion]": "Windows 10 64-Bit",
+      "app[content][sysreqs][windows][min][processor]": "Beliebige 64-Bit-Dual-Core-CPU, 2 GHz",
+      "app[content][sysreqs][windows][min][graphics]": "OpenGL-3.3-kompatible Grafikkarte"
     },
     "spanish": {
-      "app[content][about]": "",
-      "app[content][short_description]": "",
-      "app[content][sysreqs][windows][min][osversion]": "",
-      "app[content][sysreqs][windows][min][processor]": "",
-      "app[content][sysreqs][windows][min][graphics]": ""
+      "app[content][about]": "[h2]Al Rey Demonio le gustaría tener sus manzanas.[/h2][p]El reino tiene un problema. El Rey Demonio quiere 2000 manzanas y, si no las consigue, lo destruirá todo. El reino ha puesto a una sola persona al cargo. Esa persona eres tú. De vez en cuando, los cielos se abren y él pregunta cómo va la cosa: «¿Dónde están mis p***s manzanas?»[/p][p]The Worst Game in the World es una pequeña y sincera aventura en tercera persona que se ha hecho mala a propósito, con muchísimo cuidado. Todo promete algo. Todo cumple exactamente lo prometido, de la forma menos útil posible. Lo ideal es enseñárselo a un amigo.[/p][h2]El progreso, tal como lo entiende el reino[/h2][list][*]Gasta tus primeras 12 monedas en la Mochila Avanzada. Aumenta tu capacidad de 12 a 13. Es el modelo definitivo.[*]Sube la montaña para conseguir el Guante de Poder. Sacude un árbol y aproximadamente una de cada diez sacudidas te da una manzana.[*]Toma clases de natación para morir en tres segundos en lugar de inmediatamente.[*]Consigue unas zapatillas de correr. Caminarás más rápido.[*]Mejora el mapa. Ya indica el norte. La brújula añade las otras tres letras.[*]Usa el viaje rápido y conviértete en un destello mágico que avanza a paso de peatón.[*]Lleva la radiante manzana dorada hasta el altar y observa cómo el número sube en uno.[*]Escolta a Greg y su carreta, o entrega en mano la carta de Bert, como si fuera una roca.[/list][h2]Mantén pulsada la E para confirmar[/h2][p]Diálogos, decretos y tutoriales requieren toda tu atención. Cada lección explica con paciencia un hecho obvio con un detalle cada vez mayor y luego comprueba que estabas escuchando. Hay 27 lecciones. El Ministerio de Educación afirma que son 147.[/p][p]Un solo ciudadano para 2000 manzanas. Las manzanas son objetos físicos y ruedan cuesta abajo. Buena suerte.[/p]",
+      "app[content][short_description]": "El Rey Demonio quiere 2000 manzanas o destruirá el reino. El reino ha asignado a una persona: tú. Una aventura deliberadamente horrible y extremadamente seria sobre cargar manzanas, aguantar lecciones obligatorias y avanzar de verdad, a paso de peatón.",
+      "app[content][sysreqs][windows][min][osversion]": "Windows 10 de 64 bits",
+      "app[content][sysreqs][windows][min][processor]": "Cualquier CPU de doble núcleo de 64 bits, 2 GHz",
+      "app[content][sysreqs][windows][min][graphics]": "Tarjeta gráfica compatible con OpenGL 3.3"
     },
     "bulgarian": {
       "app[content][about]": "",
@@ -93,18 +93,18 @@
       "app[content][sysreqs][windows][min][graphics]": ""
     },
     "japanese": {
-      "app[content][about]": "",
-      "app[content][short_description]": "",
-      "app[content][sysreqs][windows][min][osversion]": "",
-      "app[content][sysreqs][windows][min][processor]": "",
-      "app[content][sysreqs][windows][min][graphics]": ""
+      "app[content][about]": "[h2]魔王はリンゴをご所望です。[/h2][p]王国は困っています。魔王がリンゴを2,000個要求しており、手に入らなければすべてを滅ぼすというのです。王国はこの件の担当者を一人だけ任命しました。それがあなたです。ときどき天が裂け、魔王が進み具合を確かめに来ます。「俺のク◯リンゴはどこだ？」[/p][p]The Worst Game in the World は、細心の注意を払ってわざとひどく作られた、小さくて誠実な三人称アドベンチャーです。すべてが何かを約束します。そしてすべてが、その約束を最も役に立たない形できっちり果たします。友達に見せるのがおすすめです。[/p][h2]王国の考える「成長」[/h2][list][*]最初の12コインで「アドバンスド・バックパック」を購入しましょう。所持数が12から13に増えます。これが最終モデルです。[*]山に登って「パワーグローブ」を手に入れましょう。木を揺らすと、だいたい10回に1回リンゴが落ちます。[*]水泳教室に通えば、即死ではなく3秒で死ねるようになります。[*]ランニングシューズを手に入れましょう。歩くのが速くなります。[*]地図を改良しましょう。北はすでに書いてあります。コンパスが残りの3つの方角を書き足します。[*]ファストトラベルを使えば、歩く速さで進む魔法のきらめきになれます。[*]輝く黄金のリンゴを祭壇まで運び、数字が1増えるのを見届けましょう。[*]グレッグと彼の荷車を護衛するか、バートの手紙を岩のように両手で抱えて届けましょう。[/list][h2]Eを長押しして確認してください[/h2][p]会話、布告、チュートリアルには、あなたの全神経が求められます。各レッスンは一つのわかりきった事実を、どんどん細かく丁寧に説明し、最後にちゃんと聞いていたかを確認します。レッスンは全27回。教育省は147回だと主張しています。[/p][p]リンゴ2,000個に対して、担当の国民は一人。リンゴは物理オブジェクトなので、坂を転がり落ちます。健闘を祈ります。[/p]",
+      "app[content][short_description]": "魔王はリンゴを2,000個ご所望です。さもなくば王国は滅ぼされます。王国が任命したのはただ一人、あなたです。リンゴを運び、必修のレッスンを受け、歩く速さで着実に前進する、わざとひどく作られた、きわめて真面目なアドベンチャー。",
+      "app[content][sysreqs][windows][min][osversion]": "Windows 10 64ビット",
+      "app[content][sysreqs][windows][min][processor]": "64ビット デュアルコアCPU 2GHz以上",
+      "app[content][sysreqs][windows][min][graphics]": "OpenGL 3.3対応グラフィックカード"
     },
     "koreana": {
-      "app[content][about]": "",
-      "app[content][short_description]": "",
-      "app[content][sysreqs][windows][min][osversion]": "",
-      "app[content][sysreqs][windows][min][processor]": "",
-      "app[content][sysreqs][windows][min][graphics]": ""
+      "app[content][about]": "[h2]마왕께서 사과를 원하십니다.[/h2][p]왕국에 문제가 생겼습니다. 마왕이 사과 2,000개를 요구하고 있으며, 받지 못하면 모든 것을 파괴하겠다고 합니다. 왕국은 이 일을 단 한 사람에게 맡겼습니다. 그 사람은 바로 당신입니다. 가끔 하늘이 갈라지고 마왕이 진행 상황을 확인합니다. \"내 빌어*을 사과는 어디 있냐?\"[/p][p]The Worst Game in the World는 정성을 다해 일부러 형편없게 만든, 작고 진지한 3인칭 어드벤처입니다. 모든 것이 무언가를 약속합니다. 그리고 모든 것이 그 약속을 가장 쓸모없는 방식으로 정확히 지킵니다. 친구에게 보여 주기 좋습니다.[/p][h2]왕국이 생각하는 성장[/h2][list][*]처음 모은 12코인으로 고급 배낭을 구입하세요. 소지 한도가 12개에서 13개로 늘어납니다. 이것이 최종 모델입니다.[*]산에 올라 파워 글러브를 얻으세요. 나무를 흔들면 대략 열 번에 한 번 사과가 떨어집니다.[*]수영 강습을 받으면 즉사하는 대신 3초 만에 죽을 수 있습니다.[*]러닝화를 손에 넣으세요. 더 빨리 걷게 됩니다.[*]지도를 개선하세요. 북쪽은 이미 표시되어 있습니다. 나침반이 나머지 세 방위를 추가해 줍니다.[*]빠른 이동을 사용하면 걷는 속도로 움직이는 마법의 반짝임이 됩니다.[*]빛나는 황금 사과를 제단까지 들고 가서 숫자가 1 오르는 것을 지켜보세요.[*]그렉과 그의 수레를 호위하거나, 버트의 편지를 바위처럼 직접 들어서 전달하세요.[/list][h2]확인하려면 E를 길게 누르세요[/h2][p]대화, 포고문, 튜토리얼 모두 당신의 온전한 집중을 요구합니다. 각 강의는 뻔한 사실 하나를 점점 더 자세하게 끈기 있게 설명한 뒤, 당신이 잘 들었는지 확인합니다. 강의는 총 27개입니다. 교육부는 147개라고 주장합니다.[/p][p]시민 한 명에 사과 2,000개. 사과는 물리 오브젝트이며 비탈을 따라 굴러갑니다. 행운을 빕니다.[/p]",
+      "app[content][short_description]": "마왕이 사과 2,000개를 원합니다. 못 받으면 왕국을 멸망시킨다고 합니다. 왕국이 배정한 인원은 단 한 명, 바로 당신입니다. 사과를 나르고, 필수 강의를 듣고, 걷는 속도로 확실하게 나아가는, 일부러 형편없게 만든 지극히 진지한 어드벤처.",
+      "app[content][sysreqs][windows][min][osversion]": "Windows 10 64비트",
+      "app[content][sysreqs][windows][min][processor]": "64비트 듀얼 코어 CPU, 2GHz",
+      "app[content][sysreqs][windows][min][graphics]": "OpenGL 3.3 호환 그래픽 카드"
     },
     "malay": {
       "app[content][about]": "",
@@ -121,18 +121,18 @@
       "app[content][sysreqs][windows][min][graphics]": ""
     },
     "polish": {
-      "app[content][about]": "",
-      "app[content][short_description]": "",
-      "app[content][sysreqs][windows][min][osversion]": "",
-      "app[content][sysreqs][windows][min][processor]": "",
-      "app[content][sysreqs][windows][min][graphics]": ""
+      "app[content][about]": "[h2]Król Demonów prosi o swoje jabłka.[/h2][p]Królestwo ma problem. Król Demonów chce 2000 jabłek i jeśli ich nie dostanie, zniszczy wszystko. Królestwo powierzyło tę sprawę jednej osobie. Tą osobą jesteś ty. Co jakiś czas niebiosa się rozstępują, a on pyta, jak idzie: „Gdzie są moje pier****ne jabłka?”[/p][p]The Worst Game in the World to mała, szczera przygoda z perspektywy trzeciej osoby, celowo zrobiona źle, z wielką starannością. Wszystko coś obiecuje. Wszystko dotrzymuje obietnicy, w najmniej przydatny sposób. Najlepiej pokazać ją znajomemu.[/p][h2]Postęp, tak jak rozumie go królestwo[/h2][list][*]Wydaj pierwsze 12 monet na Zaawansowany Plecak. Zwiększa pojemność z 12 do 13. To model ostateczny.[*]Wespnij się na górę po Rękawicę Mocy. Potrząśnij drzewem, a mniej więcej co dziesiąte potrząśnięcie da ci jabłko.[*]Weź lekcje pływania, żeby ginąć po trzech sekundach zamiast od razu.[*]Zdobądź buty do biegania. Będziesz chodzić szybciej.[*]Ulepsz mapę. Północ jest już zaznaczona. Kompas dodaje pozostałe trzy litery.[*]Skorzystaj z szybkiej podróży i zamień się w magiczną iskierkę poruszającą się w tempie spacerowym.[*]Zanieś promienne złote jabłko aż do ołtarza i patrz, jak licznik rośnie o jeden.[*]Eskortuj Grega i jego wózek albo doręcz osobiście list Berta, niczym głaz.[/list][h2]Przytrzymaj E, aby potwierdzić[/h2][p]Dialogi, dekrety i samouczki wymagają twojej pełnej uwagi. Każda lekcja cierpliwie wyjaśnia jeden oczywisty fakt w coraz drobniejszych szczegółach, a potem sprawdza, czy słuchałeś. Lekcji jest 27. Ministerstwo Edukacji twierdzi, że 147.[/p][p]Jeden obywatel na 2000 jabłek. Jabłka są obiektami fizycznymi i toczą się w dół zbocza. Powodzenia.[/p]",
+      "app[content][short_description]": "Król Demonów chce 2000 jabłek, inaczej zniszczy królestwo. Królestwo wyznaczyło do tego jedną osobę: ciebie. Celowo okropna, niezwykle poważna przygoda o noszeniu jabłek, obowiązkowych lekcjach i prawdziwych postępach w tempie spacerowym.",
+      "app[content][sysreqs][windows][min][osversion]": "Windows 10 64-bit",
+      "app[content][sysreqs][windows][min][processor]": "Dowolny 64-bitowy dwurdzeniowy procesor, 2 GHz",
+      "app[content][sysreqs][windows][min][graphics]": "Karta graficzna zgodna z OpenGL 3.3"
     },
     "brazilian": {
-      "app[content][about]": "",
-      "app[content][short_description]": "",
-      "app[content][sysreqs][windows][min][osversion]": "",
-      "app[content][sysreqs][windows][min][processor]": "",
-      "app[content][sysreqs][windows][min][graphics]": ""
+      "app[content][about]": "[h2]O Rei Demônio gostaria das maçãs dele.[/h2][p]O reino tem um problema. O Rei Demônio quer 2.000 maçãs e vai destruir tudo se não recebê-las. O reino colocou uma única pessoa no comando disso. Essa pessoa é você. De vez em quando os céus se abrem e ele vem conferir: \"Cadê as minhas p*rras de maçãs?\"[/p][p]The Worst Game in the World é uma pequena e sincera aventura em terceira pessoa que foi feita ruim de propósito, com muito capricho. Tudo promete alguma coisa. Tudo entrega exatamente isso, da forma menos útil possível. É melhor mostrar para um amigo.[/p][h2]Progresso, do jeito que o reino entende[/h2][list][*]Gaste suas primeiras 12 moedas na Mochila Avançada. Ela aumenta sua capacidade de 12 para 13. Este é o modelo final.[*]Escale a montanha para ganhar a Luva do Poder. Sacuda uma árvore e mais ou menos uma sacudida em cada dez derruba uma maçã.[*]Faça aulas de natação, para morrer em três segundos em vez de morrer na hora.[*]Consiga tênis de corrida. Você vai andar mais rápido.[*]Melhore o mapa. Ele já mostra o norte. A bússola acrescenta as outras três letras.[*]Use a viagem rápida e vire um brilho mágico que se move em passo de caminhada.[*]Carregue a radiante maçã dourada até o altar e veja o número subir em um.[*]Escolte Greg e a carroça dele, ou entregue em mãos a carta do Bert, como se fosse uma rocha.[/list][h2]Segure E para confirmar[/h2][p]Diálogos, decretos e tutoriais exigem toda a sua atenção. Cada lição explica com paciência um fato óbvio em detalhes cada vez mais minuciosos e depois confere se você estava prestando atenção. São 27 lições. O Departamento de Educação afirma que são 147.[/p][p]Um único cidadão para 2.000 maçãs. As maçãs são objetos físicos e rolam morro abaixo. Boa sorte.[/p]",
+      "app[content][short_description]": "O Rei Demônio quer 2.000 maçãs, ou vai destruir o reino. O reino designou uma pessoa: você. Uma aventura propositalmente péssima e extremamente séria sobre carregar maçãs, assistir a lições obrigatórias e fazer progresso de verdade, em passo de caminhada.",
+      "app[content][sysreqs][windows][min][osversion]": "Windows 10 64 bits",
+      "app[content][sysreqs][windows][min][processor]": "Qualquer CPU dual-core de 64 bits, 2 GHz",
+      "app[content][sysreqs][windows][min][graphics]": "Placa de vídeo compatível com OpenGL 3.3"
     },
     "portuguese": {
       "app[content][about]": "",
@@ -149,18 +149,18 @@
       "app[content][sysreqs][windows][min][graphics]": ""
     },
     "russian": {
-      "app[content][about]": "",
-      "app[content][short_description]": "",
-      "app[content][sysreqs][windows][min][osversion]": "",
-      "app[content][sysreqs][windows][min][processor]": "",
-      "app[content][sysreqs][windows][min][graphics]": ""
+      "app[content][about]": "[h2]Король Демонов хотел бы получить свои яблоки.[/h2][p]У королевства проблема. Король Демонов требует 2000 яблок и всё уничтожит, если их не получит. Королевство поручило это дело одному человеку. Этот человек — вы. Время от времени небеса разверзаются, и он интересуется, как идут дела: «Где мои до***ные яблоки?»[/p][p]The Worst Game in the World — небольшое искреннее приключение от третьего лица, которое сделано плохим намеренно и с большой заботой. Всё что-то обещает. Всё выполняет обещание — самым бесполезным образом. Лучше всего показывать другу.[/p][h2]Прогресс, как его понимает королевство[/h2][list][*]Потратьте первые 12 монет на Улучшенный рюкзак. Он увеличивает вместимость с 12 до 13. Это финальная модель.[*]Поднимитесь на гору за Перчаткой силы. Трясите дерево: примерно каждая десятая встряска даёт одно яблоко.[*]Возьмите уроки плавания, чтобы умирать через три секунды, а не сразу.[*]Добудьте беговые кроссовки. Вы будете быстрее ходить.[*]Улучшите карту. Север на ней уже отмечен. Компас добавляет остальные три буквы.[*]Воспользуйтесь быстрым перемещением и станьте волшебной искоркой, движущейся со скоростью пешехода.[*]Донесите сияющее золотое яблоко до алтаря и посмотрите, как число увеличится на один.[*]Сопроводите Грега и его тележку или лично доставьте письмо Берта, будто это валун.[/list][h2]Пожалуйста, удерживайте E для подтверждения[/h2][p]Диалоги, указы и обучение требуют вашего полного внимания. Каждый урок терпеливо объясняет один очевидный факт во всё более мелких подробностях, а затем проверяет, слушали ли вы. Уроков 27. Министерство просвещения утверждает, что их 147.[/p][p]Один гражданин на 2000 яблок. Яблоки — физические объекты, и они катятся под гору. Удачи.[/p]",
+      "app[content][short_description]": "Король Демонов требует 2000 яблок, иначе он уничтожит королевство. Королевство назначило ответственного: вас. Нарочито ужасное и предельно серьёзное приключение о переноске яблок, обязательных уроках и настоящем прогрессе со скоростью пешехода.",
+      "app[content][sysreqs][windows][min][osversion]": "Windows 10 64-бит",
+      "app[content][sysreqs][windows][min][processor]": "Любой 64-битный двухъядерный процессор, 2 ГГц",
+      "app[content][sysreqs][windows][min][graphics]": "Видеокарта с поддержкой OpenGL 3.3"
     },
     "schinese": {
-      "app[content][about]": "",
-      "app[content][short_description]": "",
-      "app[content][sysreqs][windows][min][osversion]": "",
-      "app[content][sysreqs][windows][min][processor]": "",
-      "app[content][sysreqs][windows][min][graphics]": ""
+      "app[content][about]": "[h2]魔王想要他的苹果。[/h2][p]王国遇到了麻烦。魔王要 2000 个苹果，拿不到就毁掉一切。王国只派了一个人负责此事。这个人就是你。天空时不时会裂开，他会来问问进度：“我那该**的苹果呢？”[/p][p]The Worst Game in the World 是一款小巧而真诚的第三人称冒险游戏，我们精心地把它做烂了。一切都会许下承诺。一切都会兑现承诺，以最没用的方式。最适合拿给朋友看。[/p][h2]王国所理解的“成长”[/h2][list][*]把你最初的 12 枚金币花在高级背包上。它能把容量从 12 提升到 13。这是最终型号。[*]登上山顶获得力量手套。摇一棵树，大约每摇十次会掉下一个苹果。[*]去上游泳课，这样你会在三秒后淹死，而不是立刻淹死。[*]获得跑鞋。你会走得更快。[*]升级地图。地图上已经标出了北方。指南针会补上另外三个方向。[*]使用快速旅行，变成一道以步行速度移动的魔法闪光。[*]把光芒四射的金苹果一路搬到祭坛，看着数字加一。[*]护送格雷格和他的推车，或者像搬巨石一样亲手送去伯特的信。[/list][h2]请按住 E 键确认[/h2][p]对话、诏令和教程都需要你全神贯注。每节课都会耐心地把一个显而易见的事实讲得越来越细，然后确认你有没有在听。课程共有 27 节。教育部声称有 147 节。[/p][p]一位市民，负责 2000 个苹果。苹果是物理对象，会往山下滚。祝你好运。[/p]",
+      "app[content][short_description]": "魔王想要 2000 个苹果，否则就毁灭王国。王国只指派了一个人：你。一款故意做得很烂、却又极其认真的冒险游戏：搬苹果、上必修课，并以步行速度取得实实在在的进展。",
+      "app[content][sysreqs][windows][min][osversion]": "Windows 10 64 位",
+      "app[content][sysreqs][windows][min][processor]": "任意 64 位双核处理器，2 GHz",
+      "app[content][sysreqs][windows][min][graphics]": "兼容 OpenGL 3.3 的显卡"
     },
     "latam": {
       "app[content][about]": "",
@@ -184,11 +184,11 @@
       "app[content][sysreqs][windows][min][graphics]": ""
     },
     "tchinese": {
-      "app[content][about]": "",
-      "app[content][short_description]": "",
-      "app[content][sysreqs][windows][min][osversion]": "",
-      "app[content][sysreqs][windows][min][processor]": "",
-      "app[content][sysreqs][windows][min][graphics]": ""
+      "app[content][about]": "[h2]魔王想要他的蘋果。[/h2][p]王國遇上了麻煩。魔王要 2000 顆蘋果，拿不到就毀掉一切。王國只派了一個人負責這件事。這個人就是你。天空不時會裂開，他會來關心進度：「我那該**的蘋果呢？」[/p][p]The Worst Game in the World 是一款小巧而真誠的第三人稱冒險遊戲，我們用心地把它做爛了。一切都會許下承諾。一切都會兌現承諾，以最沒用的方式。最適合拿給朋友看。[/p][h2]王國所理解的「成長」[/h2][list][*]把你最初的 12 枚金幣花在高級背包上。它能把容量從 12 提升到 13。這是最終型號。[*]登上山頂取得力量手套。搖一棵樹，大約每搖十次會掉下一顆蘋果。[*]去上游泳課，這樣你會在三秒後溺死，而不是立刻溺死。[*]取得跑鞋。你會走得更快。[*]升級地圖。地圖上已經標出了北方。指南針會補上另外三個方位。[*]使用快速旅行，化身為一道以步行速度移動的魔法閃光。[*]把光芒四射的金蘋果一路搬到祭壇，看著數字加一。[*]護送格雷格和他的推車，或是像搬巨石一樣親手送去伯特的信。[/list][h2]請按住 E 鍵確認[/h2][p]對話、詔令和教學都需要你全神貫注。每堂課都會耐心地把一個顯而易見的事實講得越來越細，然後確認你有沒有在聽。課程共有 27 堂。教育部聲稱有 147 堂。[/p][p]一位市民，負責 2000 顆蘋果。蘋果是物理物件，會往山下滾。祝你好運。[/p]",
+      "app[content][short_description]": "魔王想要 2000 顆蘋果，否則就要毀滅王國。王國只指派了一個人：你。一款故意做得很爛、卻又極其認真的冒險遊戲：搬蘋果、上必修課，並以步行速度取得實實在在的進展。",
+      "app[content][sysreqs][windows][min][osversion]": "Windows 10 64 位元",
+      "app[content][sysreqs][windows][min][processor]": "任何 64 位元雙核心處理器，2 GHz",
+      "app[content][sysreqs][windows][min][graphics]": "相容 OpenGL 3.3 的顯示卡"
     },
     "turkish": {
       "app[content][about]": "",
