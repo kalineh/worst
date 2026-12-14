@@ -23,21 +23,20 @@ all-languages JSON export for the store page's localization item.
 Keep no separate draft copy and generate no per-language files. Edit this file directly.
 
 The file name is `storepage_<itemid>_all.json`. The `itemid` is the **store localization
-item id** from the Steamworks export, not the app id (5880770) and not the store admin id.
-It is **TODO** until the first export:
+item id** from the Steamworks export. For this game it is **1521497**, the same number as the
+store admin id, and different from the app id (5880770).
 
-1. In Steamworks open Store Page Admin, then the **Localization** tab, and export
-   **all languages as JSON**.
-2. Copy the exported `itemid` into this file.
-3. Rename it to `storepage_<itemid>_all.json`.
-4. Reconcile the fields with the export before the first upload. Keep the full
-   30-language schema and every system-requirement field.
+The first export (Dec 14, 2026) held only the three Windows minimum-requirement fields per
+language. This file keeps those fields and adds `app[content][about]` and
+`app[content][short_description]`, the same shape as the other Mr Crops store files.
+To refresh the schema later, re-export all languages as JSON from the Localization tab and
+merge the text back in.
 
 Each language is a flat map of Steam field names:
 
 ```json
 {
-  "itemid": "TODO",
+  "itemid": "1521497",
   "languages": {
     "english": {
       "app[content][about]": "[h2]...[/h2][p]...[/p]",
