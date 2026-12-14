@@ -30,6 +30,7 @@ static void shortcuts(Game *g, Console *c) {
 }
 
 static Input controls(void) {
+    bool shift=IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT);
     return (Input){
         .right = IsKeyDown(KEY_D) - IsKeyDown(KEY_A),
         .forward = IsKeyDown(KEY_W) - IsKeyDown(KEY_S),
@@ -37,7 +38,7 @@ static Input controls(void) {
         .look = GetMouseDelta(),
         .use = IsKeyPressed(KEY_E),
         .held = IsKeyDown(KEY_E),
-        .tap = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || IsKeyPressed(KEY_LEFT_SHIFT) || IsKeyPressed(KEY_RIGHT_SHIFT),
+        .run = shift || IsMouseButtonDown(MOUSE_BUTTON_LEFT),
         .journal = IsKeyPressed(KEY_J),
         .loading = IsKeyDown(KEY_Q),
         .load = IsKeyPressed(KEY_Q),
@@ -46,7 +47,7 @@ static Input controls(void) {
         .choice = (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) - (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A)),
         .vertical = (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) - (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)),
         .jump = IsKeyPressed(KEY_SPACE),
-        .fast = IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT)
+        .fast = shift
     };
 }
 
@@ -272,7 +273,7 @@ static const char *capture_view(int index, Game *g, Console *c) {
             g->yaw=.9f;
             g->orbit=4;
             for (int i=0;i<150;i++)
-                game_update(g,(Input){.forward=1,.tap=i%10==0},1.f/60);
+                game_update(g,(Input){.forward=1,.run=true},1.f/60);
             return "exhausted";
         case 37:
             game_start(g);
@@ -374,7 +375,7 @@ static const char *capture_view(int index, Game *g, Console *c) {
         case 55:
             game_start(g);
             g->heading=g->yaw=PI;
-            for (int i=0;i<41;i++) game_update(g,(Input){.forward=1,.tap=i%12==0},1.f/60);
+            for (int i=0;i<41;i++) game_update(g,(Input){.forward=1,.run=true},1.f/60);
             return "stamina";
         case 56:
             game_title(g);
@@ -432,7 +433,7 @@ int main(int argc, char **argv) {
         } else if (replay) {
             if (frame==3210) break;
             Input in = {.forward=frame<240 ? 1 : -1, .right=frame<45 || (frame>135 && frame<185),
-                        .tap=frame%12==0, .jump=frame==73 || frame==202};
+                        .run=frame<60 || (frame>=120 && frame<240), .jump=frame==73 || frame==202};
             if (frame==420) {
                 game_start(&game);
                 game.player=(Vector3){0,0,-25.5f};
@@ -463,7 +464,7 @@ int main(int argc, char **argv) {
                 game.heading=game.yaw=PI;
             }
             if (frame>=930 && frame<1140) {
-                in=(Input){.forward=1,.tap=frame%10==0};
+                in=(Input){.forward=1,.run=true};
                 if (frame>=1040 && frame<1100) in.look.x=16;
             }
             if (frame==1140) {

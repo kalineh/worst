@@ -28,7 +28,7 @@ typedef struct {
     float right, forward, rise;
     Vector2 look;
     bool loading;
-    bool jump, fast, tap, use, held, journal, load, hitch, travel;
+    bool jump, fast, run, use, held, journal, load, hitch, travel;
     int choice, vertical;
 } Input;
 

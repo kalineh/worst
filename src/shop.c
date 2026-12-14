@@ -10,7 +10,7 @@ const Product stock[STOCK_COUNT] = {
     [LICENCE] = {"Commercial Loading Licence",250,PERMIT_PRIZE,
         "Certified for continuous loading of Class A fruit."},
     [REVERSE_SHOES] = {"Running Shoes II",1000,SHOES_PRIZE,
-        "At last, you can run at full speed without tapping Shift.\n\nBackwards."}
+        "At last, you can run at full speed without holding Shift.\n\nBackwards."}
 };
 
 bool owns_upgrade(const Game *g, Upgrade item) {

@@ -11,7 +11,7 @@ Start **build/worst.exe** and select **Play**. Speak to Oswald, the town crier o
 | W / S | Walk forwards / backwards |
 | A / D | Turn. Steering reverses when pulling the cart. |
 | Mouse | Orbit the camera |
-| Tap Shift or left click repeatedly | Build sprint speed. Empty the bar above his head and he stops to catch his breath. |
+| Hold Shift or the left mouse button | Run forwards. Release to walk. Empty the bar above his head and he stops to catch his breath. |
 | Space | Jump. Get a running start for the southern ruins. |
 | E | Get, offer or interact. With an apple in the bag and no other target, E eats one. Hold to advance dialogue. |
 | Up / Down, E, Esc | Browse, buy and leave the shop |

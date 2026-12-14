@@ -131,37 +131,33 @@ static void test_stamina(void) {
     Game g={0};
     game_start(&g);
     g.heading=g.yaw=PI;
-    for (int i=0;i<98;i++) game_update(&g,(Input){.forward=1,.tap=i%10==0},dt);
+    const Input run={.forward=1,.run=true};
+    ticks(&g,98,run);
     assert(g.stride>6 && !g.rest_progress && g.effort>.97f);
-    game_update(&g,(Input){.forward=1},dt);
+    game_update(&g,run,dt);
     assert(g.rest_progress && !g.sprint && !g.stride);
     Vector3 stopped=g.player;
     int pants=0;
     for (int i=0;i<107;i++) {
         if (g.cue==PANT) pants++;
         g.cue=SILENT;
-        game_update(&g,(Input){.forward=1,.jump=true,.tap=true},dt);
+        game_update(&g,(Input){.forward=1,.jump=true,.run=true},dt);
     }
     assert(pants==3);
     assert(g.rest_progress && Vector3Distance(g.player,stopped)<.001f);
-    game_update(&g,(Input){0},dt);
+    game_update(&g,run,dt);
     assert(!g.rest_progress && !g.effort);
-    ticks(&g,120,(Input){.forward=1});
-    assert(g.stride>3 && !g.effort);
-
-    // A full boost with no further taps used to decay one tick too early.
-    game_start(&g);
-    g.heading=g.yaw=PI;
-    ticks(&g,3,(Input){.tap=true});
-    ticks(&g,99,(Input){.forward=1});
-    assert(g.rest_progress && !g.sprint && g.effort==1);
-    game_start(&g);
-    g.heading=g.yaw=PI;
+    ticks(&g,30,run);
+    assert(g.sprint && g.stride>7 && g.effort>0);
+    float spent=g.effort;
+    game_update(&g,(Input){.forward=1},dt);
+    assert(!g.sprint && g.effort==spent);
     ticks(&g,60,(Input){.forward=1});
-    assert(!g.effort);
-    for (int i=0;i<120 && !g.rest_progress;i++)
-        game_update(&g,(Input){.forward=1,.tap=i%43==0},dt);
-    assert(g.rest_progress && g.effort==1);
+    assert(fabsf(g.stride-4)<.01f && !g.effort);
+    ticks(&g,30,(Input){.run=true});
+    assert(!g.sprint && !g.effort);
+    ticks(&g,60,(Input){.forward=-1,.run=true});
+    assert(!g.sprint && !g.effort && g.stride< -5);
     game_title(&g);
 }
 
@@ -267,7 +263,7 @@ static void test_tutorial(void) {
     int bites=0;
     for (int i=95;i<300;i++) {
         g.cue=SILENT;
-        game_update(&g,(Input){.forward=1,.tap=true,.jump=true,.use=true},dt);
+        game_update(&g,(Input){.forward=1,.run=true,.jump=true,.use=true},dt);
         if (g.cue==CRUNCH) bites++;
         assert(g.eaten==1 && !g.bag && g.grounded && !Vector3LengthSqr(g.player));
     }
@@ -595,14 +591,14 @@ static void test_ruins(void) {
     for (int i=0;i<5;i++) {
         float x=-3+5*i;
         for (int frame=0;frame<130;frame++) {
-            Input in={.forward=1,.tap=frame%10==0,.jump=g.player.x>=x-3.65f};
+            Input in={.forward=1,.run=true,.jump=g.player.x>=x-3.65f};
             game_update(&g,in,dt);
             if (!g.grounded) break;
         }
         assert(!g.grounded);
-        for (int f=0;f<60 && !g.grounded;f++) game_update(&g,(Input){.forward=1},dt);
+        for (int f=0;f<60 && !g.grounded;f++) game_update(&g,(Input){.forward=1,.run=true},dt);
         assert(g.grounded && fabsf(g.player.y-(i+1))<.01f);
-        for (int f=0;f<22;f++) game_update(&g,(Input){.tap=f%11==0},dt);
+        ticks(&g,22,(Input){0});
         assert(g.grounded && fabsf(g.player.y-(i+1))<.01f);
     }
     game_update(&g,use,dt);
@@ -674,7 +670,7 @@ static void test_letter(void) {
     g.wagon=Vector3Add(g.player,(Vector3){0,0,2});
     game_update(&g,(Input){.hitch=true,.travel=true,.load=true},dt);
     assert(!g.pulling && !g.flight && !g.cargo && g.bag==2);
-    ticks(&g,60,(Input){.forward=1,.tap=true,.jump=true,.held=true});
+    ticks(&g,60,(Input){.forward=1,.run=true,.jump=true,.held=true});
     assert(g.grounded && !g.sprint && g.stride>1 && g.stride<1.2f && g.bridge_stage==LETTER_HELD);
     ticks(&g,60,(Input){.forward=-1,.jump=true});
     assert(g.grounded && g.stride< -1.3f && g.stride> -1.4f);

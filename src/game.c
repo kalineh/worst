@@ -213,9 +213,10 @@ static void move(Game *g, Input input, float dt) {
     if (g->orbit<=0 && input.forward)
         g->yaw+=atan2f(sinf(g->heading-g->yaw),cosf(g->heading-g->yaw))*dt*4;
 
+    g->sprint=input.run && input.forward>0 && g->bridge_stage!=LETTER_HELD;
     float speed=g->shoes ? 5.1f : 4;
     if (input.forward<0) speed=g->reverse_shoes ? 7.8f : 5.2f;
-    if (input.forward>0) speed=Lerp(speed,7.6f,g->sprint);
+    if (g->sprint) speed=7.6f;
     if (g->bridge_stage==LETTER_HELD) speed=input.forward<0 ? 1.35f : 1.1f;
     if (g->gold) speed*=.64f;
     if (g->pulling) speed*=.92f;
@@ -273,17 +274,15 @@ static void move(Game *g, Input input, float dt) {
             g->safe=p;
     }
     g->stride=Vector3DotProduct(v,dir);
-    if (g->sprint>.94f && g->stride>6) lesson_queue(g,18);
+    if (g->sprint && g->stride>6) lesson_queue(g,18);
     if (g->stride<0 && g->grounded) {
         float previous=g->backwards;
         g->backwards-=dt*g->stride;
         if (g->backwards>=6) lesson_queue(g,2);
         if (previous<1000 && g->backwards>=1000) notify(g,TRIUMPH,"Achievement: Getting somewhere   |   1 km backwards");
     }
-    // Spend the last tick of the boost before decaying it. Brief gaps between
-    // taps should not immediately start refilling an almost empty bar.
     if (g->grounded && g->breath<0 && !g->drowning) {
-        if (input.forward>0 && g->sprint>0 && speed>0 && g->stride>0) {
+        if (g->sprint && speed>0 && g->stride>0) {
             g->stamina_delay=.35f;
             g->effort+=dt/1.65f;
             if (g->effort>=.9999f) {
@@ -295,7 +294,6 @@ static void move(Game *g, Input input, float dt) {
             }
         } else recover_stamina(g,dt);
     }
-    g->sprint=fmaxf(0,g->sprint-dt*.6f);
     g->player=p;
     g->velocity=v;
 }
@@ -347,10 +345,7 @@ void game_update(Game *g, Input input, float dt) {
     }
     if (!g->flight && !g->drowning && !g->reject && !g->offer && !g->pickup &&
         !g->letter_motion && !g->eating && !g->rest_progress) {
-        if (g->bridge_stage!=LETTER_HELD) {
-            g->jump|=input.jump;
-            if (input.tap) g->sprint=fminf(1,g->sprint+.38f);
-        }
+        if (g->bridge_stage!=LETTER_HELD) g->jump|=input.jump;
         quest_input(g,input);
         if (g->modal!=NONE) { g->jump=false; return; }
     }

@@ -32,9 +32,9 @@ Use an absurdly remote goal to give the smaller adventures context. The player s
 
 ## The journey back
 
-Tank steering. Backpedalling beats walking by about 30%. Pump sprint to build a run-up, commit to the jump, and wait out the landing. Preserve momentum, limited air steering, a collision-aware orbit camera and a readable silhouette. No ledge grab. Tune the delay from normal-speed play. Skip the slope balance button.
+Tank steering. Backpedalling beats walking by about 30%. Hold Shift or the left mouse button for a run-up, commit to the jump, and wait out the landing. Preserve momentum, limited air steering, a collision-aware orbit camera and a readable silhouette. No ledge grab. Tune the delay from normal-speed play. Skip the slope balance button.
 
-Taps build speed. A full sprint lasts 1.65 seconds on the ground. Show a segmented stamina bar over his head. Wait 0.35 seconds before restoring stamina between bursts. Emptying the bar makes the hero stop with his hands on his knees for three breaths over 1.8 seconds. Let a jump finish before he needs to catch his breath.
+Release to walk. A full sprint lasts 1.65 seconds on the ground. Show a segmented stamina bar over his head. Wait 0.35 seconds before restoring stamina between bursts. Emptying the bar makes the hero stop with his hands on his knees for three breaths over 1.8 seconds. Let a jump finish before he needs to catch his breath.
 
 The camera rides over gentle hills. Solid buildings and cliffs bring it closer. Low fences, signs, the well and the altar stay solid for the player while the camera passes through them.
 
